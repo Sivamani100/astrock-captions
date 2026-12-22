@@ -1,10 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
-import { AlertTriangle, Download } from "lucide-react";
+import Link from "next/link";
+import { AlertTriangle, BookmarkPlus, Check, Download } from "lucide-react";
 import { GROUPING_MAX_WORDS, GROUPING_MIN_WORDS } from "@/config/limits";
 import { captionsToSrt } from "@/engine/srt";
+import { captionsToVtt } from "@/engine/vtt";
 import { useCaptionStore } from "@/store/captionStore";
+import { useProjectsStore } from "@/store/projectsStore";
 import type { CaptionStylePreset, GroupingConfig } from "@/types/caption";
 
 const PRESETS: ReadonlyArray<{
@@ -20,16 +23,21 @@ const PRESETS: ReadonlyArray<{
 export function StyleControls() {
   const style = useCaptionStore((s) => s.style);
   const grouping = useCaptionStore((s) => s.grouping);
+  const words = useCaptionStore((s) => s.words);
   const captions = useCaptionStore((s) => s.captions);
   const video = useCaptionStore((s) => s.video);
+  const languageCode = useCaptionStore((s) => s.languageCode);
+  const mode = useCaptionStore((s) => s.mode);
   const forcedSplits = useCaptionStore((s) => s.forcedSplits);
   const forcedJoins = useCaptionStore((s) => s.forcedJoins);
 
   const setStyle = useCaptionStore((s) => s.setStyle);
   const updateGroupingConfig = useCaptionStore((s) => s.updateGroupingConfig);
+  const saveDraft = useProjectsStore((s) => s.saveDraft);
 
   const [pendingGroupingPatch, setPendingGroupingPatch] =
     useState<Partial<GroupingConfig> | null>(null);
+  const [savedDraftId, setSavedDraftId] = useState<string | null>(null);
 
   const hasManualEdits = forcedSplits.size > 0 || forcedJoins.size > 0;
 
@@ -46,36 +54,97 @@ export function StyleControls() {
     setPendingGroupingPatch(null);
   };
 
-  const handleDownloadSrt = () => {
-    const srt = captionsToSrt(captions);
-    if (!srt) return;
-    const blob = new Blob([srt], { type: "text/plain;charset=utf-8" });
+  const handleDownloadText = (content: string, extension: "srt" | "vtt") => {
+    if (!content) return;
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const baseName = (video?.fileName ?? "captions").replace(/\.[^.]+$/, "");
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${baseName}.srt`;
+    a.download = `${baseName}.${extension}`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+  const handleDownloadSrt = () => {
+    handleDownloadText(captionsToSrt(captions), "srt");
+  };
+
+  const handleDownloadVtt = () => {
+    handleDownloadText(captionsToVtt(captions), "vtt");
+  };
+
+  const handleSaveDraft = () => {
+    if (captions.length === 0 || !video) return;
+    const saved = saveDraft({
+      id: savedDraftId ?? undefined,
+      name: video.fileName,
+      duration: video.duration,
+      languageCode,
+      mode,
+      words,
+      captions,
+    });
+    setSavedDraftId(saved.id);
+  };
+
   return (
     <div className="flex flex-col gap-4 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-zinc-100">Caption Style</h2>
-        <button
-          type="button"
-          disabled={captions.length === 0}
-          onClick={handleDownloadSrt}
-          data-testid="download-srt-button"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <Download className="h-3.5 w-3.5" />
-          Download SRT
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={captions.length === 0 || !video}
+            onClick={handleSaveDraft}
+            data-testid="save-draft-button"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800 px-2.5 py-1.5 text-xs font-medium text-zinc-100 hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {savedDraftId ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-emerald-400" />
+                Saved
+              </>
+            ) : (
+              <>
+                <BookmarkPlus className="h-3.5 w-3.5" />
+                Save Draft
+              </>
+            )}
+          </button>
+          <button
+            type="button"
+            disabled={captions.length === 0}
+            onClick={handleDownloadVtt}
+            data-testid="download-vtt-button"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800 px-2.5 py-1.5 text-xs font-medium text-zinc-100 hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Download className="h-3.5 w-3.5" />
+            VTT
+          </button>
+          <button
+            type="button"
+            disabled={captions.length === 0}
+            onClick={handleDownloadSrt}
+            data-testid="download-srt-button"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Download SRT
+          </button>
+        </div>
       </div>
+
+      {savedDraftId && (
+        <p className="text-xs text-emerald-300">
+          Draft saved in this browser.{" "}
+          <Link href="/app" className="underline hover:text-emerald-200">
+            Open in Projects
+          </Link>
+        </p>
+      )}
 
       <div className="grid grid-cols-3 gap-2">
         {PRESETS.map((preset) => {

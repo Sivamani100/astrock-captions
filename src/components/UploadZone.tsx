@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
+import Link from "next/link";
 import { AlertCircle, Film, Upload } from "lucide-react";
 import {
   LANGUAGE_OPTIONS,
@@ -210,6 +211,24 @@ export function UploadZone() {
           )}
         </label>
       </div>
+
+      <p className="text-center text-xs leading-relaxed text-zinc-500">
+        Your video stays on this device; only audio chunks under 30s are sent
+        to speech-to-text without permanent storage. By uploading, you confirm
+        you hold rights to the content under our{" "}
+        <Link href="/terms" className="text-zinc-300 underline hover:text-zinc-100">
+          Terms
+        </Link>
+        ,{" "}
+        <Link href="/privacy" className="text-zinc-300 underline hover:text-zinc-100">
+          Privacy Policy
+        </Link>{" "}
+        and{" "}
+        <Link href="/security" className="text-zinc-300 underline hover:text-zinc-100">
+          Security overview
+        </Link>
+        .
+      </p>
     </div>
   );
 }

@@ -1,11 +1,35 @@
 import type { Metadata } from "next";
 import {
+  Bricolage_Grotesque,
+  Geist,
+  Inter_Tight,
   Noto_Sans,
   Noto_Sans_Devanagari,
   Noto_Sans_Tamil,
   Noto_Sans_Telugu,
 } from "next/font/google";
 import "./globals.css";
+
+const interTight = Inter_Tight({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter-tight",
+  display: "swap",
+});
+
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-bricolage",
+  display: "swap",
+});
+
+const geist = Geist({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-geist",
+  display: "swap",
+});
 
 const notoSans = Noto_Sans({
   subsets: ["latin"],
@@ -36,8 +60,9 @@ const notoTamil = Noto_Sans_Tamil({
 });
 
 export const metadata: Metadata = {
-  title: "Video Caption Engine",
-  description: "Client-side video audio extraction and word-timed caption engine",
+  title: "Captio — Word-Timed Video Caption Engine",
+  description:
+    "Extract 16 kHz audio locally in your browser and generate word-timed captions in Roman, Mixed, or Native script.",
 };
 
 export default function RootLayout({
@@ -48,11 +73,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${notoSans.variable} ${notoTelugu.variable} ${notoDevanagari.variable} ${notoTamil.variable}`}
+      suppressHydrationWarning
+      className={`${interTight.variable} ${bricolage.variable} ${geist.variable} ${notoSans.variable} ${notoTelugu.variable} ${notoDevanagari.variable} ${notoTamil.variable}`}
     >
-      <body className="min-h-screen bg-zinc-950 text-zinc-100 antialiased">
-        {children}
-      </body>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }

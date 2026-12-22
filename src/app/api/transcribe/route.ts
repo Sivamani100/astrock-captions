@@ -6,7 +6,83 @@ import {
   MAX_KEYTERM_LENGTH,
   MAX_KEYTERMS,
 } from "@/config/limits";
+import { createClient, getVerifiedUserClaims } from "@/lib/supabase/server";
 import type { LanguageCode, TranscriptionMode } from "@/types/caption";
+
+async function checkUserQuota(userId: string): Promise<{ allowed: boolean; remainingSeconds: number }> {
+  try {
+    const supabase = await createClient();
+    const [{ data: sub }, { data: ledger }] = await Promise.all([
+      supabase
+        .from("subscriptions")
+        .select("plan_id, status")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      supabase
+        .from("usage_ledger")
+        .select("delta_seconds")
+        .eq("user_id", userId),
+    ]);
+
+    const planId = sub?.plan_id ?? "browser-free";
+    const { data: plan } = await supabase
+      .from("plans")
+      .select("monthly_seconds_limit")
+      .eq("id", planId)
+      .maybeSingle();
+
+    const limitSeconds = plan?.monthly_seconds_limit ?? 1800;
+    const usedSeconds = (ledger ?? []).reduce((sum, row) => sum + (row.delta_seconds ?? 0), 0);
+    const remainingSeconds = Math.max(0, limitSeconds - usedSeconds);
+    return { allowed: remainingSeconds > 0, remainingSeconds };
+  } catch {
+    return { allowed: true, remainingSeconds: 1800 };
+  }
+}
+
+async function recordTranscriptionUsage(params: {
+  userId: string;
+  chunkIndex: number;
+  audioSeconds: number;
+  languageCode: string;
+  mode: string;
+  isMock: boolean;
+  status: "succeeded" | "failed";
+  latencyMs?: number;
+  errorMessage?: string;
+}) {
+  try {
+    const supabase = await createClient();
+    const { data: job } = await supabase
+      .from("transcription_jobs")
+      .insert({
+        user_id: params.userId,
+        chunk_index: params.chunkIndex,
+        audio_seconds: Number(params.audioSeconds.toFixed(3)),
+        language_code: params.languageCode,
+        mode: params.mode,
+        is_mock: params.isMock,
+        status: params.status,
+        latency_ms: params.latencyMs ?? null,
+        error_message: params.errorMessage ?? null,
+      })
+      .select("id")
+      .maybeSingle();
+
+    if (params.status === "succeeded" && !params.isMock) {
+      await supabase.from("usage_ledger").insert({
+        user_id: params.userId,
+        job_id: job?.id ?? null,
+        delta_seconds: Math.max(1, Math.round(params.audioSeconds)),
+        reason: "transcribe_chunk",
+      });
+    }
+  } catch {
+    // Non-blocking telemetry
+  }
+}
 
 export const runtime = "nodejs";
 
@@ -403,12 +479,52 @@ export async function POST(request: Request) {
       ? Number.parseInt(chunkIndexRaw, 10)
       : 0;
 
+  let authenticatedUserId: string | null = null;
+  try {
+    const claims = await getVerifiedUserClaims();
+    authenticatedUserId = claims?.sub ?? null;
+  } catch {
+    authenticatedUserId = null;
+  }
+
+  if (authenticatedUserId && process.env.MOCK_STT !== "true") {
+    const quota = await checkUserQuota(authenticatedUserId);
+    if (!quota.allowed) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "quota_exhausted",
+            message:
+              "Monthly caption minute limit reached on your current plan. Check /app/usage or /pricing.",
+            retryable: false,
+          },
+        },
+        { status: 402 }
+      );
+    }
+  }
+
+  const startedAt = Date.now();
+
   if (process.env.MOCK_STT === "true") {
     const durationHintRaw = formData.get("chunk_duration");
     const parsedHint =
       typeof durationHintRaw === "string" ? Number.parseFloat(durationHintRaw) : NaN;
     const durationSeconds =
       wavDuration ?? (Number.isFinite(parsedHint) && parsedHint > 0 ? parsedHint : 6);
+
+    if (authenticatedUserId) {
+      void recordTranscriptionUsage({
+        userId: authenticatedUserId,
+        chunkIndex,
+        audioSeconds: durationSeconds,
+        languageCode: langResult.data,
+        mode: modeResult.data,
+        isMock: true,
+        status: "succeeded",
+        latencyMs: Date.now() - startedAt,
+      });
+    }
 
     return NextResponse.json(
       buildMockTranscription({
@@ -545,6 +661,19 @@ export async function POST(request: Request) {
       },
       { status: 502 }
     );
+  }
+
+  if (authenticatedUserId) {
+    void recordTranscriptionUsage({
+      userId: authenticatedUserId,
+      chunkIndex,
+      audioSeconds: wavDuration ?? 10,
+      languageCode: langResult.data,
+      mode: modeResult.data,
+      isMock: false,
+      status: "succeeded",
+      latencyMs: Date.now() - startedAt,
+    });
   }
 
   return NextResponse.json({

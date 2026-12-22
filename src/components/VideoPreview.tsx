@@ -112,9 +112,18 @@ export function VideoPreview({
     let cancelled = false;
     const loadFonts = async () => {
       if (typeof document !== "undefined" && document.fonts) {
-        const computed = getComputedStyle(document.body).fontFamily;
-        if (computed && !cancelled) {
-          setResolvedFontFamily(computed);
+        const rootStyles = getComputedStyle(document.documentElement);
+        const notoVarNames = [
+          "--font-noto-sans",
+          "--font-noto-telugu",
+          "--font-noto-devanagari",
+          "--font-noto-tamil",
+        ];
+        const resolvedFamilies = notoVarNames
+          .map((name) => rootStyles.getPropertyValue(name).trim())
+          .filter(Boolean);
+        if (resolvedFamilies.length > 0 && !cancelled) {
+          setResolvedFontFamily(`${resolvedFamilies.join(", ")}, system-ui, sans-serif`);
         }
         try {
           await document.fonts.ready;
