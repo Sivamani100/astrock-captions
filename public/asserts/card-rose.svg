@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bgRose" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#fff0dc" />
+      <stop offset="30%" stop-color="#ff8d78" />
+      <stop offset="55%" stop-color="#c90e53" />
+      <stop offset="85%" stop-color="#350218" />
+      <stop offset="100%" stop-color="#9e0c45" />
+    </linearGradient>
+    <filter id="silkBlurRose" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="46" />
+    </filter>
+    <filter id="fineGrainRose">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.09" />
+      </feComponentTransfer>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="900" fill="url(#bgRose)" />
+
+  <g filter="url(#silkBlurRose)">
+    <!-- Luminous cream top wave -->
+    <ellipse cx="480" cy="40" rx="520" ry="220" fill="#fff5e4" />
+    <!-- Apricot valley crest -->
+    <path d="M -80,40 C 260,300 640,320 1280,10 L 1280,-80 L -80,-80 Z" fill="#ffb182" opacity="0.72" />
+    <!-- Coral pink ribbon -->
+    <path d="M -80,180 C 310,470 700,480 1280,130 L 1280,310 C 720,620 280,610 -80,330 Z" fill="#ff547d" opacity="0.92" />
+    <!-- Deep ruby crimson fold -->
+    <path d="M -80,340 C 300,610 720,630 1280,290 L 1280,500 C 740,780 280,760 -80,490 Z" fill="#b40846" />
+    <!-- Deep plum burgundy core band -->
+    <path d="M -80,500 C 280,740 740,760 1280,440 L 1280,920 L -80,920 Z" fill="#2e0215" />
+    <!-- Lower magenta reflection -->
+    <path d="M -80,780 C 340,890 760,890 1280,710 L 1280,940 L -80,940 Z" fill="#b51153" opacity="0.85" />
+  </g>
+
+  <rect width="1200" height="900" filter="url(#fineGrainRose)" opacity="0.45" />
+</svg>
