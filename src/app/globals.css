@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    font-family:
+      var(--font-noto-sans),
+      var(--font-noto-telugu),
+      var(--font-noto-devanagari),
+      var(--font-noto-tamil),
+      system-ui,
+      sans-serif;
+  }
+}

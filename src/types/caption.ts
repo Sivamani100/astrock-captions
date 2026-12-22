@@ -1,0 +1,80 @@
+export type Word = {
+  id: string;
+  text: string;
+  start: number;
+  end: number;
+}; // seconds, video timeline
+
+export type Caption = {
+  id: string;
+  words: Word[];
+  start: number;
+  end: number;
+};
+
+export type Chunk = {
+  index: number;
+  offset: number;
+  duration: number;
+  wav: Blob;
+  rmsDb?: number;
+  silentFallback?: boolean;
+};
+
+export type Stage =
+  | "idle"
+  | "validating"
+  | "extracting"
+  | "chunking"
+  | "transcribing"
+  | "grouping"
+  | "ready"
+  | "error";
+
+export type TranscriptionMode = "translit" | "codemix" | "transcribe";
+
+export type LanguageCode = "unknown" | "te-IN" | "hi-IN" | "ta-IN" | "en-IN";
+
+export type CaptionStylePreset = "clean" | "highlight" | "pop";
+
+export type CaptionStyleConfig = {
+  preset: CaptionStylePreset;
+  verticalPositionPercent: number;
+  fontSizePercent: number;
+};
+
+export type GroupingConfig = {
+  maxWords: number;
+  maxChars: number;
+  maxPauseSeconds: number;
+  maxDurationSeconds: number;
+};
+
+export type VideoOrientation = "landscape" | "portrait" | "square";
+
+export type VideoMetadata = {
+  fileName: string;
+  fileSize: number;
+  mimeType: string;
+  duration: number;
+  width: number;
+  height: number;
+  aspectRatio: number;
+  orientation: VideoOrientation;
+  hasAudio: boolean;
+  objectUrl: string;
+};
+
+export type ValidationErrorCode =
+  | "unsupported_type"
+  | "unreadable_file"
+  | "too_large"
+  | "too_long"
+  | "no_audio";
+
+export type AppError = {
+  stage: Stage;
+  code: string;
+  message: string;
+  retryable: boolean;
+};
