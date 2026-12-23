@@ -803,7 +803,7 @@ function drawStyledWordText(
 
   if (cfg.template?.boxMode === "word-outline") {
     ctx.lineWidth = Math.max(2.5, wordFontSize * 0.14);
-    ctx.strokeStyle = isActive ? cfg.accentColor : cfg.textColor ?? "#FFFFFF";
+    ctx.strokeStyle = isActive ? cfg.accentColor : cfg.baseTextColor ?? "#FFFFFF";
     ctx.strokeText(renderText, 0, 0);
     effectiveFill = isActive ? cfg.accentColor : "rgba(255, 255, 255, 0.12)";
   }
@@ -873,12 +873,14 @@ function renderScaleEmphasisLayout(
 
   const smallSize = Math.max(10, baseSize * smallScale);
   const heroSize = baseSize * heroBaseScale;
-  const gap = baseSize * (cfg.template?.id === "kinetic-stack" ? 0.82 : 0.94);
+  const leadingMul = cfg.template?.id === "kinetic-stack" ? 0.56 : 0.66;
+  const topGap = heroSize * leadingMul + smallSize * 0.45;
+  const bottomGap = heroSize * leadingMul + smallSize * 0.42;
 
   const heroY = Math.max(
-    cfg.marginY + heroSize * 0.75 + (topWords.length > 0 ? smallSize : 0),
+    cfg.marginY + heroSize * 0.6 + (topWords.length > 0 ? topGap : 0),
     Math.min(
-      height - cfg.marginY - heroSize * 0.55 - (bottomWords.length > 0 ? smallSize : 0),
+      height - cfg.marginY - heroSize * 0.55 - (bottomWords.length > 0 ? bottomGap : 0),
       cfg.desiredCenterY
     )
   );
@@ -887,7 +889,7 @@ function renderScaleEmphasisLayout(
   if (topTxt) {
     ctx.save();
     const xOffset = cfg.template?.id === "viral-minimalist" ? -heroSize * 0.35 : 0;
-    ctx.translate(cfg.centerX + xOffset, heroY - gap);
+    ctx.translate(cfg.centerX + xOffset, heroY - topGap);
     ctx.font = buildFontString(700, smallSize, cfg.baseFontFamily, false);
     drawStyledWordText(
       ctx,
@@ -933,7 +935,7 @@ function renderScaleEmphasisLayout(
   if (bottomTxt) {
     ctx.save();
     const xOffset = cfg.template?.id === "viral-minimalist" ? heroSize * 0.35 : 0;
-    ctx.translate(cfg.centerX + xOffset, heroY + gap);
+    ctx.translate(cfg.centerX + xOffset, heroY + bottomGap);
     const botFamily = cfg.template?.thirdFontKey
       ? cfg.resolveFontFamily(cfg.template.thirdFontKey)
       : cfg.baseFontFamily;
@@ -1561,10 +1563,13 @@ export function renderCaption(
   ctx.font = buildFontString(fontWeight, fontSize, baseFontFamily, baseItalic);
 
   const rawSpaceWidth = ctx.measureText(" ").width;
+  const strokeGapBoost = strokeWidthRatio > 0 ? fontSize * strokeWidthRatio * 0.75 : 0;
   const spaceWidth =
-    boxMode === "per-word-glass" || boxMode === "paper-tags" || template?.wideWordGap
-      ? Math.max(rawSpaceWidth * 1.55, fontSize * 0.4) + wordSpacingPx
-      : rawSpaceWidth + wordSpacingPx;
+    (boxMode === "per-word-glass" || boxMode === "paper-tags" || template?.wideWordGap
+      ? Math.max(rawSpaceWidth * 1.55, fontSize * 0.4)
+      : rawSpaceWidth) +
+    strokeGapBoost +
+    wordSpacingPx;
 
   const totalBlockHeight = lines.length * lineHeight;
   const minCenterY = marginY + totalBlockHeight / 2;

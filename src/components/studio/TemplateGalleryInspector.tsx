@@ -156,7 +156,7 @@ function renderTemplateThumbnail(tpl: CaptionTemplate) {
     const botTxt = words.slice(activeI + 1).map((w) => w.text).join(" ");
 
     return (
-      <div className="flex flex-col items-center justify-center leading-[0.88]">
+      <div className="flex flex-col items-center justify-center leading-[1.04]">
         {topTxt && (
           <span
             style={{ fontFamily: FONT_CSS_VAR_MAP[tpl.fontKey], color: tpl.textColor }}
@@ -355,7 +355,10 @@ function renderTemplateThumbnail(tpl: CaptionTemplate) {
               fontFamily: wordFont,
               fontWeight: wordWeight,
               fontStyle: wordItalic ? "italic" : "normal",
-              color: wordColor,
+              color:
+                tpl.boxMode === "word-outline" && !isWordActive
+                  ? "transparent"
+                  : wordColor,
               backgroundColor: pillBg,
               border: pillBorder,
               borderRadius:
@@ -372,10 +375,6 @@ function renderTemplateThumbnail(tpl: CaptionTemplate) {
                 tpl.boxMode === "word-outline"
                   ? `1px ${isWordActive ? tpl.highlightColor : "#FFFFFF"}`
                   : undefined,
-              color:
-                tpl.boxMode === "word-outline" && !isWordActive
-                  ? "transparent"
-                  : wordColor,
               textShadow:
                 (isWordActive || tpl.id === "glow-caps") && tpl.glowColor
                   ? `0 0 9px ${tpl.glowColor}`
