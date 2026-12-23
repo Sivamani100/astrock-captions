@@ -11,13 +11,19 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { type CaptionFontKey } from "@/config/captionTemplates";
+import {
+  CAPTION_TEMPLATES_MAP,
+  type CaptionFontKey,
+} from "@/config/captionTemplates";
 import { findActiveCaption } from "@/engine/groupCaptions";
 import {
   DEFAULT_CAPTION_FONT_FAMILY,
   renderCaption,
 } from "@/engine/renderCaption";
-import { resolveStudioFontFamilies } from "@/lib/studio/fonts";
+import {
+  preloadCaptionFonts,
+  resolveStudioFontFamilies,
+} from "@/lib/studio/fonts";
 import { useCaptionStore } from "@/store/captionStore";
 import type { VideoMetadata } from "@/types/caption";
 
@@ -307,6 +313,37 @@ export function NleStagePreview({
   useEffect(() => {
     drawFrame();
   }, [captions, style, fontsReady, drawFrame]);
+
+  // Explicitly load the active template's font families so Canvas draws with real glyphs immediately
+  useEffect(() => {
+    let cancelled = false;
+    const tpl = style.templateId
+      ? CAPTION_TEMPLATES_MAP.get(style.templateId)
+      : undefined;
+    const keys: Array<CaptionFontKey | undefined> = [
+      style.fontKey as CaptionFontKey | undefined,
+      tpl?.fontKey,
+      tpl?.activeFontKey,
+      tpl?.thirdFontKey,
+      "noto",
+    ];
+    void preloadCaptionFonts(keys, fontMapRef.current).then(() => {
+      if (!cancelled) drawFrame();
+    });
+    const onLoadingDone = () => {
+      if (!cancelled) drawFrame();
+    };
+    if (typeof document !== "undefined" && document.fonts?.addEventListener) {
+      document.fonts.addEventListener("loadingdone", onLoadingDone);
+      return () => {
+        cancelled = true;
+        document.fonts.removeEventListener("loadingdone", onLoadingDone);
+      };
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [style.templateId, style.fontKey, drawFrame]);
 
   useEffect(() => {
     const videoEl = videoRef.current;

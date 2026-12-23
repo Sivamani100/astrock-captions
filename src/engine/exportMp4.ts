@@ -1,9 +1,14 @@
 import { FFmpeg, FFFSType } from "@ffmpeg/ffmpeg";
+import {
+  CAPTION_TEMPLATES_MAP,
+  type CaptionFontKey,
+} from "@/config/captionTemplates";
 import { findActiveCaption } from "@/engine/groupCaptions";
 import {
   renderCaption,
   type CaptionRenderStyle,
 } from "@/engine/renderCaption";
+import { preloadCaptionFonts } from "@/lib/studio/fonts";
 import type { Caption, VideoMetadata } from "@/types/caption";
 
 export type Mp4ExportQuality = "1080p" | "720p";
@@ -488,6 +493,19 @@ export async function exportCaptionedMp4(
 
   if (typeof document !== "undefined" && document.fonts) {
     try {
+      const tpl = style.templateId
+        ? CAPTION_TEMPLATES_MAP.get(style.templateId)
+        : undefined;
+      await preloadCaptionFonts(
+        [
+          style.fontKey as CaptionFontKey | undefined,
+          tpl?.fontKey,
+          tpl?.activeFontKey,
+          tpl?.thirdFontKey,
+          "noto",
+        ],
+        style.fontFamilies
+      );
       await document.fonts.ready;
     } catch {
       // ignore font wait errors

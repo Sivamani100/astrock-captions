@@ -8,6 +8,10 @@ import {
   layoutCaptionLines,
   renderCaption,
 } from "@/engine/renderCaption";
+import {
+  clampFontWeight,
+  FONT_AVAILABLE_WEIGHTS,
+} from "@/lib/studio/fonts";
 import type { Caption, CaptionStyleConfig, Word } from "@/types/caption";
 
 function makeFakeCtx(charWidthPx = 14) {
@@ -28,6 +32,15 @@ function makeFakeCtx(charWidthPx = 14) {
     save: vi.fn(),
     restore: vi.fn(),
     clearRect: vi.fn(),
+    fillRect: vi.fn(),
+    beginPath: vi.fn(),
+    moveTo: vi.fn(),
+    lineTo: vi.fn(),
+    quadraticCurveTo: vi.fn(),
+    rect: vi.fn(),
+    roundRect: vi.fn(),
+    fill: vi.fn(),
+    stroke: vi.fn(),
     translate: vi.fn(),
     rotate: vi.fn(),
     scale: vi.fn((sx: number, sy: number) => {
@@ -212,7 +225,7 @@ describe("layoutCaptionLines and renderCaption", () => {
       720,
       1280
     );
-    expect(stackRender.calls.fillText.map((c) => c.text)).toEqual(["Subtitle", "Trending"]);
+    expect(stackRender.calls.fillText.map((c) => c.text)).toEqual(["SUBTITLE", "Trending"]);
 
     // Verify new FluxoCut-grade layout compositions render cleanly
     for (const tid of ["mint-pop", "magazine", "typo-stairs", "mrbeast", "tiktok", "paper-tags"]) {
@@ -234,6 +247,107 @@ describe("layoutCaptionLines and renderCaption", () => {
         1920
       );
       expect(mockRender.calls.fillText.length).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it("enforces weight hygiene, contrast safety, diverse previews, and clean rendering across all 84 templates", () => {
+    expect(CAPTION_TEMPLATES).toHaveLength(84);
+
+    // Every template uses a real loaded weight (zero faux-bold)
+    for (const tpl of CAPTION_TEMPLATES) {
+      expect(FONT_AVAILABLE_WEIGHTS[tpl.fontKey]).toContain(tpl.fontWeight);
+      if (tpl.activeFontKey && tpl.activeFontWeight) {
+        expect(FONT_AVAILABLE_WEIGHTS[tpl.activeFontKey]).toContain(
+          tpl.activeFontWeight
+        );
+      }
+      // Never double-dim with translucent textColor + dimInactiveAlpha
+      if (tpl.dimInactiveAlpha !== undefined && tpl.dimInactiveAlpha < 0.7) {
+        expect(tpl.textColor.startsWith("rgba(")).toBe(false);
+      }
+    }
+
+    // Chip active & inactive pills must be visually distinct
+    const chip = CAPTION_TEMPLATES_MAP.get("chip")!;
+    expect(chip.secondaryBoxColor).not.toBe(chip.highlightColor);
+    expect(chip.secondaryTextColor).not.toBe(chip.activeTextColor);
+
+    // Weight clamping snaps single-weight display/script fonts strictly to 400
+    expect(clampFontWeight("anton", 700)).toBe(400);
+    expect(clampFontWeight("alex-brush", 900)).toBe(400);
+    expect(clampFontWeight("outfit", 400)).toBe(600);
+    expect(clampFontWeight("montserrat", 800)).toBe(800);
+
+    // No typo placeholder copy and no repetitive preview strings
+    const phraseCounts = new Map<string, number>();
+    for (const tpl of CAPTION_TEMPLATES) {
+      const phrase = tpl.previewWords.map((w) => w.text.toLowerCase()).join(" ");
+      expect(phrase).not.toContain("salpse");
+      phraseCounts.set(phrase, (phraseCounts.get(phrase) ?? 0) + 1);
+    }
+    for (const count of phraseCounts.values()) {
+      expect(count).toBeLessThanOrEqual(2);
+    }
+
+    // script-bottom-center preserves top-to-bottom reading order
+    const neonScript = CAPTION_TEMPLATES_MAP.get("neon-script")!;
+    const nsRender = makeFakeCtx(10);
+    renderCaption(
+      nsRender.ctx,
+      makeCaption(["Late", "night", "vibes", "live"]),
+      0.1,
+      {
+        preset: neonScript.preset,
+        templateId: neonScript.id,
+        verticalPositionPercent: 80,
+        fontSizePercent: 6,
+      },
+      1080,
+      1920
+    );
+    // Active glow word emits multi-pass neon bloom layers; deduplicated order stays top-to-bottom
+    const uniqueOrder = nsRender.calls.fillText
+      .map((c) => c.text)
+      .filter((txt, idx, arr) => idx === 0 || txt !== arr[idx - 1]);
+    expect(uniqueOrder).toEqual(["Late", "night", "vibes", "live"]);
+    // Confirm multi-pass glow fired on the active word ("Late")
+    expect(nsRender.calls.fillText.filter((c) => c.text === "Late").length).toBeGreaterThanOrEqual(2);
+
+    // Smoke-render every single template cleanly at 9:16 portrait & 16:9 landscape
+    const sample = makeCaption(["Create", "bold", "stories", "daily"]);
+    for (const tpl of CAPTION_TEMPLATES) {
+      const pRender = makeFakeCtx(10);
+      renderCaption(
+        pRender.ctx,
+        sample,
+        0.65,
+        {
+          preset: tpl.preset,
+          templateId: tpl.id,
+          verticalPositionPercent: 80,
+          fontSizePercent: 6,
+        },
+        1080,
+        1920
+      );
+      const totalDraws = pRender.calls.fillText.length + pRender.calls.strokeText.length;
+      expect(totalDraws).toBeGreaterThanOrEqual(1);
+
+      const lRender = makeFakeCtx(10);
+      renderCaption(
+        lRender.ctx,
+        sample,
+        0.65,
+        {
+          preset: tpl.preset,
+          templateId: tpl.id,
+          verticalPositionPercent: 80,
+          fontSizePercent: 6,
+        },
+        1920,
+        1080
+      );
+      expect(lRender.calls.fillText.length + lRender.calls.strokeText.length).toBeGreaterThanOrEqual(1);
     }
   });
 });

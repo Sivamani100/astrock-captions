@@ -13,10 +13,19 @@ import {
   CAPTION_TEMPLATE_CATEGORIES,
   CAPTION_TEMPLATES,
   CAPTION_TEMPLATES_MAP,
-  type CaptionTemplate,
   type CaptionTemplateCategory,
 } from "@/config/captionTemplates";
-import { FONT_CSS_VAR_MAP, STUDIO_FONT_CATALOG } from "@/lib/studio/fonts";
+import {
+  CaptionTemplateThumb,
+  getTemplateBackdropCss,
+} from "@/components/studio/CaptionTemplateThumb";
+import { DEFAULT_STYLE_CONFIG } from "@/config/limits";
+import {
+  clampFontWeight,
+  FONT_CSS_VAR_MAP,
+  STUDIO_FONT_CATALOG,
+  type CaptionFontKey,
+} from "@/lib/studio/fonts";
 import { useCaptionStore } from "@/store/captionStore";
 import type { CaptionStyleConfig } from "@/types/caption";
 
@@ -65,338 +74,22 @@ type SavedCustomPreset = {
 const FAVORITES_STORAGE_KEY = "kapncut_template_favs_v1";
 const CUSTOM_PRESETS_STORAGE_KEY = "kapncut_custom_look_presets_v1";
 
-function renderTemplateThumbnail(tpl: CaptionTemplate) {
-  const words = tpl.previewWords;
-
-  if (tpl.layoutVariant === "stacked-overlap" && words.length >= 2) {
-    if (tpl.stackMode === "script-bottom-center") {
-      return (
-        <div className="relative flex flex-col items-center justify-center leading-none">
-          <span
-            style={{
-              fontFamily: FONT_CSS_VAR_MAP[tpl.fontKey],
-              fontWeight: tpl.fontWeight,
-              color: tpl.textColor,
-              textShadow: tpl.glowColor ? `0 0 12px ${tpl.glowColor}` : undefined,
-            }}
-            className="text-[16px] tracking-tight"
-          >
-            {words[1]!.text}
-          </span>
-          <span
-            style={{
-              fontFamily: FONT_CSS_VAR_MAP[tpl.activeFontKey ?? "satisfy"],
-              color: tpl.scriptColor ?? "#FFFFFF",
-            }}
-            className="-mt-1.5 -rotate-3 text-[13px] drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]"
-          >
-            {words[0]!.text}
-          </span>
-        </div>
-      );
-    }
-
-    if (tpl.stackMode === "script-top-left") {
-      return (
-        <div className="relative flex flex-col items-start justify-center leading-none">
-          <span
-            style={{
-              fontFamily: FONT_CSS_VAR_MAP[tpl.activeFontKey ?? "alex-brush"],
-              color: tpl.scriptColor ?? "#FFFFFF",
-            }}
-            className="relative z-10 -mb-2 -ml-1 -rotate-6 text-[16px] drop-shadow-[0_2px_5px_rgba(0,0,0,0.95)]"
-          >
-            {words[0]!.text}
-          </span>
-          <span
-            style={{
-              fontFamily: FONT_CSS_VAR_MAP[tpl.fontKey],
-              fontWeight: tpl.fontWeight,
-              color: tpl.textColor,
-            }}
-            className="text-[11.5px] font-black tracking-tight uppercase"
-          >
-            {words[1]!.text}
-          </span>
-        </div>
-      );
-    }
-
-    return (
-      <div className="flex flex-col items-center leading-none">
-        <span
-          style={{
-            fontFamily: FONT_CSS_VAR_MAP[tpl.activeFontKey ?? "alex-brush"],
-            color: tpl.scriptColor ?? "#FFFFFF",
-          }}
-          className="relative z-10 -mb-2 -rotate-3 text-[16px] font-normal drop-shadow-[0_1px_5px_rgba(0,0,0,0.95)]"
-        >
-          {words[0]!.text}
-        </span>
-        <span
-          style={{
-            fontFamily: FONT_CSS_VAR_MAP[tpl.fontKey],
-            fontWeight: tpl.fontWeight,
-            color: tpl.textColor,
-            textShadow: tpl.glowColor ? `0 0 10px ${tpl.glowColor}` : "0 1px 3px rgba(0,0,0,0.8)",
-          }}
-          className="text-[12.5px] tracking-tight"
-        >
-          {tpl.uppercase ? words[1]!.text.toUpperCase() : words[1]!.text}
-        </span>
-      </div>
-    );
+function toHexColor(color: string | undefined, fallback = "#FFFFFF"): string {
+  if (!color) return fallback;
+  const trimmed = color.trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(trimmed)) return trimmed;
+  if (/^#[0-9a-fA-F]{3}$/.test(trimmed)) {
+    return `#${trimmed[1]}${trimmed[1]}${trimmed[2]}${trimmed[2]}${trimmed[3]}${trimmed[3]}`;
   }
-
-  if (tpl.layoutVariant === "scale-emphasis" && words.length >= 2) {
-    const heroIdx = words.findIndex((w) => w.active);
-    const activeI = heroIdx >= 0 ? heroIdx : Math.floor(words.length / 2);
-    const topTxt = words.slice(0, activeI).map((w) => w.text).join(" ");
-    const heroTxt = words[activeI]!.text;
-    const botTxt = words.slice(activeI + 1).map((w) => w.text).join(" ");
-
-    return (
-      <div className="flex flex-col items-center justify-center leading-[1.04]">
-        {topTxt && (
-          <span
-            style={{ fontFamily: FONT_CSS_VAR_MAP[tpl.fontKey], color: tpl.textColor }}
-            className="text-[8.5px] font-bold opacity-90"
-          >
-            {topTxt}
-          </span>
-        )}
-        <span
-          style={{
-            fontFamily: FONT_CSS_VAR_MAP[tpl.fontKey],
-            color: tpl.highlightColor,
-            textShadow: tpl.glowColor ? `0 0 12px ${tpl.glowColor}` : "0 2px 6px rgba(0,0,0,0.8)",
-          }}
-          className="text-[16px] font-black tracking-tight"
-        >
-          {tpl.uppercase || tpl.id === "viral-minimalist" ? heroTxt.toUpperCase() : heroTxt}
-        </span>
-        {botTxt && (
-          <span
-            style={{
-              fontFamily: FONT_CSS_VAR_MAP[tpl.thirdFontKey ?? tpl.fontKey],
-              color: tpl.kickerColor ?? tpl.textColor,
-            }}
-            className={`text-[8.5px] font-semibold opacity-90 ${
-              tpl.id === "ekdam" || tpl.id === "viral-minimalist" ? "italic" : ""
-            }`}
-          >
-            {botTxt}
-          </span>
-        )}
-      </div>
-    );
+  const rgba = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i.exec(trimmed);
+  if (rgba) {
+    const toHex = (n: string) =>
+      Math.max(0, Math.min(255, Number.parseInt(n, 10)))
+        .toString(16)
+        .padStart(2, "0");
+    return `#${toHex(rgba[1]!)}${toHex(rgba[2]!)}${toHex(rgba[3]!)}`;
   }
-
-  if (tpl.layoutVariant === "trio-lockup" && words.length >= 3) {
-    return (
-      <div className="flex flex-col items-center justify-center leading-[0.9]">
-        <span
-          style={{
-            fontFamily: FONT_CSS_VAR_MAP[tpl.id === "ink-flow" ? tpl.fontKey : (tpl.activeFontKey ?? "allura")],
-            color: tpl.scriptColor ?? "#FFFFFF",
-          }}
-          className={`-mb-0.5 ${tpl.id === "ink-flow" ? "text-[9px] font-semibold" : "text-[12px] italic"}`}
-        >
-          {words[0]!.text}
-        </span>
-        <span
-          style={{
-            fontFamily: FONT_CSS_VAR_MAP[tpl.id === "ink-flow" ? (tpl.activeFontKey ?? "great-vibes") : tpl.fontKey],
-            fontWeight: tpl.id === "ink-flow" ? 400 : tpl.fontWeight,
-            fontStyle: tpl.italic ? "italic" : "normal",
-            color: tpl.textColor,
-          }}
-          className={tpl.id === "ink-flow" ? "text-[17px]" : "text-[12.5px] tracking-tight"}
-        >
-          {words[1]!.text}
-        </span>
-        <span
-          style={{
-            fontFamily: FONT_CSS_VAR_MAP[tpl.thirdFontKey ?? tpl.fontKey],
-            color: tpl.kickerColor ?? "#E2E8F0",
-          }}
-          className="mt-0.5 text-[7.5px] tracking-[0.14em] opacity-85"
-        >
-          {words[2]!.text}
-        </span>
-      </div>
-    );
-  }
-
-  if (tpl.layoutVariant === "stairs" && words.length >= 2) {
-    return (
-      <div className="flex w-full max-w-[110px] flex-col gap-0.5 leading-none">
-        {words.slice(0, 3).map((w, i) => {
-          const isAlt = tpl.alternateFonts && i % 2 === 1;
-          const align =
-            i === 0 ? "self-start" : i === 1 ? "self-center" : "self-end";
-          return (
-            <span
-              key={i}
-              style={{
-                fontFamily: FONT_CSS_VAR_MAP[isAlt ? (tpl.activeFontKey ?? tpl.fontKey) : tpl.fontKey],
-                fontStyle: (isAlt ? tpl.activeItalic : tpl.italic) ? "italic" : "normal",
-                color: tpl.textColor,
-                fontSize: tpl.id === "word-stairs" ? `${9 + i * 2}px` : "10.5px",
-              }}
-              className={`${align} font-bold drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]`}
-            >
-              {w.text}
-            </span>
-          );
-        })}
-      </div>
-    );
-  }
-
-  if (tpl.layoutVariant === "editorial-split" && words.length >= 2) {
-    return (
-      <div className="flex flex-col items-center justify-center gap-0.5 leading-tight">
-        <span
-          style={{ fontFamily: FONT_CSS_VAR_MAP[tpl.fontKey], color: tpl.textColor }}
-          className="text-[9.5px] font-normal tracking-wider opacity-95"
-        >
-          {words.slice(0, Math.max(1, words.length - 1)).map((w) => w.text).join(" ")}
-        </span>
-        <span
-          style={{
-            fontFamily: FONT_CSS_VAR_MAP[tpl.activeFontKey ?? tpl.fontKey],
-            color: tpl.textColor,
-          }}
-          className="text-[9px] font-semibold tracking-[0.08em] uppercase"
-        >
-          {words[words.length - 1]!.text}
-        </span>
-      </div>
-    );
-  }
-
-  // Inline / Multi-color / Pill / Box / Underline cards
-  const isCaptionCard =
-    tpl.boxMode === "caption-pill" || tpl.boxMode === "caption-strip";
-
-  return (
-    <div
-      className="flex flex-wrap items-center justify-center gap-x-1 gap-y-0.5 leading-tight"
-      style={
-        isCaptionCard
-          ? {
-              backgroundColor: tpl.boxColor ?? "rgba(15, 23, 42, 0.8)",
-              padding: "4px 8px",
-              borderRadius: tpl.boxMode === "caption-strip" ? "5px" : "9px",
-            }
-          : undefined
-      }
-    >
-      {words.map((w, idx) => {
-        const isWordActive = Boolean(w.active);
-        const isAlt =
-          (isWordActive && (tpl.activeFontKey || tpl.activeItalic !== undefined)) ||
-          (tpl.alternateFonts && idx % 2 === 1);
-        const wordFont = isAlt
-          ? FONT_CSS_VAR_MAP[tpl.activeFontKey ?? tpl.fontKey]
-          : FONT_CSS_VAR_MAP[tpl.fontKey];
-        const wordItalic = isAlt
-          ? tpl.activeItalic ?? tpl.italic
-          : tpl.italic;
-        const wordWeight = isAlt
-          ? tpl.activeFontWeight ?? tpl.fontWeight
-          : tpl.fontWeight;
-        const displayTxt = tpl.uppercase ? w.text.toUpperCase() : w.text;
-
-        let wordColor = tpl.textColor;
-        let pillBg: string | undefined;
-        let pillBorder: string | undefined;
-
-        if (tpl.boxMode === "paper-tags") {
-          pillBg = isWordActive ? tpl.highlightColor : tpl.boxColor ?? "#C2410C";
-          wordColor = isWordActive ? tpl.activeTextColor ?? "#FFFFFF" : tpl.textColor;
-        } else if (isWordActive) {
-          if (tpl.boxMode === "word-pill" || tpl.boxMode === "word-strike") {
-            pillBg = tpl.highlightColor;
-            wordColor = tpl.activeTextColor ?? "#0B0B0B";
-          } else if (tpl.boxMode === "per-word-glass") {
-            pillBg = tpl.highlightColor;
-            wordColor = tpl.activeTextColor ?? "#FFFFFF";
-          } else if (tpl.boxMode === "active-box") {
-            pillBg = tpl.boxColor ?? "rgba(34, 197, 94, 0.18)";
-            pillBorder = `1px solid ${tpl.boxBorderColor ?? tpl.highlightColor}`;
-            wordColor = tpl.activeTextColor ?? "#FFFFFF";
-          } else if (tpl.multiColors && tpl.multiColors.length > 0) {
-            wordColor = tpl.multiColors[idx % tpl.multiColors.length] ?? tpl.highlightColor;
-          } else {
-            wordColor = tpl.highlightColor;
-          }
-        } else if (tpl.boxMode === "word-pill" && tpl.secondaryBoxColor) {
-          pillBg = tpl.secondaryBoxColor;
-          wordColor = tpl.secondaryTextColor ?? tpl.textColor;
-          if (tpl.secondaryBorderColor) {
-            pillBorder = `1px solid ${tpl.secondaryBorderColor}`;
-          }
-        } else if (tpl.boxMode === "per-word-glass") {
-          pillBg = tpl.boxColor ?? "rgba(255,255,255,0.12)";
-        }
-
-        const tilt = tpl.tiltAlternating
-          ? idx % 2 === 0
-            ? "rotate(-3deg)"
-            : "rotate(2.5deg)"
-          : undefined;
-
-        return (
-          <span
-            key={idx}
-            style={{
-              fontFamily: wordFont,
-              fontWeight: wordWeight,
-              fontStyle: wordItalic ? "italic" : "normal",
-              color:
-                tpl.boxMode === "word-outline" && !isWordActive
-                  ? "transparent"
-                  : wordColor,
-              backgroundColor: pillBg,
-              border: pillBorder,
-              borderRadius:
-                tpl.boxMode === "word-strike" || tpl.boxMode === "paper-tags"
-                  ? "4px"
-                  : "6px",
-              padding: pillBg ? "1px 4.5px" : undefined,
-              borderBottom:
-                isWordActive &&
-                (tpl.boxMode === "word-underline" || tpl.boxMode === "hand-underline")
-                  ? `2px solid ${tpl.highlightColor}`
-                  : undefined,
-              WebkitTextStroke:
-                tpl.boxMode === "word-outline"
-                  ? `1px ${isWordActive ? tpl.highlightColor : "#FFFFFF"}`
-                  : undefined,
-              textShadow:
-                (isWordActive || tpl.id === "glow-caps") && tpl.glowColor
-                  ? `0 0 9px ${tpl.glowColor}`
-                  : tpl.strokeWidthRatio && tpl.strokeWidthRatio > 0.14
-                    ? "0 1px 0 #000, -1px 0 0 #000, 1px 0 0 #000, 0 -1px 0 #000"
-                    : undefined,
-              transform: tilt
-                ? isWordActive
-                  ? `${tilt} scale(1.06)`
-                  : tilt
-                : isWordActive && (tpl.animation === "pop" || tpl.animation === "bounce")
-                  ? "scale(1.08)"
-                  : undefined,
-            }}
-            className="inline-block text-[11px] leading-tight"
-          >
-            {displayTxt}
-          </span>
-        );
-      })}
-    </div>
-  );
+  return fallback;
 }
 
 export function TemplateGalleryInspector({
@@ -739,13 +432,14 @@ export function TemplateGalleryInspector({
                       }
                     }}
                     data-testid={`preset-${tpl.id}`}
-                    className={`relative flex aspect-[16/10] w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl border bg-[#111114] px-2 text-center transition-all ${
+                    style={{ background: getTemplateBackdropCss(tpl) }}
+                    className={`relative flex aspect-[16/11] w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl border px-2 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-all duration-150 ${
                       active
-                        ? "border-[#0568fd] ring-2 ring-[#0568fd]/40"
-                        : "border-black/20 hover:border-[#0568fd]/60"
+                        ? "border-[#0568fd] ring-2 ring-[#0568fd]/45"
+                        : "border-white/10 hover:-translate-y-px hover:border-[#0568fd]/65"
                     }`}
                   >
-                    {renderTemplateThumbnail(tpl)}
+                    <CaptionTemplateThumb template={tpl} size="compact" />
 
                     {/* Top-right favorite star/heart */}
                     <button
@@ -861,9 +555,9 @@ export function TemplateGalleryInspector({
                   capitalize: Boolean(activeTemplate?.capitalize),
                   textColor: activeTemplate?.textColor ?? "#FFFFFF",
                   highlightColor: activeTemplate?.highlightColor ?? "#FACC15",
-                  verticalPositionPercent: 80,
+                  verticalPositionPercent: DEFAULT_STYLE_CONFIG.verticalPositionPercent,
                   horizontalOffsetPercent: 0,
-                  fontSizePercent: 6,
+                  fontSizePercent: DEFAULT_STYLE_CONFIG.fontSizePercent,
                   lineSpacing: undefined,
                   wordSpacingPx: undefined,
                   letterSpacingEm: undefined,
@@ -916,6 +610,20 @@ export function TemplateGalleryInspector({
                 </option>
               ))}
             </select>
+            <div
+              className="flex h-10 items-center justify-center rounded-xl border border-white/10 px-3 text-[15px] text-white"
+              style={{
+                background: activeTemplate ? getTemplateBackdropCss(activeTemplate) : "#0f172a",
+                fontFamily: FONT_CSS_VAR_MAP[(style.fontKey ?? activeTemplate?.fontKey ?? "noto") as CaptionFontKey],
+                fontWeight: clampFontWeight(
+                  (style.fontKey ?? activeTemplate?.fontKey ?? "noto") as CaptionFontKey,
+                  currentWeight
+                ),
+                fontStyle: currentItalic ? "italic" : "normal",
+              }}
+            >
+              Aa · Create bold captions
+            </div>
           </div>
 
           {/* Position & Scale */}
@@ -1102,7 +810,7 @@ export function TemplateGalleryInspector({
                 <label className="relative h-5 w-5 cursor-pointer overflow-hidden rounded-full border border-black/25 bg-conic from-red-500 via-yellow-400 via-emerald-400 via-sky-500 to-violet-500">
                   <input
                     type="color"
-                    value={currentTextColor}
+                    value={toHexColor(currentTextColor, "#FFFFFF")}
                     onChange={(e) => setStyle({ textColor: e.target.value })}
                     className="absolute inset-0 cursor-pointer opacity-0"
                     aria-label="Custom base color"
@@ -1131,7 +839,7 @@ export function TemplateGalleryInspector({
                 <label className="relative h-5 w-5 cursor-pointer overflow-hidden rounded-full border border-black/25 bg-conic from-red-500 via-yellow-400 via-emerald-400 via-sky-500 to-violet-500">
                   <input
                     type="color"
-                    value={currentHighlightColor}
+                    value={toHexColor(currentHighlightColor, "#FACC15")}
                     onChange={(e) => setStyle({ highlightColor: e.target.value })}
                     className="absolute inset-0 cursor-pointer opacity-0"
                     aria-label="Custom active color"

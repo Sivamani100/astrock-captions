@@ -1,44 +1,84 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Pause, Play } from "lucide-react";
 import {
   CAPTION_TEMPLATE_CATEGORIES,
   CAPTION_TEMPLATES,
   CAPTION_TEMPLATES_MAP,
+  type CaptionFontKey,
   type CaptionTemplateCategory,
 } from "@/config/captionTemplates";
-import { FONT_CSS_VAR_MAP } from "@/lib/studio/fonts";
+import {
+  CaptionTemplateThumb,
+  getTemplateBackdropCss,
+} from "@/components/studio/CaptionTemplateThumb";
+import { renderCaption } from "@/engine/renderCaption";
+import {
+  clampFontWeight,
+  DEFAULT_CAPTION_FONT_FAMILY,
+  preloadCaptionFonts,
+  resolveStudioFontFamilies,
+} from "@/lib/studio/fonts";
+import type { Caption, Word } from "@/types/caption";
 
 const SAMPLES = [
   {
+    label: "Creator Hook (English)",
+    words: ["Every", "great", "story", "hits"],
+  },
+  {
     label: "Telugu + English (Roman)",
-    words: ["Ee", "video", "lo", "captions", "sync", "lo", "unnai"],
+    words: ["Ee", "video", "sync", "lo", "undi"],
   },
   {
     label: "Hindi + English (Mixed)",
-    words: ["इस", "video", "में", "perfect", "timing", "आती", "है"],
+    words: ["इस", "video", "में", "perfect", "timing"],
   },
   {
     label: "Tamil + English (Roman)",
-    words: ["Indha", "video", "la", "Tamil", "sync", "super", "irukku"],
-  },
-  {
-    label: "Indian English",
-    words: ["Every", "spoken", "word", "stays", "cleanly", "in", "sync"],
+    words: ["Indha", "sync", "super", "irukku"],
   },
 ] as const;
 
+const WORD_DURATION_SEC = 0.52;
+
+function buildSampleCaption(words: readonly string[]): Caption {
+  const timed: Word[] = words.map((text, idx) => ({
+    id: `preview_${idx}`,
+    text,
+    start: idx * WORD_DURATION_SEC,
+    end: (idx + 1) * WORD_DURATION_SEC,
+  }));
+  return {
+    id: "preview_cap",
+    words: timed,
+    start: 0,
+    end: timed.length * WORD_DURATION_SEC,
+  };
+}
+
 export function StyleGalleryClient() {
-  const [templateId, setTemplateId] = useState("signature-trending-gold");
+  const [templateId, setTemplateId] = useState("red-signature");
   const [category, setCategory] = useState<"All" | CaptionTemplateCategory>("All");
   const [sampleIdx, setSampleIdx] = useState(0);
-  const [activeWord, setActiveWord] = useState(3);
-  const [posPercent, setPosPercent] = useState(78);
-  const [fontScale, setFontScale] = useState(24);
+  const [activeWord, setActiveWord] = useState(1);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [posPercent, setPosPercent] = useState(56);
+  const [fontScalePct, setFontScalePct] = useState(9.5);
+  const [fontRevision, setFontRevision] = useState(0);
+
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const fontMapRef = useRef<Partial<Record<CaptionFontKey, string>>>({});
+  const fallbackFontRef = useRef<string>(DEFAULT_CAPTION_FONT_FAMILY);
 
   const sample = SAMPLES[sampleIdx] ?? SAMPLES[0];
+  const sampleCaption = useMemo(
+    () => buildSampleCaption(sample.words),
+    [sample.words]
+  );
   const tpl = CAPTION_TEMPLATES_MAP.get(templateId) ?? CAPTION_TEMPLATES[0]!;
 
   const visibleTemplates = useMemo(
@@ -49,105 +89,190 @@ export function StyleGalleryClient() {
     [category]
   );
 
-  const isCaptionBox =
-    tpl.boxMode === "caption-pill" || tpl.boxMode === "caption-strip";
+  // Resolve and preload the active template's fonts so the live canvas is 100% accurate
+  useEffect(() => {
+    let cancelled = false;
+    const resolved = resolveStudioFontFamilies();
+    fallbackFontRef.current = resolved.fallbackFamily;
+    fontMapRef.current = resolved.fontMap;
+
+    void preloadCaptionFonts(
+      [tpl.fontKey, tpl.activeFontKey, tpl.thirdFontKey, "noto"],
+      resolved.fontMap
+    ).then(() => {
+      if (!cancelled) setFontRevision((r) => r + 1);
+    });
+
+    const onLoadingDone = () => {
+      if (!cancelled) setFontRevision((r) => r + 1);
+    };
+    if (typeof document !== "undefined" && document.fonts?.addEventListener) {
+      document.fonts.addEventListener("loadingdone", onLoadingDone);
+      return () => {
+        cancelled = true;
+        document.fonts.removeEventListener("loadingdone", onLoadingDone);
+      };
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [tpl.fontKey, tpl.activeFontKey, tpl.thirdFontKey]);
+
+  // Smooth live Canvas playback loop using the exact production renderCaption() engine
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const stage = stageRef.current;
+    if (!canvas || !stage) return;
+
+    const totalDur = Math.max(WORD_DURATION_SEC, sampleCaption.end);
+    let rafId: number | null = null;
+    const startTs = performance.now();
+
+    const drawAt = (timeSec: number) => {
+      const rect = stage.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      const targetW = Math.round(rect.width * dpr);
+      const targetH = Math.round(rect.height * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      renderCaption(
+        ctx,
+        sampleCaption,
+        timeSec,
+        {
+          preset: tpl.preset,
+          templateId: tpl.id,
+          verticalPositionPercent: posPercent,
+          fontSizePercent: fontScalePct,
+          uppercase: Boolean(tpl.uppercase),
+          capitalize: Boolean(tpl.capitalize),
+          textColor: tpl.textColor,
+          highlightColor: tpl.highlightColor,
+          fontFamily: fallbackFontRef.current,
+          fontFamilies: fontMapRef.current,
+        },
+        rect.width,
+        rect.height
+      );
+    };
+
+    const tick = (now: number) => {
+      const elapsed = (now - startTs) / 1000;
+      const t = elapsed % totalDur;
+      drawAt(t);
+      const idx = Math.min(
+        sample.words.length - 1,
+        Math.floor(t / WORD_DURATION_SEC)
+      );
+      setActiveWord((prev) => (prev === idx ? prev : idx));
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    if (isPlaying) {
+      rafId = window.requestAnimationFrame(tick);
+    } else {
+      const frozenTime =
+        Math.min(sample.words.length - 1, activeWord) * WORD_DURATION_SEC +
+        0.22;
+      drawAt(frozenTime);
+    }
+
+    const observer = new ResizeObserver(() => {
+      if (!isPlaying) {
+        const frozenTime =
+          Math.min(sample.words.length - 1, activeWord) * WORD_DURATION_SEC +
+          0.22;
+        drawAt(frozenTime);
+      }
+    });
+    observer.observe(stage);
+
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
+  }, [
+    isPlaying,
+    activeWord,
+    sampleCaption,
+    sample.words.length,
+    tpl,
+    posPercent,
+    fontScalePct,
+    fontRevision,
+  ]);
 
   return (
     <div className="space-y-8">
-      <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
-        {/* Interactive Cinema Preview */}
-        <div className="relative flex aspect-[16/10] w-full flex-col overflow-hidden rounded-[28px] border border-[var(--color-line)] bg-[#0b0b0b] p-6 text-white">
-          <img
-            src="/asserts/hero-wave.jpg"
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover opacity-85"
-          />
+      <div className="grid gap-6 lg:grid-cols-[1.2fr_0.95fr]">
+        {/* True 1:1 Production HTML5 Canvas Preview */}
+        <div className="flex flex-col gap-3">
           <div
-            className="relative z-10 flex w-full justify-center px-4 text-center"
-            style={{
-              marginTop: "auto",
-              marginBottom: `${Math.max(4, Math.min(48, 100 - posPercent))}%`,
-            }}
+            ref={stageRef}
+            className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-[28px] border border-[var(--color-line)] bg-[#0b0b0b]"
           >
+            <img
+              src="/asserts/hero-wave.jpg"
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover opacity-75"
+            />
             <div
-              className="studio-shell flex flex-wrap justify-center gap-x-2.5 gap-y-1.5 leading-snug"
-              style={{
-                fontSize: `${fontScale}px`,
-                backgroundColor: isCaptionBox
-                  ? tpl.boxColor ?? "rgba(10,12,16,0.8)"
-                  : undefined,
-                padding: isCaptionBox ? "8px 16px" : undefined,
-                borderRadius: isCaptionBox
-                  ? tpl.boxMode === "caption-strip"
-                    ? "8px"
-                    : "14px"
-                  : undefined,
-              }}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-black/20"
+            />
+            <canvas
+              ref={canvasRef}
+              className="pointer-events-none relative z-10 h-full w-full"
+            />
+            <button
+              type="button"
+              onClick={() => setIsPlaying((p) => !p)}
+              aria-label={isPlaying ? "Pause animation preview" : "Play animation preview"}
+              className="absolute right-4 bottom-4 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/65 px-3 py-1.5 text-[12px] font-medium text-white backdrop-blur hover:bg-black/85"
             >
-              {sample.words.map((w, idx) => {
-                const isSpoken = idx === activeWord;
-                const wordFont =
-                  isSpoken && tpl.activeFontKey
-                    ? FONT_CSS_VAR_MAP[tpl.activeFontKey]
-                    : FONT_CSS_VAR_MAP[tpl.fontKey];
-                const wordItalic = isSpoken
-                  ? tpl.activeItalic ?? tpl.italic
-                  : tpl.italic;
-                const wordWeight = isSpoken
-                  ? tpl.activeFontWeight ?? tpl.fontWeight
-                  : tpl.fontWeight;
-                const displayTxt = tpl.uppercase ? w.toUpperCase() : w;
+              {isPlaying ? (
+                <>
+                  <Pause className="h-3.5 w-3.5" />
+                  Live
+                </>
+              ) : (
+                <>
+                  <Play className="h-3.5 w-3.5 fill-current" />
+                  Paused
+                </>
+              )}
+            </button>
+          </div>
 
-                let color = tpl.textColor;
-                let bg: string | undefined;
-                if (isSpoken) {
-                  if (tpl.boxMode === "word-pill" || tpl.boxMode === "word-strike") {
-                    bg = tpl.highlightColor;
-                    color = tpl.activeTextColor ?? "#0B0B0B";
-                  } else if (tpl.boxMode === "per-word-glass") {
-                    bg = tpl.highlightColor;
-                    color = tpl.activeTextColor ?? "#FFFFFF";
-                  } else {
-                    color = tpl.highlightColor;
-                  }
-                } else if (tpl.boxMode === "per-word-glass") {
-                  bg = tpl.boxColor ?? "rgba(12,14,20,0.72)";
-                }
-
-                return (
-                  <button
-                    key={`${w}-${idx}`}
-                    type="button"
-                    onClick={() => setActiveWord(idx)}
-                    className="inline-block transition-transform duration-150"
-                    style={{
-                      fontFamily: wordFont,
-                      fontWeight: wordWeight,
-                      fontStyle: wordItalic ? "italic" : "normal",
-                      color,
-                      backgroundColor: bg,
-                      padding: bg ? "2px 8px" : undefined,
-                      borderRadius: tpl.boxMode === "word-strike" ? "4px" : "8px",
-                      borderBottom:
-                        isSpoken && tpl.boxMode === "word-underline"
-                          ? `3px solid ${tpl.highlightColor}`
-                          : undefined,
-                      textShadow:
-                        isSpoken && tpl.glowColor
-                          ? `0 0 14px ${tpl.glowColor}`
-                          : "0 2px 8px rgba(0,0,0,0.85)",
-                      transform:
-                        isSpoken &&
-                        (tpl.animation === "pop" || tpl.animation === "bounce")
-                          ? "scale(1.14)"
-                          : "scale(1)",
-                    }}
-                  >
-                    {displayTxt}
-                  </button>
-                );
-              })}
-            </div>
+          {/* Clickable Word Timing Strip */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-[11px] font-medium uppercase tracking-wider text-[var(--color-fg-subtle)]">
+              Jump word:
+            </span>
+            {sample.words.map((w, idx) => (
+              <button
+                key={`${w}-${idx}`}
+                type="button"
+                onClick={() => {
+                  setIsPlaying(false);
+                  setActiveWord(idx);
+                }}
+                className={`rounded-lg px-2.5 py-1 text-[12px] font-medium transition-colors ${
+                  activeWord === idx
+                    ? "bg-[#0568fd] text-white"
+                    : "border border-[var(--color-line)] bg-[var(--color-card)] text-[var(--color-fg)] hover:border-[var(--color-line-strong)]"
+                }`}
+              >
+                {w}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -157,11 +282,18 @@ export function StyleGalleryClient() {
             <p className="text-[12px] font-semibold uppercase tracking-wider text-[var(--color-fg-subtle)]">
               Active Template ({CAPTION_TEMPLATES.length} Built-In Styles)
             </p>
-            <p className="heading mt-1 text-[22px] text-[var(--color-fg)]">
-              {tpl.name}
-            </p>
-            <p className="mt-0.5 font-mono text-[11px] text-[var(--color-accent)]">
-              {tpl.category} · Weight {tpl.fontWeight} · {tpl.animation} · {tpl.boxMode}
+            <div className="mt-1 flex items-center gap-2">
+              <p className="heading text-[22px] text-[var(--color-fg)]">
+                {tpl.name}
+              </p>
+              {tpl.badge && (
+                <span className="rounded-md bg-[#0568fd]/12 px-2 py-0.5 text-[10.5px] font-semibold uppercase text-[#0568fd]">
+                  {tpl.badge}
+                </span>
+              )}
+            </div>
+            <p className="mt-1 font-mono text-[11px] text-[var(--color-accent)]">
+              {tpl.category} · {tpl.fontKey} ({clampFontWeight(tpl.fontKey, tpl.fontWeight)}) · {tpl.animation} · {tpl.boxMode}
             </p>
           </div>
 
@@ -189,28 +321,31 @@ export function StyleGalleryClient() {
             </span>
             <input
               type="range"
-              min={55}
-              max={92}
+              min={25}
+              max={88}
               value={posPercent}
               onChange={(e) => setPosPercent(Number(e.target.value))}
+              className="accent-[#0568fd]"
             />
           </label>
 
           <label className="flex flex-col gap-1 text-[13px]">
             <span className="font-medium text-[var(--color-fg)]">
-              Preview Text Size ({fontScale}px)
+              Canvas Text Scale ({fontScalePct.toFixed(1)}%)
             </span>
             <input
               type="range"
-              min={16}
-              max={34}
-              value={fontScale}
-              onChange={(e) => setFontScale(Number(e.target.value))}
+              min={5}
+              max={13}
+              step={0.5}
+              value={fontScalePct}
+              onChange={(e) => setFontScalePct(Number(e.target.value))}
+              className="accent-[#0568fd]"
             />
           </label>
 
           <p className="text-[12px] text-[var(--color-fg-subtle)]">
-            Click any template below or tap a word in the frame to test spoken highlights live.
+            Rendered with the exact production HTML5 Canvas engine used inside Studio and 1080p MP4 export.
           </p>
 
           <Link
@@ -223,13 +358,13 @@ export function StyleGalleryClient() {
         </div>
       </div>
 
-      {/* Category Filter + Full 68 Modern Templates Grid */}
+      {/* Category Filter + Full Templates Grid */}
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setCategory("All")}
-            className={`rounded-xl px-3.5 py-2 text-[13px] font-medium ${
+            className={`rounded-xl px-3.5 py-2 text-[13px] font-medium transition-colors ${
               category === "All"
                 ? "bg-[#0568fd] text-white"
                 : "border border-[var(--color-line-strong)] bg-[var(--color-card)] text-[var(--color-fg)]"
@@ -242,7 +377,7 @@ export function StyleGalleryClient() {
               key={cat}
               type="button"
               onClick={() => setCategory(cat)}
-              className={`rounded-xl px-3.5 py-2 text-[13px] font-medium ${
+              className={`rounded-xl px-3.5 py-2 text-[13px] font-medium transition-colors ${
                 category === cat
                   ? "bg-[#0568fd] text-white"
                   : "border border-[var(--color-line-strong)] bg-[var(--color-card)] text-[var(--color-fg)]"
@@ -261,90 +396,23 @@ export function StyleGalleryClient() {
                 key={item.id}
                 type="button"
                 onClick={() => setTemplateId(item.id)}
-                className={`flex flex-col rounded-2xl border p-2.5 text-left transition-all ${
+                className={`group flex flex-col rounded-2xl border p-2 text-left transition-all ${
                   selected
-                    ? "border-[#0568fd] bg-[#dfeaff]/50 ring-2 ring-[#0568fd]/30"
-                    : "border-[var(--color-line)] bg-[var(--color-card)] hover:border-[var(--color-line-strong)]"
+                    ? "border-[#0568fd] bg-[#dfeaff]/45 ring-2 ring-[#0568fd]/30"
+                    : "border-[var(--color-line)] bg-[var(--color-card)] hover:-translate-y-px hover:border-[var(--color-line-strong)]"
                 }`}
               >
-                <div className="flex h-20 w-full items-center justify-center rounded-xl bg-[#0b0b0b] px-2 text-center">
-                  {item.layoutVariant === "stacked-overlap" &&
-                  item.previewWords.length >= 2 ? (
-                    <div className="flex flex-col items-center leading-none">
-                      <span
-                        style={{
-                          fontFamily: FONT_CSS_VAR_MAP[item.activeFontKey ?? "alex-brush"],
-                          color: item.scriptColor ?? "#FFFFFF",
-                        }}
-                        className="relative z-10 -mb-2 -rotate-3 text-[18px] font-normal drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]"
-                      >
-                        {item.previewWords[0]!.text}
-                      </span>
-                      <span
-                        style={{
-                          fontFamily: FONT_CSS_VAR_MAP[item.fontKey],
-                          fontWeight: item.fontWeight,
-                          color: item.textColor,
-                        }}
-                        className="text-[15px] tracking-tight"
-                      >
-                        {item.uppercase
-                          ? item.previewWords[1]!.text.toUpperCase()
-                          : item.previewWords[1]!.text}
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="flex flex-wrap items-center justify-center gap-1">
-                      {item.previewWords.map((pw, idx) => (
-                        <span
-                          key={idx}
-                          style={{
-                            fontFamily:
-                              pw.active && item.activeFontKey
-                                ? FONT_CSS_VAR_MAP[item.activeFontKey]
-                                : FONT_CSS_VAR_MAP[item.fontKey],
-                            fontWeight: pw.active
-                              ? item.activeFontWeight ?? item.fontWeight
-                              : item.fontWeight,
-                            fontStyle: (
-                              pw.active ? item.activeItalic ?? item.italic : item.italic
-                            )
-                              ? "italic"
-                              : "normal",
-                            color: pw.active
-                              ? item.boxMode === "word-pill" || item.boxMode === "word-strike"
-                                ? item.activeTextColor ?? "#0B0B0B"
-                                : item.highlightColor
-                              : item.textColor,
-                            backgroundColor:
-                              pw.active &&
-                              (item.boxMode === "word-pill" ||
-                                item.boxMode === "word-strike" ||
-                                item.boxMode === "per-word-glass")
-                                ? item.highlightColor
-                                : undefined,
-                            padding:
-                              pw.active &&
-                              (item.boxMode === "word-pill" ||
-                                item.boxMode === "word-strike" ||
-                                item.boxMode === "per-word-glass")
-                                ? "1px 5px"
-                                : undefined,
-                            borderRadius: "4px",
-                          }}
-                          className="text-[12.5px]"
-                        >
-                          {item.uppercase ? pw.text.toUpperCase() : pw.text}
-                        </span>
-                      ))}
-                    </div>
-                  )}
+                <div
+                  style={{ background: getTemplateBackdropCss(item) }}
+                  className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-xl border border-white/10 px-2.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                >
+                  <CaptionTemplateThumb template={item} size="regular" />
                 </div>
-                <div className="mt-2 flex items-center justify-between px-1">
+                <div className="mt-2 flex items-center justify-between gap-2 px-1">
                   <span className="truncate text-[12.5px] font-semibold text-[var(--color-fg)]">
                     {item.name}
                   </span>
-                  <span className="font-mono text-[10px] text-[var(--color-fg-muted)]">
+                  <span className="shrink-0 font-mono text-[10px] text-[var(--color-fg-muted)]">
                     {item.category}
                   </span>
                 </div>
