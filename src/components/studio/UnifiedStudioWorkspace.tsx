@@ -49,10 +49,18 @@ import {
   MAX_VIDEO_DURATION_SECONDS,
   MODE_OPTIONS,
 } from "@/config/limits";
+import {
+  computeExportDimensions,
+  exportCaptionedMp4,
+  type ExportMp4Progress,
+  type ExportMp4Result,
+  type Mp4ExportQuality,
+} from "@/engine/exportMp4";
 import { captionsToSrt } from "@/engine/srt";
 import { detectSilencesFromWav } from "@/engine/silenceDetect";
 import { formatBytes, formatDuration } from "@/engine/validate";
 import { captionsToVtt } from "@/engine/vtt";
+import { resolveStudioFontFamilies } from "@/lib/studio/fonts";
 import { parseKeytermsInput, useCaptionStore } from "@/store/captionStore";
 import { type SavedProjectDraft, useProjectsStore } from "@/store/projectsStore";
 import type { GroupingConfig, LanguageCode, TranscriptionMode } from "@/types/caption";
@@ -78,6 +86,10 @@ function formatRelativeTime(iso: string): string {
 function downloadTextBlob(content: string, filename: string, mime: string) {
   if (!content) return;
   const blob = new Blob([content], { type: mime });
+  downloadBinaryBlob(blob, filename);
+}
+
+function downloadBinaryBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -85,7 +97,7 @@ function downloadTextBlob(content: string, filename: string, mime: string) {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 function buildPlainTranscript(captions: SavedProjectDraft["captions"]): string {
@@ -145,6 +157,12 @@ export function UnifiedStudioWorkspace({
   const [newProjectModalOpen, setNewProjectModalOpen] = useState(false);
   const [stagedFile, setStagedFile] = useState<File | null>(null);
   const [exportModalOpen, setExportModalOpen] = useState(false);
+  const [mp4Quality, setMp4Quality] = useState<Mp4ExportQuality>("1080p");
+  const [exportingMp4, setExportingMp4] = useState(false);
+  const [mp4Progress, setMp4Progress] = useState<ExportMp4Progress | null>(null);
+  const [mp4Error, setMp4Error] = useState<string | null>(null);
+  const [lastMp4Result, setLastMp4Result] = useState<ExportMp4Result | null>(null);
+  const exportAbortRef = useRef<AbortController | null>(null);
 
   const [accountSnapshot, setAccountSnapshot] = useState<AccountSnapshot | null>(
     initialAccount ?? null
@@ -264,6 +282,11 @@ export function UnifiedStudioWorkspace({
   const handleImmediateUpload = useCallback(
     (selectedFile: File | null | undefined) => {
       if (!selectedFile) return;
+      exportAbortRef.current?.abort();
+      setExportingMp4(false);
+      setMp4Progress(null);
+      setMp4Error(null);
+      setLastMp4Result(null);
       setNewProjectModalOpen(false);
       setStagedFile(null);
       setSavedDraftId(null);
@@ -332,6 +355,76 @@ export function UnifiedStudioWorkspace({
       "text/plain;charset=utf-8"
     );
   };
+
+  const handleExportMp4 = async () => {
+    if (!file || !video || exportingMp4) return;
+    exportAbortRef.current?.abort();
+    const controller = new AbortController();
+    exportAbortRef.current = controller;
+
+    setExportingMp4(true);
+    setMp4Error(null);
+    setLastMp4Result(null);
+    setMp4Progress({
+      progress: 0.01,
+      phase: "preparing",
+      message: `Initializing ${mp4Quality} MP4 export…`,
+    });
+
+    try {
+      const stageEl = document.querySelector<HTMLElement>('[data-testid="video-stage"]');
+      const previewWidth = stageEl ? stageEl.getBoundingClientRect().width : undefined;
+      const fonts = resolveStudioFontFamilies();
+
+      const result = await exportCaptionedMp4({
+        file,
+        objectUrl: video.objectUrl,
+        videoMeta: video,
+        captions: activeCaptions,
+        style: {
+          ...style,
+          fontFamily: fonts.fallbackFamily,
+          fontFamilies: fonts.fontMap,
+        },
+        captionsEnabled: activeCaptions.length > 0,
+        frameAspect,
+        transform: { ...transform, previewWidth },
+        quality: mp4Quality,
+        fps: 30,
+        signal: controller.signal,
+        onProgress: (info) => setMp4Progress(info),
+      });
+
+      setLastMp4Result(result);
+      downloadBinaryBlob(result.mp4Blob, result.filename);
+    } catch (err) {
+      if (
+        controller.signal.aborted ||
+        (err instanceof DOMException && err.name === "AbortError")
+      ) {
+        setMp4Error("MP4 export cancelled.");
+      } else {
+        setMp4Error(
+          err instanceof Error
+            ? err.message
+            : "Could not export MP4 video in this browser."
+        );
+      }
+    } finally {
+      if (exportAbortRef.current === controller) {
+        exportAbortRef.current = null;
+      }
+      setExportingMp4(false);
+    }
+  };
+
+  const handleCancelMp4Export = () => {
+    exportAbortRef.current?.abort();
+  };
+
+  const predictedExportDims = video
+    ? computeExportDimensions(video.width, video.height, frameAspect, mp4Quality)
+    : computeExportDimensions(1080, 1920, frameAspect, mp4Quality);
 
   const applyGroupingChange = (patch: Partial<GroupingConfig>) => {
     const applied = updateGroupingConfig(patch, false);
@@ -1657,29 +1750,150 @@ export function UnifiedStudioWorkspace({
               <h2 className="heading text-[20px] font-bold">Export Project</h2>
               <button
                 type="button"
+                disabled={exportingMp4}
                 onClick={() => setExportModalOpen(false)}
-                className="rounded-lg p-1.5 opacity-60 hover:bg-black/5"
+                className="rounded-lg p-1.5 opacity-60 hover:bg-black/5 disabled:opacity-25"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             <div className="mt-4 space-y-2.5 text-[13px]">
+              {/* Primary MP4 Burned-In Export Card */}
+              <div
+                className={`space-y-3 rounded-2xl border p-4 ${
+                  isDark
+                    ? "border-[#0568fd]/40 bg-[#0568fd]/10"
+                    : "border-[#0568fd]/30 bg-[#dfeaff]/45"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <p className="font-semibold">
+                      MP4 Video With Captions
+                    </p>
+                    <p className="font-mono text-[11px] opacity-75">
+                      {predictedExportDims.width}×{predictedExportDims.height} · H.264 + AAC · Zero watermark
+                    </p>
+                  </div>
+                  <div
+                    role="group"
+                    aria-label="Export video resolution"
+                    className={`inline-flex rounded-lg p-0.5 text-[11px] font-semibold ${
+                      isDark ? "bg-black/40" : "bg-white/80"
+                    }`}
+                  >
+                    {(["1080p", "720p"] as const).map((q) => (
+                      <button
+                        key={q}
+                        type="button"
+                        disabled={exportingMp4}
+                        data-testid={`export-quality-${q}`}
+                        onClick={() => setMp4Quality(q)}
+                        className={`rounded-md px-2 py-1 transition-colors ${
+                          mp4Quality === q
+                            ? "bg-[#0568fd] text-white"
+                            : "opacity-70 hover:opacity-100"
+                        }`}
+                      >
+                        {q}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {exportingMp4 && mp4Progress ? (
+                  <div className="space-y-2">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-black/15">
+                      <div
+                        className="h-full rounded-full bg-[#0568fd] transition-all duration-150"
+                        style={{
+                          width: `${Math.max(4, Math.min(100, Math.round(mp4Progress.progress * 100)))}%`,
+                        }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between gap-2 text-[11.5px]">
+                      <span className="truncate font-medium">{mp4Progress.message}</span>
+                      <button
+                        type="button"
+                        onClick={handleCancelMp4Export}
+                        data-testid="cancel-mp4-export-button"
+                        className="shrink-0 rounded-md border border-red-500/40 px-2 py-0.5 font-semibold text-red-500 hover:bg-red-500/10"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={!video || !file}
+                    data-testid="download-mp4-button"
+                    onClick={() => void handleExportMp4()}
+                    className="flex w-full items-center justify-between rounded-xl bg-[#0568fd] px-4 py-3 font-semibold text-white hover:opacity-90 disabled:opacity-40"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Film className="h-4 w-4" strokeWidth={1.75} />
+                      Download {mp4Quality} MP4
+                    </span>
+                    <span className="font-mono text-xs text-white/85">
+                      {activeCaptions.length > 0 ? "Burned-in" : "Clean video"}
+                    </span>
+                  </button>
+                )}
+
+                {(!video || !file) && (
+                  <p className="text-[11.5px] text-amber-600">
+                    Attach the source video file first to render MP4. Subtitle files below still work anytime.
+                  </p>
+                )}
+
+                {mp4Error && (
+                  <p role="alert" className="text-[11.5px] font-medium text-red-500">
+                    {mp4Error}
+                  </p>
+                )}
+
+                {lastMp4Result && !exportingMp4 && (
+                  <div
+                    data-testid="mp4-export-ready"
+                    className="flex items-center justify-between gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 py-2 text-[11.5px] text-emerald-700"
+                  >
+                    <span className="truncate font-medium">
+                      Ready: {lastMp4Result.width}×{lastMp4Result.height} MP4 ({Math.round(lastMp4Result.mp4Blob.size / 1024)} KB)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        downloadBinaryBlob(lastMp4Result.mp4Blob, lastMp4Result.filename)
+                      }
+                      className="shrink-0 font-semibold underline"
+                    >
+                      Save again
+                    </button>
+                  </div>
+                )}
+              </div>
+
               <button
                 type="button"
-                disabled={activeCaptions.length === 0}
+                disabled={activeCaptions.length === 0 || exportingMp4}
                 data-testid="download-srt-button"
                 onClick={() => {
                   handleDownloadSrt();
                   setExportModalOpen(false);
                 }}
-                className="flex w-full items-center justify-between rounded-xl bg-[#0568fd] px-4 py-3 font-semibold text-white hover:opacity-90 disabled:opacity-40"
+                className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 font-medium disabled:opacity-40 ${
+                  isDark
+                    ? "border-white/15 bg-white/[0.04] hover:bg-white/[0.09]"
+                    : "border-black/10 bg-[#f3f2ed] hover:bg-[#ebeae4]"
+                }`}
               >
                 <span className="inline-flex items-center gap-2">
                   <Download className="h-4 w-4" strokeWidth={1.75} />
                   Download SubRip (.srt)
                 </span>
-                <span className="font-mono text-xs text-white/80">Zero watermark</span>
+                <span className="font-mono text-xs opacity-65">Zero watermark</span>
               </button>
 
               <button

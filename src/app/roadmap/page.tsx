@@ -18,13 +18,13 @@ const ROADMAP = [
       "RMS pause-aware chunking under 30 s with exact sample offsets",
       "Sarvam saaras:v4 transcription in Auto, Telugu, Hindi, Tamil, and English (Roman / Mixed / Native)",
       "Clean, Highlight, and 120 ms Pop pure canvas rendering via requestVideoFrameCallback",
-      "Inline word editing, caption split/merge, .srt & .vtt downloads, local /app drafts, and free /tools",
+      "Inline word editing, caption split/merge, 1080p burned-in MP4 video export, .srt & .vtt downloads, local /app drafts, and free /tools",
     ],
   },
   {
     bucket: "Planned Next (Coming Soon)",
     items: [
-      "Burned-in MP4 video export reusing the pure renderCaption() canvas pipeline",
+      "4K / 60fps MP4 preset, subtitle translation, and Premiere / DaVinci plugins",
       "Database authentication, cloud project workspaces, and usage minute tracking",
       "Direct YouPI-PG UPI checkout, HMAC webhooks, admin UTR verification, and GST invoices",
       "Additional Indic languages after spot-check verification",

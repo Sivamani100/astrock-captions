@@ -6,17 +6,17 @@ import { HeroToolsVisual } from "@/components/site/VisualShowcaseBlocks";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: `Export UTF-8 SRT & WebVTT (.vtt) | ${SITE_CONFIG.productName}`,
+  title: `Export 1080p Captioned MP4, SRT & WebVTT | ${SITE_CONFIG.productName}`,
   description:
-    "Download watermark-free UTF-8 .srt and WebVTT (.vtt) subtitle files cleanly rounded to milliseconds.",
+    "Render and download 1080p H.264 MP4 videos with burned-in animated captions plus watermark-free UTF-8 .srt and WebVTT (.vtt) subtitle files.",
 };
 
 export default function ExportFeaturePage() {
   return (
     <PublicPageShell
       eyebrow="Feature · Exports"
-      title="Watermark-Free SRT & WebVTT Downloads."
-      description="Clean UTF-8 .srt and .vtt exports ship today. Direct burned-in MP4 video export is marked Coming Soon."
+      title="1080p Captioned MP4, SRT & WebVTT Downloads."
+      description="Export 1080p HD MP4 videos with burned-in word-timed captions right in your browser alongside clean UTF-8 .srt and .vtt subtitle files."
       heroImage="/asserts/card-emerald.jpg"
       heroSideVisual={<HeroToolsVisual />}
       primaryCta={{ label: "Open App", href: "/app" }}
@@ -46,17 +46,14 @@ export default function ExportFeaturePage() {
         </section>
 
         <section className="rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6">
-          <span className="rounded-full bg-[var(--color-bg-overlay)] px-3 py-1 text-[11px] font-semibold text-[var(--color-fg-muted)]">
-            Coming Soon
+          <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-600">
+            Works Today · 1080p HD
           </span>
-          <h2 className="heading mt-3 text-[21px] text-[var(--color-fg)]">Burned-In MP4 Render</h2>
+          <h2 className="heading mt-3 text-[21px] text-[var(--color-fg)]">Burned-In 1080p MP4 Render</h2>
           <p className="mt-2 text-[15px] text-[var(--color-fg-muted)]">
-            Our pure <code className="font-mono">renderCaption()</code> renderer is
-            architected for reuse during video export, scheduled next on our{" "}
-            <Link href="/roadmap" className="text-[var(--color-accent)] underline">
-              Roadmap
-            </Link>
-            .
+            Reuses our exact <code className="font-mono">renderCaption()</code> canvas
+            pipeline inside Studio to composite 1080p frames with your active template,
+            animations, and AAC audio straight in your browser.
           </p>
         </section>
       </div>

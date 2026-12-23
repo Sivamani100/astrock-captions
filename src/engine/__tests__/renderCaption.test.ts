@@ -213,5 +213,27 @@ describe("layoutCaptionLines and renderCaption", () => {
       1280
     );
     expect(stackRender.calls.fillText.map((c) => c.text)).toEqual(["Subtitle", "Trending"]);
+
+    // Verify new FluxoCut-grade layout compositions render cleanly
+    for (const tid of ["mint-pop", "magazine", "typo-stairs", "mrbeast", "tiktok", "paper-tags"]) {
+      const targetTpl = CAPTION_TEMPLATES_MAP.get(tid)!;
+      expect(targetTpl).toBeDefined();
+      const mockRender = makeFakeCtx(10);
+      renderCaption(
+        mockRender.ctx,
+        caption,
+        0.6,
+        {
+          preset: targetTpl.preset,
+          templateId: targetTpl.id,
+          verticalPositionPercent: 80,
+          fontSizePercent: 6,
+          capitalize: true,
+        },
+        1080,
+        1920
+      );
+      expect(mockRender.calls.fillText.length).toBeGreaterThanOrEqual(1);
+    }
   });
 });

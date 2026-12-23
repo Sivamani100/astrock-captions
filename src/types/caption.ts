@@ -48,13 +48,26 @@ export type CaptionStylePreset =
 export type CaptionStyleConfig = {
   preset: CaptionStylePreset;
   templateId?: string;
+  fontKey?: string;
+  animationOverride?: string;
   verticalPositionPercent: number;
+  horizontalOffsetPercent?: number;
   fontSizePercent: number;
   fontWeight?: number;
+  lineSpacing?: number;
+  wordSpacingPx?: number;
+  letterSpacingEm?: number;
   italic?: boolean;
   textColor?: string;
   highlightColor?: string;
   uppercase?: boolean;
+  capitalize?: boolean;
+  dropShadow?: boolean;
+  glow?: boolean;
+  stroke?: boolean;
+  strokeColor?: string;
+  strokeWidthRatio?: number;
+  shine?: boolean;
   captionsVisible?: boolean;
 };
 

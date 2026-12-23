@@ -7,28 +7,9 @@ import {
   CAPTION_TEMPLATE_CATEGORIES,
   CAPTION_TEMPLATES,
   CAPTION_TEMPLATES_MAP,
-  type CaptionFontKey,
   type CaptionTemplateCategory,
 } from "@/config/captionTemplates";
-
-const FONT_CSS_MAP: Record<CaptionFontKey, string> = {
-  noto: "var(--font-noto-sans), sans-serif",
-  montserrat: "var(--font-montserrat), var(--font-noto-sans), sans-serif",
-  outfit: "var(--font-outfit), var(--font-noto-sans), sans-serif",
-  anton: "var(--font-anton), var(--font-noto-sans), sans-serif",
-  bricolage: "var(--font-bricolage), var(--font-noto-sans), sans-serif",
-  bebas: "var(--font-bebas), var(--font-noto-sans), sans-serif",
-  oswald: "var(--font-oswald), var(--font-noto-sans), sans-serif",
-  syne: "var(--font-syne), var(--font-noto-sans), sans-serif",
-  space: "var(--font-space-grotesk), var(--font-noto-sans), sans-serif",
-  jetbrains: "var(--font-jetbrains-mono), monospace",
-  "instrument-serif": "var(--font-instrument-serif), Georgia, serif",
-  caveat: "var(--font-caveat), cursive",
-  "alex-brush": "var(--font-alex-brush), cursive",
-  allura: "var(--font-allura), cursive",
-  "great-vibes": "var(--font-great-vibes), cursive",
-  "dancing-script": "var(--font-dancing-script), cursive",
-};
+import { FONT_CSS_VAR_MAP } from "@/lib/studio/fonts";
 
 const SAMPLES = [
   {
@@ -107,8 +88,8 @@ export function StyleGalleryClient() {
                 const isSpoken = idx === activeWord;
                 const wordFont =
                   isSpoken && tpl.activeFontKey
-                    ? FONT_CSS_MAP[tpl.activeFontKey]
-                    : FONT_CSS_MAP[tpl.fontKey];
+                    ? FONT_CSS_VAR_MAP[tpl.activeFontKey]
+                    : FONT_CSS_VAR_MAP[tpl.fontKey];
                 const wordItalic = isSpoken
                   ? tpl.activeItalic ?? tpl.italic
                   : tpl.italic;
@@ -292,7 +273,7 @@ export function StyleGalleryClient() {
                     <div className="flex flex-col items-center leading-none">
                       <span
                         style={{
-                          fontFamily: FONT_CSS_MAP[item.activeFontKey ?? "alex-brush"],
+                          fontFamily: FONT_CSS_VAR_MAP[item.activeFontKey ?? "alex-brush"],
                           color: item.scriptColor ?? "#FFFFFF",
                         }}
                         className="relative z-10 -mb-2 -rotate-3 text-[18px] font-normal drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]"
@@ -301,7 +282,7 @@ export function StyleGalleryClient() {
                       </span>
                       <span
                         style={{
-                          fontFamily: FONT_CSS_MAP[item.fontKey],
+                          fontFamily: FONT_CSS_VAR_MAP[item.fontKey],
                           fontWeight: item.fontWeight,
                           color: item.textColor,
                         }}
@@ -320,8 +301,8 @@ export function StyleGalleryClient() {
                           style={{
                             fontFamily:
                               pw.active && item.activeFontKey
-                                ? FONT_CSS_MAP[item.activeFontKey]
-                                : FONT_CSS_MAP[item.fontKey],
+                                ? FONT_CSS_VAR_MAP[item.activeFontKey]
+                                : FONT_CSS_VAR_MAP[item.fontKey],
                             fontWeight: pw.active
                               ? item.activeFontWeight ?? item.fontWeight
                               : item.fontWeight,

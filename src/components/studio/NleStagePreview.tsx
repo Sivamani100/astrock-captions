@@ -17,6 +17,7 @@ import {
   DEFAULT_CAPTION_FONT_FAMILY,
   renderCaption,
 } from "@/engine/renderCaption";
+import { resolveStudioFontFamilies } from "@/lib/studio/fonts";
 import { useCaptionStore } from "@/store/captionStore";
 import type { VideoMetadata } from "@/types/caption";
 
@@ -129,46 +130,10 @@ export function NleStagePreview({
     let cancelled = false;
     const loadFonts = async () => {
       if (typeof document !== "undefined" && document.fonts) {
-        const rootStyles = getComputedStyle(document.documentElement);
-        const readVar = (name: string) => rootStyles.getPropertyValue(name).trim();
-        const indicChain = [
-          readVar("--font-noto-sans"),
-          readVar("--font-noto-telugu"),
-          readVar("--font-noto-devanagari"),
-          readVar("--font-noto-tamil"),
-        ]
-          .filter(Boolean)
-          .join(", ");
-
-        const fallbackSuffix = indicChain
-          ? `${indicChain}, system-ui, sans-serif`
-          : DEFAULT_CAPTION_FONT_FAMILY;
-
-        const withFallback = (varName: string) => {
-          const val = readVar(varName);
-          return val ? `${val}, ${fallbackSuffix}` : fallbackSuffix;
-        };
-
+        const resolved = resolveStudioFontFamilies();
         if (!cancelled) {
-          setResolvedFontFamily(fallbackSuffix);
-          setResolvedFontMap({
-            noto: fallbackSuffix,
-            montserrat: withFallback("--font-montserrat"),
-            outfit: withFallback("--font-outfit"),
-            anton: withFallback("--font-anton"),
-            bricolage: withFallback("--font-bricolage"),
-            bebas: withFallback("--font-bebas"),
-            oswald: withFallback("--font-oswald"),
-            syne: withFallback("--font-syne"),
-            space: withFallback("--font-space-grotesk"),
-            jetbrains: withFallback("--font-jetbrains-mono"),
-            "instrument-serif": withFallback("--font-instrument-serif"),
-            caveat: withFallback("--font-caveat"),
-            "alex-brush": withFallback("--font-alex-brush"),
-            allura: withFallback("--font-allura"),
-            "great-vibes": withFallback("--font-great-vibes"),
-            "dancing-script": withFallback("--font-dancing-script"),
-          });
+          setResolvedFontFamily(resolved.fallbackFamily);
+          setResolvedFontMap(resolved.fontMap);
         }
         try {
           await document.fonts.ready;

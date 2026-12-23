@@ -1,17 +1,24 @@
 import type { Metadata } from "next";
 import {
   Alex_Brush,
+  Alfa_Slab_One,
+  Allison,
   Allura,
   Anton,
+  Archivo_Black,
+  Bangers,
   Bebas_Neue,
   Bricolage_Grotesque,
   Caveat,
+  Chewy,
   Dancing_Script,
   Geist,
   Great_Vibes,
+  Imperial_Script,
   Instrument_Serif,
   Inter_Tight,
   JetBrains_Mono,
+  Luckiest_Guy,
   Montserrat,
   Noto_Sans,
   Noto_Sans_Devanagari,
@@ -19,7 +26,12 @@ import {
   Noto_Sans_Telugu,
   Oswald,
   Outfit,
+  Playfair_Display,
+  Poppins,
+  Russo_One,
+  Satisfy,
   Space_Grotesk,
+  Space_Mono,
   Syne,
 } from "next/font/google";
 import "./globals.css";
@@ -173,6 +185,91 @@ const notoTamil = Noto_Sans_Tamil({
   display: "swap",
 });
 
+const luckiestGuy = Luckiest_Guy({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-luckiest-guy",
+  display: "swap",
+});
+
+const bangers = Bangers({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-bangers",
+  display: "swap",
+});
+
+const playfairDisplay = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  style: ["normal", "italic"],
+  variable: "--font-playfair",
+  display: "swap",
+});
+
+const archivoBlack = Archivo_Black({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-archivo-black",
+  display: "swap",
+});
+
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-poppins",
+  display: "swap",
+});
+
+const spaceMono = Space_Mono({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-space-mono",
+  display: "swap",
+});
+
+const alfaSlabOne = Alfa_Slab_One({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-alfa-slab",
+  display: "swap",
+});
+
+const satisfy = Satisfy({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-satisfy",
+  display: "swap",
+});
+
+const allison = Allison({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-allison",
+  display: "swap",
+});
+
+const imperialScript = Imperial_Script({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-imperial-script",
+  display: "swap",
+});
+
+const russoOne = Russo_One({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-russo-one",
+  display: "swap",
+});
+
+const chewy = Chewy({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-chewy",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "KapnCut — Word-Timed Video Caption Engine",
   description:
@@ -210,6 +307,18 @@ export default function RootLayout({
         notoTelugu.variable,
         notoDevanagari.variable,
         notoTamil.variable,
+        luckiestGuy.variable,
+        bangers.variable,
+        playfairDisplay.variable,
+        archivoBlack.variable,
+        poppins.variable,
+        spaceMono.variable,
+        alfaSlabOne.variable,
+        satisfy.variable,
+        allison.variable,
+        imperialScript.variable,
+        russoOne.variable,
+        chewy.variable,
       ].join(" ")}
     >
       <body className="antialiased">{children}</body>

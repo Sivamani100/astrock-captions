@@ -46,9 +46,9 @@ const FEATURE_CARDS = [
 
 const PLANNED_SECTIONS = [
   {
-    status: "Coming Soon",
-    title: "Burned-In MP4 Video Export",
-    body: "Exporting final MP4 files with captions burned directly into pixels—reusing the exact same renderCaption canvas function—is architected in our roadmap and intentionally withheld until encoder UX is verified.",
+    status: "Works Today",
+    title: "1080p Burned-In MP4 Video Export",
+    body: "Renders 1080p (or 720p) H.264 MP4 videos with your exact animated canvas captions and synchronized AAC audio directly in the browser.",
   },
   {
     status: "Active Engine",
