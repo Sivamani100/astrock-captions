@@ -639,6 +639,15 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      admin_decide_payment: {
+        Args: {
+          p_payment_id: number;
+          p_action: string;
+          p_utr?: string | null;
+          p_note?: string | null;
+        };
+        Returns: Json;
+      };
       get_active_receiving_upi: {
         Args: Record<string, never>;
         Returns: {

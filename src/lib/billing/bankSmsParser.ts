@@ -20,7 +20,7 @@ export function parseBankCreditAlert(rawInput: string): ParsedBankCreditAlert | 
 
   // Must indicate an incoming credit
   const creditPattern =
-    /\b(?:credited|received|deposit(?:ed)?|payment\s+received|money\s+received|upi\/cr|transferred\s+to\s+(?:your\s+)?(?:a\/c|account|wallet)|added\s+to\s+(?:your\s+)?(?:account|wallet))\b/i;
+    /\b(?:credited|received|deposit(?:ed)?|payment\s+received|money\s+received|upi\/cr|upi\s+credit|credit\s+alert|has\s+a\s+credit|credit\s+(?:of|by|for)|transferred\s+to\s+(?:your\s+)?(?:a\/c|account|wallet)|added\s+to\s+(?:your\s+)?(?:account|wallet))\b/i;
   if (!creditPattern.test(normalized)) {
     return null;
   }
@@ -30,7 +30,7 @@ export function parseBankCreditAlert(rawInput: string): ParsedBankCreditAlert | 
     /\b(?:debited|withdrawn|deducted|spent|paid rs|sent rs|paid inr|sent inr)\b/i
   );
   const creditIdx = normalized.search(
-    /\b(?:credited|received|deposit(?:ed)?)\b/i
+    /\b(?:credited|received|deposit(?:ed)?|has\s+a\s+credit|credit\s+(?:of|by|for)|credit\s+alert|upi\s+credit)\b/i
   );
   if (debitIdx !== -1 && (creditIdx === -1 || debitIdx < creditIdx)) {
     return null;
@@ -87,7 +87,7 @@ export function parseBankCreditAlert(rawInput: string): ParsedBankCreditAlert | 
   // Extract 12-digit UTR / UPI RRN reference
   let utr: string | null = null;
   const utrPatterns = [
-    /(?:upi\s*ref(?:erence)?\s*(?:no\.?|num)?|utr(?:\s*no\.?)?|rrn(?:\s*no\.?)?|txn\s*(?:id|ref|#)?|transaction\s*id|ref\s*no\.?)[\s:=-]+([a-zA-Z0-9\-_]{6,35})/i,
+    /(?:upi\s*ref(?:erence)?\s*(?:no\.?|num)?|utr(?:\s*no\.?)?|rrn(?:\s*no\.?)?|txn\s*(?:id|ref|#)?|transaction\s*id|ref(?:no)?\.?)[\s:=-]+([a-zA-Z0-9\-_]{6,35})/i,
     /(?:upi\/(?:[0-9]+\/|cr\/)([a-zA-Z0-9\-_]{6,35}))/i,
     /\b([0-9]{12})\b/,
   ];

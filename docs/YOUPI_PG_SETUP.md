@@ -16,11 +16,11 @@ Standard NPCI UPI QR codes pay straight into your bank account; banks do not pus
    - `SUPABASE_SECRET_KEY=<service_role secret from Supabase>`
    - `BANK_ALERT_WEBHOOK_SECRET=<generate 64 random hex chars>`
 2. Add your receiving bank's **UPI ID** in **`https://kapncut.vercel.app/admin` -> Settlement Bank & Receiving UPI Accounts**.
-3. Forward your real bank credit alert notifications (`Rs 15.00 credited...`) to KapnCut:
+3. Forward your real bank credit alert notifications (`Rs 1.00 credited...`) to KapnCut:
    - **Endpoint:** `POST https://kapncut.vercel.app/api/billing/bank-alert`
    - **Headers:** `Content-Type: application/json` and `x-bank-alert-secret: <BANK_ALERT_WEBHOOK_SECRET>`
    - **Body:** `{"message": "<SMS or Gmail alert body text>"}`
-   - You can use any trusted Android SMS Forwarder app (e.g. MacroDroid / Tasker / HTTP SMS Forwarder on the phone holding your bank SIM) **or** a Google Apps Script trigger reading incoming HDFC/SBI/ICICI bank credit emails in Gmail every 1 minute.
+   - You can use any trusted Android SMS Forwarder app (e.g. MacroDroid / Tasker / HTTP SMS Forwarder on the phone holding your bank SIM), set `GMAIL_IMAP_USER` + `GMAIL_IMAP_APP_PASSWORD` (works on `http://localhost:3000` without forwarding webhooks!), **or** a Google Apps Script trigger reading incoming HDFC/SBI/ICICI bank credit emails in Gmail every 1 minute.
 4. KapnCut verifies the secret, rejects debits (`debited`/`spent`), strips balance amounts (`Avl Bal`), extracts `amountPaise` + 12-digit UTR, matches your active 5-minute pending checkout order, unlocks the user's plan + GST invoice in Supabase, and the customer's checkout window automatically flips to **Payment Received & Plan Unlocked** within ~2.5 seconds!
 
 ---

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AdminConsoleClient } from "@/components/admin/AdminConsoleClient";
 import { AppWorkspaceShell } from "@/components/app/AppWorkspaceShell";
+import { getBillingSyncDiagnostics } from "@/lib/billing/syncDiagnostics";
 import { createClient, getVerifiedUserClaims } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -84,6 +85,7 @@ export default async function AdminPage() {
         paymentCount={paymentsCountRes.count ?? 0}
         payments={recentPaymentsRes.data ?? []}
         receivingAccounts={receivingRes.data ?? []}
+        syncDiagnostics={getBillingSyncDiagnostics()}
         tickets={ticketsRes.data ?? []}
         flags={flagsRes.data ?? []}
         jobs={jobsRes.data ?? []}

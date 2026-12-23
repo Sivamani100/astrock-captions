@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { fulfillYoupiPayment } from "@/lib/billing/fulfill";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getVerifiedUserClaims } from "@/lib/supabase/server";
+import { createClient, getVerifiedUserClaims } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 
@@ -47,13 +47,55 @@ export async function POST(request: Request) {
 
   const admin = createAdminClient();
   if (!admin) {
-    return NextResponse.json(
+    // Fallback cleanly via SECURITY INVOKER admin_decide_payment RPC guarded by JWT app_metadata.role = 'admin' + RLS
+    const supabase = await createClient();
+    const { data: rpcData, error: rpcErr } = await supabase.rpc(
+      "admin_decide_payment",
       {
-        ok: false,
-        error: "SUPABASE_SECRET_KEY is required for admin payment verification.",
-      },
-      { status: 503 }
+        p_payment_id: paymentId,
+        p_action: action,
+        p_utr: utr ?? null,
+        p_note:
+          note ||
+          (action === "approve"
+            ? `Manually verified against bank statement by admin (${claims.email ?? claims.sub})`
+            : null),
+      }
     );
+
+    if (rpcErr) {
+      return NextResponse.json(
+        { ok: false, error: rpcErr.message },
+        { status: 500 }
+      );
+    }
+
+    const resultObj =
+      rpcData && typeof rpcData === "object" && !Array.isArray(rpcData)
+        ? (rpcData as Record<string, unknown>)
+        : {};
+    if (!resultObj.ok) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            typeof resultObj.error === "string"
+              ? resultObj.error
+              : "Admin payment decision failed.",
+        },
+        { status: 400 }
+      );
+    }
+
+    return NextResponse.json({
+      ok: true,
+      status:
+        typeof resultObj.status === "string"
+          ? resultObj.status
+          : action === "approve"
+            ? "paid"
+            : "rejected",
+    });
   }
 
   const { data: paymentRow } = await admin

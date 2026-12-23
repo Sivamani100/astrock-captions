@@ -30,7 +30,7 @@ export default function RefundPolicyPage() {
             <Link href="/pricing" className="text-[var(--color-accent)] underline">
               Pricing
             </Link>{" "}
-            (Feel It ₹15 once, Week Pass ₹69 once, Editor ₹299/mo, Editor Pro ₹469/mo,
+            (Feel It ₹1 once, Week Pass ₹69 once, Editor ₹299/mo, Editor Pro ₹469/mo,
             Editor MAX ₹969/mo, and Auto Trim +120 min ₹49) settle directly via{" "}
             <strong className="text-[var(--color-fg)]">YouPI-PG direct UPI</strong>.
           </p>
@@ -62,7 +62,7 @@ export default function RefundPolicyPage() {
             <li>
               <strong className="text-[var(--color-fg)]">Eligibility window:</strong>{" "}
               Full refund within 7 days of first subscription purchase if fewer than 5 caption
-              minutes were consumed. Top-up packs and Feel It (₹15) are non-refundable once credits
+              minutes were consumed. Top-up packs and Feel It (₹1) are non-refundable once credits
               are applied unless debited without activation.
             </li>
             <li>

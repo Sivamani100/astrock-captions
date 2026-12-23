@@ -2,7 +2,9 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Landmark, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Landmark, Plus, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
+import type { BillingSyncDiagnostics } from "@/lib/billing/syncDiagnostics";
 import { createClient } from "@/lib/supabase/client";
 import type { Json } from "@/lib/supabase/database.types";
 
@@ -78,11 +80,13 @@ export function AdminConsoleClient(props: {
   paymentCount: number;
   payments: PaymentAdminRow[];
   receivingAccounts: ReceivingAccountRow[];
+  syncDiagnostics: BillingSyncDiagnostics;
   tickets: TicketRow[];
   flags: FlagRow[];
   jobs: JobRow[];
   abuseReports: AbuseRow[];
 }) {
+  const router = useRouter();
   const [accounts, setAccounts] = useState(props.receivingAccounts);
   const [payments, setPayments] = useState(props.payments);
   const [tickets, setTickets] = useState(props.tickets);
@@ -357,15 +361,54 @@ export function AdminConsoleClient(props: {
           </div>
         )}
 
-        <div className="rounded-2xl border border-[#0568fd]/25 bg-[#dfeaff]/45 p-4 text-[12.5px] text-[#0b0b0b]">
-          <p className="font-semibold">
-            Automatic Zero-Click Verification (Like Razorpay):
-          </p>
-          <p className="mt-1 text-black/75">
-            For instant automatic plan activation without manual UTR typing, either connect an external{" "}
-            <strong className="font-semibold">YouPI-PG Android/Gmail Observer</strong> (<code className="font-mono">/api/billing/webhook</code>) or forward your bank credit SMS / email alerts straight to{" "}
-            <code className="font-mono">POST /api/billing/bank-alert</code> with header{" "}
-            <code className="font-mono">x-bank-alert-secret: $BANK_ALERT_WEBHOOK_SECRET</code>.
+        <div className="space-y-3 rounded-2xl border border-[#0568fd]/25 bg-[#dfeaff]/45 p-4 text-[12.5px] text-[#0b0b0b]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-semibold">
+              Automatic Zero-Click Verification Status ({props.syncDiagnostics.channelLabel})
+            </p>
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
+                props.syncDiagnostics.autoSyncReady
+                  ? "bg-emerald-600 text-white"
+                  : "bg-amber-500 text-white"
+              }`}
+            >
+              {props.syncDiagnostics.autoSyncReady ? "AUTO-SYNC READY" : "MANUAL MODE"}
+            </span>
+          </div>
+
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { label: "SUPABASE_SECRET_KEY", ok: props.syncDiagnostics.hasAdminKey },
+              { label: "BANK_ALERT_WEBHOOK_SECRET", ok: props.syncDiagnostics.hasWebhookSecret },
+              { label: "GMAIL_IMAP (Works on localhost)", ok: props.syncDiagnostics.hasGmailImap },
+              { label: "YOUPI-PG Server", ok: props.syncDiagnostics.hasExternalYoupi },
+            ].map((item) => (
+              <div
+                key={item.label}
+                className="flex items-center justify-between rounded-xl border border-black/10 bg-white/80 px-3 py-2 text-[11.5px]"
+              >
+                <span className="truncate font-mono font-medium">{item.label}</span>
+                <span
+                  className={`ml-2 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    item.ok
+                      ? "bg-emerald-500/15 text-emerald-700"
+                      : "bg-amber-500/15 text-amber-800"
+                  }`}
+                >
+                  {item.ok ? "SET" : "UNSET"}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <p className="text-black/80">
+            For instant Razorpay-style auto-unlock on <code className="font-mono">http://localhost:3000</code>, add{" "}
+            <code className="font-mono">SUPABASE_SECRET_KEY</code> +{" "}
+            <code className="font-mono">GMAIL_IMAP_USER</code> &amp; <code className="font-mono">GMAIL_IMAP_APP_PASSWORD</code> in{" "}
+            <code className="font-mono">.env.local</code> (or enable bank SMS forwarding to{" "}
+            <code className="font-mono">POST https://kapncut.vercel.app/api/billing/bank-alert</code> with{" "}
+            <code className="font-mono">x-bank-alert-secret</code>). Manual Admin verification below works immediately.
           </p>
         </div>
 
@@ -581,6 +624,14 @@ export function AdminConsoleClient(props: {
               Match incoming customer 12-digit UTRs against the destination receiving bank account below before activating plans.
             </p>
           </div>
+          <button
+            type="button"
+            onClick={() => router.refresh()}
+            className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[var(--color-line-strong)] bg-[var(--color-bg)] px-3 text-[12.5px] font-medium text-[var(--color-fg)] hover:bg-[var(--color-bg-subtle)]"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            Refresh Queue
+          </button>
         </div>
 
         {paymentActionNotice && (

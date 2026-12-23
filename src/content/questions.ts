@@ -49,7 +49,7 @@ const RAW_QUESTIONS: readonly SeedItem[] = [
   ["Best Tool & Comparison", "Does KapnCut add watermarks to free exports?", "No. Subtitle exports (.srt and .vtt) and saved project drafts generated in Browser Studio never carry a KapnCut watermark.", "/pricing"],
 
   // 3. Pricing & Limits (12)
-  ["Pricing & Limits", "How much does KapnCut cost right now?", "Free includes 2 caption minutes forever with zero watermark on SRT and WebVTT exports. Paid options are Feel It (₹15 once), Week Pass (₹69), Editor (₹299/mo), Editor Pro (₹469/mo), Editor MAX (₹969/mo), and Auto Trim +120 min (₹49) via YouPI-PG UPI.", "/pricing"],
+  ["Pricing & Limits", "How much does KapnCut cost right now?", "Free includes 2 caption minutes forever with zero watermark on SRT and WebVTT exports. Paid options are Feel It (₹1 once), Week Pass (₹69), Editor (₹299/mo), Editor Pro (₹469/mo), Editor MAX (₹969/mo), and Auto Trim +120 min (₹49) via YouPI-PG UPI.", "/pricing"],
   ["Pricing & Limits", "What are the current maximum file size and duration limits?", "KapnCut Studio accepts MP4, MOV, and WebM files up to 500 MB in size and 10 minutes (600 seconds) in duration per video.", "/facts"],
   ["Pricing & Limits", "How many free caption minutes are included per account?", "Signed-in accounts start on the Free plan with 2 caption minutes (120 seconds, never expires) tracked cleanly in Postgres usage_ledger. Mock STT test runs do not deduct paid seconds.", "/app/usage"],
   ["Pricing & Limits", "Which currencies and payment methods are supported?", "All plans display in INR and USD equivalents and process INR UPI checkout directly through self-hosted YouPI-PG without external card/UPI credential collection.", "/pricing"],

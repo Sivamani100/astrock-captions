@@ -53,7 +53,7 @@ const PLANNED_SECTIONS = [
   {
     status: "Active Engine",
     title: "YouPI-PG Direct UPI Billing & Quotas",
-    body: "Supports Free (₹0), Feel It (₹15), Week Pass (₹69), Editor plans, and stackable +120 min top-ups via direct UPI checkout and idempotent webhook/admin UTR reconciliation.",
+    body: "Supports Free (₹0), Feel It (₹1), Week Pass (₹69), Editor plans, and stackable +120 min top-ups via direct UPI checkout and idempotent webhook/admin UTR reconciliation.",
   },
 ] as const;
 

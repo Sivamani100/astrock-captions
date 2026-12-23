@@ -31,7 +31,7 @@ const FACT_ROWS = [
   { label: "Script Modes", value: "Roman (translit, default), Mixed (codemix), Native (transcribe) + up to " + MAX_KEYTERMS + " custom keyterms." },
   { label: "Exports Available Today", value: "UTF-8 SubRip (.srt) and WebVTT (.vtt), zero watermark." },
   { label: "Planned / Not Shipped Yet", value: "Burned-in MP4 video export (720p/1080p/4K), subtitle translation, Premiere/Resolve plugins, and custom font file uploads (Coming soon)." },
-  { label: "Current Pricing", value: "Free (₹0 / 2 min forever), Feel It (₹15 once), Week Pass (₹69), Editor (₹299/mo), Editor Pro (₹469/mo), Editor MAX (₹969/mo), Auto Trim +120 min (₹49) — direct UPI via YouPI-PG." },
+  { label: "Current Pricing", value: "Free (₹0 / 2 min forever), Feel It (₹1 once), Week Pass (₹69), Editor (₹299/mo), Editor Pro (₹469/mo), Editor MAX (₹969/mo), Auto Trim +120 min (₹49) — direct UPI via YouPI-PG." },
   { label: "Video & Data Retention", value: "Raw videos never upload to KapnCut servers (0 days server video storage today). Only <30 s audio chunks hit /api/transcribe -> Sarvam AI without disk storage. Saved account captions, usage logs & tickets live under RLS in Supabase (eu-west-1)." },
   { label: "Model Training", value: `${SITE_CONFIG.companyName} does not train AI models on your videos, audio, or captions.` },
   { label: "Last Updated", value: SITE_CONFIG.lastUpdated },

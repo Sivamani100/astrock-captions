@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { fulfillYoupiPayment } from "@/lib/billing/fulfill";
+import { pollGmailBankAlertsForOrder } from "@/lib/billing/gmailImapPoller";
+import { getBillingSyncDiagnostics } from "@/lib/billing/syncDiagnostics";
 import { createClient, getVerifiedUserClaims } from "@/lib/supabase/server";
 import { getYoupiEnvConfig, getYoupiPaymentStatus } from "@/lib/youpi";
 
@@ -54,6 +56,19 @@ export async function GET(request: Request) {
       })
       .eq("id", payment.id)
       .eq("status", "pending");
+  }
+
+  const syncDiagnostics = getBillingSyncDiagnostics();
+
+  // Built-in Gmail IMAP Bank Alert check when configured alongside SUPABASE_SECRET_KEY
+  if (
+    syncDiagnostics.hasGmailImap &&
+    syncDiagnostics.hasAdminKey &&
+    !["paid", "captured", "failed", "expired", "cancelled", "rejected"].includes(
+      payment.status
+    )
+  ) {
+    await pollGmailBankAlertsForOrder(payment);
   }
 
   // Server-to-server status sync for external YouPI-PG sessions
@@ -130,5 +145,9 @@ export async function GET(request: Request) {
     ok: true,
     expiresAt: new Date(expiresAtMs).toISOString(),
     payment: latest ?? payment,
+    syncStatus: {
+      autoSyncReady: syncDiagnostics.autoSyncReady,
+      channelLabel: syncDiagnostics.channelLabel,
+    },
   });
 }

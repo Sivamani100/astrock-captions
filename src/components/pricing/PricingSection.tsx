@@ -394,7 +394,7 @@ export function PricingSection() {
               <tr>
                 <td className="px-4 py-3 font-medium text-[var(--color-fg)]">INR Price</td>
                 <td className="px-4 py-3">₹0 forever</td>
-                <td className="px-4 py-3">₹15 once</td>
+                <td className="px-4 py-3">₹1 once</td>
                 <td className="px-4 py-3">₹69 once</td>
                 <td className="px-4 py-3 font-semibold text-[var(--color-fg)]">₹299/mo</td>
                 <td className="px-4 py-3 font-semibold text-[var(--color-fg)]">₹469/mo</td>

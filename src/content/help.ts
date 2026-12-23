@@ -70,7 +70,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     category: "Billing",
     title: "How pricing and YouPI-PG UPI billing work",
     summary:
-      "Free 2-minute tier, ₹15 Feel It, ₹69 Week Pass, recurring plans, and direct UPI verification.",
+      "Free 2-minute tier, ₹1 Feel It, ₹69 Week Pass, recurring plans, and direct UPI verification.",
     steps: [
       "The KapnCut App (/app) includes 2 free caption minutes forever with zero watermarks on SRT and VTT exports.",
       "Upgrading uses direct-to-bank UPI QR via YouPI-PG without e-mandates or saved card numbers.",

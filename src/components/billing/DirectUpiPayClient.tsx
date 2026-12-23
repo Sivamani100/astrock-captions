@@ -39,10 +39,18 @@ export function DirectUpiPayClient(props: {
   qrDataUrl: string;
   initialStatus: string;
   expiresAtIso: string;
+  autoSyncReady?: boolean;
+  syncChannelLabel?: string;
 }) {
   const router = useRouter();
   const [status, setStatus] = useState<LiveStatus>(
     (props.initialStatus as LiveStatus) || "pending"
+  );
+  const [autoSyncReady, setAutoSyncReady] = useState<boolean>(
+    Boolean(props.autoSyncReady)
+  );
+  const [syncChannelLabel, setSyncChannelLabel] = useState<string>(
+    props.syncChannelLabel ?? "Manual Verification"
   );
   const [utrFound, setUtrFound] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -91,10 +99,17 @@ export function DirectUpiPayClient(props: {
         if (!res.ok || cancelled) return;
         const json = (await res.json()) as {
           payment?: { status?: string; utr?: string | null };
+          syncStatus?: { autoSyncReady?: boolean; channelLabel?: string };
         };
         const nextStatus = (json.payment?.status ?? "pending") as LiveStatus;
         if (cancelled) return;
         setStatus(nextStatus);
+        if (typeof json.syncStatus?.autoSyncReady === "boolean") {
+          setAutoSyncReady(json.syncStatus.autoSyncReady);
+        }
+        if (json.syncStatus?.channelLabel) {
+          setSyncChannelLabel(json.syncStatus.channelLabel);
+        }
         if (json.payment?.utr) setUtrFound(json.payment.utr);
 
         if (
@@ -236,23 +251,41 @@ export function DirectUpiPayClient(props: {
             </div>
           ) : (
             <>
-              {/* Live Automatic Listener Status Pill */}
+              {/* Honest Live Listener / Manual Verification Status Pill */}
               <div
                 data-testid="live-payment-status-bar"
-                className="flex items-center justify-between gap-3 rounded-2xl border border-[#0568fd]/30 bg-[#dfeaff]/65 px-4 py-3 text-[13.5px] text-[#0b0b0b]"
+                className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-[13.5px] text-[#0b0b0b] ${
+                  autoSyncReady || status === "observed"
+                    ? "border-[#0568fd]/30 bg-[#dfeaff]/65"
+                    : "border-amber-500/35 bg-amber-500/12"
+                }`}
               >
                 <div className="flex items-center gap-2.5">
-                  <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#0568fd]" />
+                  <Loader2
+                    className={`h-4 w-4 shrink-0 animate-spin ${
+                      autoSyncReady || status === "observed"
+                        ? "text-[#0568fd]"
+                        : "text-amber-600"
+                    }`}
+                  />
                   <span className="font-medium">
                     {status === "observed"
                       ? "Bank credit alert detected — activating your account now..."
                       : status === "manual_review"
-                        ? `Confirming payment receipt${utrFound ? ` (Ref ${utrFound})` : ""} — checking status automatically...`
-                        : "Waiting for payment... Access unlocks automatically as soon as money is received."}
+                        ? `UPI Ref ${utrFound ? `(${utrFound})` : ""} recorded — confirming bank receipt automatically as soon as verified.`
+                        : autoSyncReady
+                          ? `Waiting for payment via ${syncChannelLabel}... Access unlocks automatically as soon as money clears.`
+                          : `Pay ₹${props.amountFormatted} via QR below, then enter your 12-digit UPI Ref / UTR so our team or observer can unlock access (checking status every 2.5 s).`}
                   </span>
                 </div>
-                <span className="hidden shrink-0 font-mono text-[11px] font-semibold text-[#0568fd] sm:inline">
-                  LIVE SYNC
+                <span
+                  className={`hidden shrink-0 font-mono text-[11px] font-semibold sm:inline ${
+                    autoSyncReady || status === "observed"
+                      ? "text-[#0568fd]"
+                      : "text-amber-700"
+                  }`}
+                >
+                  {autoSyncReady ? "LIVE SYNC" : status === "manual_review" ? "VERIFYING" : "UTR REQUIRED"}
                 </span>
               </div>
 
@@ -326,36 +359,71 @@ export function DirectUpiPayClient(props: {
                 </Link>
               </div>
 
-              {/* Hidden-by-default troubleshooting disclosure only if observer didn't trigger */}
-              <details className="rounded-xl border border-[var(--color-line)] bg-[var(--color-bg)] px-4 py-2.5 text-[12.5px] text-[var(--color-fg-muted)]">
-                <summary className="cursor-pointer font-medium hover:text-[var(--color-fg)]">
-                  Already paid and status hasn&apos;t updated after 1 minute?
-                </summary>
-                <form onSubmit={handleOptionalRefSubmit} className="mt-3 flex flex-wrap gap-2">
-                  <input
-                    type="text"
-                    required
-                    minLength={8}
-                    maxLength={24}
-                    placeholder="Optional 12-digit UPI Ref / UTR"
-                    value={optionalUtr}
-                    onChange={(e) => setOptionalUtr(e.target.value)}
-                    data-testid="direct-upi-utr-input"
-                    className="h-9 min-w-[200px] flex-1 rounded-lg border border-[var(--color-line-strong)] bg-[var(--color-card)] px-3 font-mono text-xs text-[var(--color-fg)]"
-                  />
-                  <button
-                    type="submit"
-                    disabled={submittingOptional}
-                    data-testid="submit-utr-button"
-                    className="h-9 rounded-lg bg-[var(--color-fg)] px-3.5 text-xs font-semibold text-[var(--color-bg)] disabled:opacity-50"
-                  >
-                    {submittingOptional ? "Checking..." : "Attach Reference"}
-                  </button>
-                  {optionalMsg && (
-                    <p className="w-full text-[11.5px] text-[#0568fd]">{optionalMsg}</p>
-                  )}
-                </form>
-              </details>
+              {/* Expanded directly when auto-sync is offline; collapsed when live bank webhook/IMAP listener is active */}
+              {autoSyncReady ? (
+                <details className="rounded-xl border border-[var(--color-line)] bg-[var(--color-bg)] px-4 py-2.5 text-[12.5px] text-[var(--color-fg-muted)]">
+                  <summary className="cursor-pointer font-medium hover:text-[var(--color-fg)]">
+                    Already paid and status hasn&apos;t updated after 1 minute?
+                  </summary>
+                  <form onSubmit={handleOptionalRefSubmit} className="mt-3 flex flex-wrap gap-2">
+                    <input
+                      type="text"
+                      required
+                      minLength={8}
+                      maxLength={24}
+                      placeholder="Optional 12-digit UPI Ref / UTR"
+                      value={optionalUtr}
+                      onChange={(e) => setOptionalUtr(e.target.value)}
+                      data-testid="direct-upi-utr-input"
+                      className="h-9 min-w-[200px] flex-1 rounded-lg border border-[var(--color-line-strong)] bg-[var(--color-card)] px-3 font-mono text-xs text-[var(--color-fg)]"
+                    />
+                    <button
+                      type="submit"
+                      disabled={submittingOptional}
+                      data-testid="submit-utr-button"
+                      className="h-9 rounded-lg bg-[var(--color-fg)] px-3.5 text-xs font-semibold text-[var(--color-bg)] disabled:opacity-50"
+                    >
+                      {submittingOptional ? "Checking..." : "Attach Reference"}
+                    </button>
+                    {optionalMsg && (
+                      <p className="w-full text-[11.5px] text-[#0568fd]">{optionalMsg}</p>
+                    )}
+                  </form>
+                </details>
+              ) : (
+                <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-bg)] p-4 text-[12.5px] text-[var(--color-fg-muted)]">
+                  <p className="font-semibold text-[var(--color-fg)]">
+                    Step 2 · Confirm ₹{props.amountFormatted} Payment with UPI Reference (UTR)
+                  </p>
+                  <p className="mt-0.5 text-[12px]">
+                    After paying in GPay, PhonePe, or Paytm, copy the 12-digit UPI Transaction ID / UTR below. Admin can verify &amp; unlock right from <code className="font-mono">/admin</code>, and this screen will switch automatically.
+                  </p>
+                  <form onSubmit={handleOptionalRefSubmit} className="mt-3 flex flex-wrap gap-2">
+                    <input
+                      type="text"
+                      required
+                      minLength={8}
+                      maxLength={24}
+                      placeholder="Enter 12-digit UPI Ref / UTR (e.g. 635812345678)"
+                      value={optionalUtr}
+                      onChange={(e) => setOptionalUtr(e.target.value)}
+                      data-testid="direct-upi-utr-input"
+                      className="h-10 min-w-[200px] flex-1 rounded-xl border border-[var(--color-line-strong)] bg-[var(--color-card)] px-3 font-mono text-xs text-[var(--color-fg)]"
+                    />
+                    <button
+                      type="submit"
+                      disabled={submittingOptional}
+                      data-testid="submit-utr-button"
+                      className="h-10 rounded-xl bg-[#0568fd] px-4 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                    >
+                      {submittingOptional ? "Submitting..." : "I Paid — Submit UTR"}
+                    </button>
+                    {optionalMsg && (
+                      <p className="w-full text-[11.5px] text-[#0568fd]">{optionalMsg}</p>
+                    )}
+                  </form>
+                </div>
+              )}
             </>
           )}
         </div>

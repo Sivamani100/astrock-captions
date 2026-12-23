@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppWorkspaceShell } from "@/components/app/AppWorkspaceShell";
 import { DirectUpiPayClient } from "@/components/billing/DirectUpiPayClient";
+import { getBillingSyncDiagnostics } from "@/lib/billing/syncDiagnostics";
 import { createClient, getVerifiedUserClaims } from "@/lib/supabase/server";
 import { buildUpiPayUri, formatPaiseToRupees, generateUpiQrDataUrl } from "@/lib/youpi";
 
@@ -95,12 +96,17 @@ export default async function DirectUpiPayPage({
   const expiresAtIso = new Date(
     new Date(payment.created_at).getTime() + DIRECT_UPI_TTL_MS
   ).toISOString();
+  const syncDiag = getBillingSyncDiagnostics();
 
   return (
     <AppWorkspaceShell
       eyebrow="Direct UPI Checkout"
       title="Scan & Pay via Verified UPI"
-      description="Live bank status verification — access unlocks automatically once payment clears."
+      description={
+        syncDiag.autoSyncReady
+          ? "Live bank alert detection active — your plan unlocks automatically once money arrives."
+          : "Pay directly to our verified UPI below, then confirm with your 12-digit UPI reference (UTR)."
+      }
       activeTab="billing"
     >
       <DirectUpiPayClient
@@ -114,6 +120,8 @@ export default async function DirectUpiPayPage({
         qrDataUrl={qrDataUrl}
         initialStatus={payment.status}
         expiresAtIso={expiresAtIso}
+        autoSyncReady={syncDiag.autoSyncReady}
+        syncChannelLabel={syncDiag.channelLabel}
       />
     </AppWorkspaceShell>
   );

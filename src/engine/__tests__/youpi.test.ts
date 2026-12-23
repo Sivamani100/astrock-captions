@@ -3,6 +3,10 @@ import { describe, expect, it } from "vitest";
 import { resolvePlanCheckout } from "@/config/plans";
 import { parseBankCreditAlert } from "@/lib/billing/bankSmsParser";
 import {
+  decodeMimeEmailText,
+  isTrustedBankEmailSender,
+} from "@/lib/billing/gmailImapPoller";
+import {
   buildUpiPayUri,
   formatPaiseToRupees,
   generateUpiQrDataUrl,
@@ -13,7 +17,7 @@ import {
 
 describe("YouPI-PG checkout catalog & webhook HMAC verification", () => {
   it("resolves exact INR paise prices for all plans and top-ups", () => {
-    expect(resolvePlanCheckout("feel-it", "once")?.amountPaise).toBe(1500);
+    expect(resolvePlanCheckout("feel-it", "once")?.amountPaise).toBe(100);
     expect(resolvePlanCheckout("week-pass", "weekly")?.amountPaise).toBe(6900);
     expect(resolvePlanCheckout("editor", "monthly")?.amountPaise).toBe(29900);
     expect(resolvePlanCheckout("editor", "yearly")?.amountPaise).toBe(299000);
@@ -22,7 +26,7 @@ describe("YouPI-PG checkout catalog & webhook HMAC verification", () => {
     expect(resolvePlanCheckout("editor-max", "monthly")?.amountPaise).toBe(96900);
     expect(resolvePlanCheckout("topup-autotrim-120", "once")?.amountPaise).toBe(4900);
     expect(formatPaiseToRupees(29900)).toBe("299.00");
-    expect(formatPaiseToRupees(1500)).toBe("15.00");
+    expect(formatPaiseToRupees(100)).toBe("1.00");
   });
 
   it("verifies valid YouPI-PG V1 and V2 webhook signatures with sha256= prefix", () => {
@@ -133,14 +137,14 @@ describe("YouPI-PG checkout catalog & webhook HMAC verification", () => {
     const uri = buildUpiPayUri({
       payeeVpa: "arkiolabs@okicici",
       payeeName: "Arkio Labs",
-      amountInPaise: 1500,
+      amountInPaise: 100,
       orderId: "KC-FEEL-IT-1234",
       note: "KapnCut Feel It",
     });
 
     expect(uri.startsWith("upi://pay?")).toBe(true);
     expect(uri).toContain("pa=arkiolabs@okicici");
-    expect(uri).toContain("am=15.00");
+    expect(uri).toContain("am=1.00");
     expect(uri).toContain("cu=INR");
     expect(uri).not.toContain("tr=");
     expect(uri).not.toContain("+");
@@ -168,9 +172,37 @@ describe("YouPI-PG checkout catalog & webhook HMAC verification", () => {
     expect(sbiCredit?.amountPaise).toBe(29900);
     expect(sbiCredit?.utr).toBe("600122334455");
 
+    const sbiOneRupee = parseBankCreditAlert(
+      "Dear UPI user A/C X4274 credited by Rs 1.0 on date 23Dec26 by ePay Refno 635812345678. Avl Bal Rs 5000.00 -SBI"
+    );
+    expect(sbiOneRupee).not.toBeNull();
+    expect(sbiOneRupee?.amountPaise).toBe(100);
+    expect(sbiOneRupee?.utr).toBe("635812345678");
+
+    const phonePeOneRupee = parseBankCreditAlert(
+      "Received Rs.1 from SIVA on PhonePe. Ref: T26122311089988"
+    );
+    expect(phonePeOneRupee).not.toBeNull();
+    expect(phonePeOneRupee?.amountPaise).toBe(100);
+    expect(phonePeOneRupee?.utr).toBe("T26122311089988");
+
     const debitSms = parseBankCreditAlert(
       "Rs 469.00 debited from A/c xx4321 via UPI Ref No 998877665544. Avl Bal Rs 1000.00"
     );
     expect(debitSms).toBeNull();
+  });
+
+  it("validates official bank email domains and decodes quoted-printable MIME bodies", () => {
+    expect(isTrustedBankEmailSender("SBI Alerts <cbsalerts.sbi@sbi.co.in>")).toBe(true);
+    expect(isTrustedBankEmailSender("PhonePe <noreply@phonepe.com>")).toBe(true);
+    expect(isTrustedBankEmailSender("attacker@gmail.com")).toBe(false);
+
+    const decoded = decodeMimeEmailText(
+      "<p>Dear Customer, INR 1.00=20credited to A/c=0Aby UPI Ref No 635898765432.</p>"
+    );
+    expect(decoded).toContain("INR 1.00 credited");
+    const parsed = parseBankCreditAlert(decoded);
+    expect(parsed?.amountPaise).toBe(100);
+    expect(parsed?.utr).toBe("635898765432");
   });
 });

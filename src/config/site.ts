@@ -26,7 +26,7 @@ export const SITE_CONFIG = {
     youpiCreds:
       "[NEEDS INPUT: Self-hosted YouPI-PG API URL, Merchant ID, API Key, and Webhook Secret]",
     paidPricing:
-      "Plans active in config: Free (₹0 / 2 min), Feel It (₹15 once), Week Pass (₹69), Editor (₹299/mo), Editor Pro (₹469/mo), Editor MAX (₹969/mo), Auto Trim +120 min (₹49).",
+      "Plans active in config: Free (₹0 / 2 min), Feel It (₹1 once), Week Pass (₹69), Editor (₹299/mo), Editor Pro (₹469/mo), Editor MAX (₹969/mo), Auto Trim +120 min (₹49).",
     retentionPolicy:
       "[NEEDS INPUT: Retention duration if server uploads are added; raw videos stay local today (0 days server storage)]",
     backupPurgeWindow:

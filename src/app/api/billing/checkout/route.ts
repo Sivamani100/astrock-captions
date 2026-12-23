@@ -108,7 +108,7 @@ export async function POST(request: Request) {
         {
           ok: false,
           error:
-            "Feel It (₹15) is limited to once per account and has already been redeemed.",
+            "Feel It (₹1) is limited to once per account and has already been redeemed.",
         },
         { status: 409 }
       );
