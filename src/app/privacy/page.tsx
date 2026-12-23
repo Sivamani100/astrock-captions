@@ -15,7 +15,7 @@ export default function PrivacyPolicyPage() {
     <PublicPageShell
       eyebrow="Legal (Draft)"
       title="Privacy Policy"
-      description={`How ${SITE_CONFIG.companyName} handles video, spoken voice audio, browser storage, and account data across kapncut.com.`}
+      description={`How ${SITE_CONFIG.companyName} handles video, spoken voice audio, browser storage, and account data across ${SITE_CONFIG.domain}.`}
     >
       <DraftLegalBanner />
 

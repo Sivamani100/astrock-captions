@@ -1,0 +1,148 @@
+import crypto from "node:crypto";
+import { describe, expect, it } from "vitest";
+import {
+  buildUpiPayUri,
+  formatPaiseToRupees,
+  generateUpiQrSvg,
+  isValidVpa,
+  verifyYoupiWebhookSignature,
+} from "@/lib/youpi";
+import { resolvePlanCheckout } from "@/config/plans";
+
+describe("YouPI-PG checkout catalog & webhook HMAC verification", () => {
+  it("resolves exact INR paise prices for all plans and top-ups", () => {
+    expect(resolvePlanCheckout("feel-it", "once")?.amountPaise).toBe(1500);
+    expect(resolvePlanCheckout("week-pass", "weekly")?.amountPaise).toBe(6900);
+    expect(resolvePlanCheckout("editor", "monthly")?.amountPaise).toBe(29900);
+    expect(resolvePlanCheckout("editor", "yearly")?.amountPaise).toBe(299000);
+    expect(resolvePlanCheckout("editor", "one_time")?.amountPaise).toBe(29900);
+    expect(resolvePlanCheckout("editor-pro", "monthly")?.amountPaise).toBe(46900);
+    expect(resolvePlanCheckout("editor-max", "monthly")?.amountPaise).toBe(96900);
+    expect(resolvePlanCheckout("topup-autotrim-120", "once")?.amountPaise).toBe(4900);
+    expect(formatPaiseToRupees(29900)).toBe("299.00");
+    expect(formatPaiseToRupees(1500)).toBe("15.00");
+  });
+
+  it("verifies valid YouPI-PG V1 and V2 webhook signatures with sha256= prefix", () => {
+    const secret = "whsec_youpi_test_secret_123";
+    const ts = Date.now();
+    const deliveryId = "del_abc_123";
+    const rawBody = JSON.stringify({
+      event: "RECONCILED",
+      deliveryId,
+      timestamp: ts,
+      paymentId: "pay_uuid_1",
+      orderId: "KC-EDITOR-ABC123",
+      amount: "299.00",
+      amountPaise: 29900,
+      currency: "INR",
+      method: "UPI",
+      utr: "412345678901",
+      settlementState: "RECONCILED",
+    });
+
+    const sig1 =
+      "sha256=" +
+      crypto.createHmac("sha256", secret).update(rawBody, "utf8").digest("hex");
+    const sig2 =
+      "sha256=" +
+      crypto
+        .createHmac("sha256", secret)
+        .update(`${ts}.${rawBody}`, "utf8")
+        .digest("hex");
+
+    const ok = verifyYoupiWebhookSignature({
+      rawBody,
+      signatureHeader: sig1,
+      signatureV2Header: sig2,
+      timestampHeader: String(ts),
+      deliveryIdHeader: deliveryId,
+      webhookSecret: secret,
+      nowMs: ts + 5000,
+    });
+
+    expect(ok.valid).toBe(true);
+    expect(ok.payload?.orderId).toBe("KC-EDITOR-ABC123");
+    expect(ok.payload?.amountPaise).toBe(29900);
+  });
+
+  it("rejects tampered signatures, stale timestamps, and deliveryId mismatches", () => {
+    const secret = "whsec_youpi_test_secret_123";
+    const ts = Date.now();
+    const rawBody = JSON.stringify({
+      event: "OBSERVED_SUCCESS",
+      deliveryId: "del_1",
+      timestamp: ts,
+      orderId: "KC-FEEL-IT-1",
+      amount: "15.00",
+      amountPaise: 1500,
+    });
+    const validSig1 =
+      "sha256=" +
+      crypto.createHmac("sha256", secret).update(rawBody, "utf8").digest("hex");
+
+    // Tampered V1 signature
+    expect(
+      verifyYoupiWebhookSignature({
+        rawBody,
+        signatureHeader: "sha256=" + "0".repeat(64),
+        webhookSecret: secret,
+      }).valid
+    ).toBe(false);
+
+    // Missing sha256= prefix
+    expect(
+      verifyYoupiWebhookSignature({
+        rawBody,
+        signatureHeader: validSig1.replace("sha256=", ""),
+        webhookSecret: secret,
+      }).valid
+    ).toBe(false);
+
+    // Expired timestamp (> 2h)
+    expect(
+      verifyYoupiWebhookSignature({
+        rawBody,
+        signatureHeader: validSig1,
+        timestampHeader: String(ts),
+        webhookSecret: secret,
+        nowMs: ts + 3 * 60 * 60 * 1000,
+      }).valid
+    ).toBe(false);
+
+    // Delivery ID mismatch
+    expect(
+      verifyYoupiWebhookSignature({
+        rawBody,
+        signatureHeader: validSig1,
+        timestampHeader: String(ts),
+        deliveryIdHeader: "del_wrong",
+        webhookSecret: secret,
+        nowMs: ts + 1000,
+      }).valid
+    ).toBe(false);
+  });
+
+  it("validates NPCI UPI VPA, builds exact upi://pay URIs, and renders SVG QR", async () => {
+    expect(isValidVpa("arkiolabs@okicici")).toBe(true);
+    expect(isValidVpa("9876543210@ybl")).toBe(true);
+    expect(isValidVpa("invalid-vpa")).toBe(false);
+
+    const uri = buildUpiPayUri({
+      payeeVpa: "arkiolabs@okicici",
+      payeeName: "Arkio Labs",
+      amountInPaise: 1500,
+      orderId: "KC-FEEL-IT-1234",
+      note: "KapnCut Feel It",
+    });
+
+    expect(uri.startsWith("upi://pay?")).toBe(true);
+    expect(uri).toContain("pa=arkiolabs%40okicici");
+    expect(uri).toContain("am=15.00");
+    expect(uri).toContain("cu=INR");
+
+    const svg = await generateUpiQrSvg(uri);
+    expect(svg).toContain("<svg");
+    expect(svg).toContain("</svg>");
+  });
+});

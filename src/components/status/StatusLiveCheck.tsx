@@ -12,7 +12,8 @@ type HealthState = {
   mockMode: boolean | null;
   supabaseConnected: boolean | null;
   supabaseRegion: string | null;
-  razorpayConfigured: boolean | null;
+  youpiConfigured: boolean | null;
+  youpiPaymentMethod: string | null;
   checkedAt: string | null;
   error: string | null;
 };
@@ -27,7 +28,8 @@ export function StatusLiveCheck() {
     mockMode: null,
     supabaseConnected: null,
     supabaseRegion: null,
-    razorpayConfigured: null,
+    youpiConfigured: null,
+    youpiPaymentMethod: null,
     checkedAt: null,
     error: null,
   });
@@ -51,7 +53,8 @@ export function StatusLiveCheck() {
       const data = (await res.json()) as {
         status?: string;
         timestamp?: string;
-        razorpayConfigured?: boolean;
+        youpiConfigured?: boolean;
+        youpiPaymentMethod?: string;
         transcription?: {
           provider?: string;
           apiKeyConfigured?: boolean;
@@ -71,7 +74,8 @@ export function StatusLiveCheck() {
         mockMode: data.transcription?.mockMode ?? false,
         supabaseConnected: data.database?.supabaseConnected ?? false,
         supabaseRegion: data.database?.region ?? null,
-        razorpayConfigured: data.razorpayConfigured ?? false,
+        youpiConfigured: data.youpiConfigured ?? false,
+        youpiPaymentMethod: data.youpiPaymentMethod ?? "UPI",
         checkedAt: data.timestamp ?? new Date().toISOString(),
         error: null,
       });
@@ -170,13 +174,13 @@ export function StatusLiveCheck() {
 
         <div className="rounded-[20px] border border-[var(--color-line)] bg-[var(--color-card)] p-5">
           <p className="text-[13px] font-medium text-[var(--color-fg-muted)]">
-            Razorpay Checkout Env
+            YouPI-PG UPI Gateway
           </p>
           <p className="heading mt-2 text-[20px] text-[var(--color-fg)]">
-            {state.razorpayConfigured ? "Configured" : "Not Configured Yet"}
+            {state.youpiConfigured ? `Connected (${state.youpiPaymentMethod})` : "Not Configured Yet"}
           </p>
           <p className="mt-1 text-[13px] text-[var(--color-fg-subtle)]">
-            Webhook HMAC handler ready.
+            Direct UPI webhook verification ready.
           </p>
         </div>
       </div>

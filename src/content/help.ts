@@ -68,13 +68,13 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: "billing-status",
     category: "Billing",
-    title: "How pricing and Razorpay billing work",
+    title: "How pricing and YouPI-PG UPI billing work",
     summary:
-      "Current free browser access and upcoming paid Razorpay plans.",
+      "Free 2-minute tier, ₹15 Feel It, ₹69 Week Pass, recurring plans, and direct UPI verification.",
     steps: [
-      "The KapnCut App (/app) includes free browser captioning today with zero watermarks on SRT and VTT exports.",
-      "Paid cloud plans with Razorpay checkout are planned and awaiting final INR/USD pricing configuration.",
-      "See /pricing and /refund-policy for current plan status and draft merchant terms.",
+      "The KapnCut App (/app) includes 2 free caption minutes forever with zero watermarks on SRT and VTT exports.",
+      "Upgrading uses direct-to-bank UPI QR via YouPI-PG without e-mandates or saved card numbers.",
+      "See /pricing and /refund-policy for all 6 tiers, +120 min stackable top-ups, and UTR verification.",
     ],
   },
   {

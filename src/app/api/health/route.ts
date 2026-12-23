@@ -2,6 +2,7 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { SITE_CONFIG } from "@/config/site";
 import type { Database } from "@/lib/supabase/database.types";
+import { getYoupiEnvConfig } from "@/lib/youpi";
 
 export const runtime = "nodejs";
 
@@ -50,10 +51,8 @@ export async function GET() {
         supabaseConnected,
         activePlanCount,
       },
-      razorpayConfigured: Boolean(
-        process.env.RAZORPAY_KEY_ID?.trim() &&
-          process.env.RAZORPAY_KEY_SECRET?.trim()
-      ),
+      youpiConfigured: getYoupiEnvConfig().configured,
+      youpiPaymentMethod: getYoupiEnvConfig().paymentMethod,
     },
     { status: 200 }
   );

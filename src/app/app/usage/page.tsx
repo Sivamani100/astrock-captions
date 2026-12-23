@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppWorkspaceShell } from "@/components/app/AppWorkspaceShell";
+import { getEffectiveAccountQuota } from "@/lib/billing/fulfill";
 import { createClient, getVerifiedUserClaims } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -16,20 +17,8 @@ export default async function UsagePage() {
   }
 
   const supabase = await createClient();
-  const [{ data: sub }, { data: ledger }, { data: jobs }] = await Promise.all([
-    supabase
-      .from("subscriptions")
-      .select("plan_id, status, current_period_end")
-      .eq("user_id", claims.sub)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-    supabase
-      .from("usage_ledger")
-      .select("delta_seconds, reason, created_at")
-      .eq("user_id", claims.sub)
-      .order("created_at", { ascending: false })
-      .limit(30),
+  const [quota, { data: jobs }] = await Promise.all([
+    getEffectiveAccountQuota(supabase, claims.sub),
     supabase
       .from("transcription_jobs")
       .select("id, chunk_index, audio_seconds, language_code, mode, is_mock, status, created_at")
@@ -38,16 +27,12 @@ export default async function UsagePage() {
       .limit(25),
   ]);
 
-  const planId = sub?.plan_id ?? "browser-free";
-  const { data: plan } = await supabase
-    .from("plans")
-    .select("name, monthly_seconds_limit")
-    .eq("id", planId)
-    .maybeSingle();
-
-  const limitSeconds = plan?.monthly_seconds_limit ?? 1800;
-  const usedSeconds = (ledger ?? []).reduce((sum, r) => sum + r.delta_seconds, 0);
-  const remainingSeconds = Math.max(0, limitSeconds - usedSeconds);
+  const planId = quota.planId;
+  const plan = { name: quota.planName };
+  const sub = { status: quota.planStatus };
+  const limitSeconds = quota.limitSeconds + quota.bonusSeconds;
+  const usedSeconds = quota.usedSeconds;
+  const remainingSeconds = quota.remainingSeconds;
 
   return (
     <AppWorkspaceShell

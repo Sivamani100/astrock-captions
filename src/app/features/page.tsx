@@ -51,9 +51,9 @@ const PLANNED_SECTIONS = [
     body: "Exporting final MP4 files with captions burned directly into pixels—reusing the exact same renderCaption canvas function—is architected in our roadmap and intentionally withheld until encoder UX is verified.",
   },
   {
-    status: "Coming Soon",
-    title: "Razorpay Paid Team Plans",
-    body: "Usage metering and idempotent webhook tables are active in Supabase Postgres; paid INR/USD checkout activates once merchant pricing and GST registration are entered.",
+    status: "Active Engine",
+    title: "YouPI-PG Direct UPI Billing & Quotas",
+    body: "Supports Free (₹0), Feel It (₹15), Week Pass (₹69), Editor plans, and stackable +120 min top-ups via direct UPI checkout and idempotent webhook/admin UTR reconciliation.",
   },
 ] as const;
 

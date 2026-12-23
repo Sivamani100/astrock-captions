@@ -14,6 +14,7 @@ export type AccountSnapshot = {
   planId: string;
   remainingSeconds: number | null;
   limitSeconds: number | null;
+  isAdmin?: boolean;
 };
 
 const DEFAULT_SNAPSHOT: AccountSnapshot = {
@@ -25,6 +26,7 @@ const DEFAULT_SNAPSHOT: AccountSnapshot = {
   planId: "browser-free",
   remainingSeconds: null,
   limitSeconds: null,
+  isAdmin: false,
 };
 
 export function StudioAccountMenu({
@@ -69,7 +71,7 @@ export function StudioAccountMenu({
           await Promise.all([
             supabase
               .from("profiles")
-              .select("display_name, avatar_url, email")
+              .select("display_name, avatar_url, email, bonus_seconds")
               .eq("id", user.id)
               .maybeSingle(),
             supabase
@@ -105,9 +107,11 @@ export function StudioAccountMenu({
           (typeof meta.avatar_url === "string" ? meta.avatar_url : null) ||
           (typeof meta.picture === "string" ? meta.picture : null);
 
-        const limitSeconds = planRow?.monthly_seconds_limit ?? 1800;
+        const baseLimit = planRow?.monthly_seconds_limit ?? 120;
+        const bonusSeconds = Math.max(0, Number(profile?.bonus_seconds ?? 0));
+        const limitSeconds = baseLimit + bonusSeconds;
         const usedSeconds = (ledger ?? []).reduce(
-          (sum, row) => sum + (row.delta_seconds ?? 0),
+          (sum, row) => sum + Math.max(0, row.delta_seconds ?? 0),
           0
         );
         const remainingSeconds = Math.max(0, limitSeconds - usedSeconds);
@@ -122,6 +126,7 @@ export function StudioAccountMenu({
           planId,
           remainingSeconds,
           limitSeconds,
+          isAdmin: user.app_metadata?.role === "admin",
         };
 
         if (!cancelled) {

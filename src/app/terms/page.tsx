@@ -72,8 +72,8 @@ export default function TermsPage() {
             4. Payments, Refunds &amp; Governing Law
           </h2>
           <p>
-            Browser Studio is free today without billing. Once paid plans launch
-            via Razorpay, purchases will follow our{" "}
+            Free Studio provides 2 caption minutes forever without billing. Paid passes,
+            top-ups, and subscriptions processed via YouPI-PG follow our{" "}
             <Link href="/refund-policy" className="text-[var(--color-accent)] underline">
               Refund Policy
             </Link>{" "}

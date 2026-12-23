@@ -111,24 +111,24 @@ describe("Security in Depth adversarial proof suite", () => {
     expect(vtt.match(/-->/g)).toHaveLength(1);
   });
 
-  it("rejects tampered Razorpay webhook signatures cleanly", async () => {
-    const prevSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
-    process.env.RAZORPAY_WEBHOOK_SECRET = "whsec_test_12345";
+  it("rejects tampered YouPI-PG webhook signatures cleanly", async () => {
+    const prevSecret = process.env.YOUPI_WEBHOOK_SECRET;
+    process.env.YOUPI_WEBHOOK_SECRET = "whsec_test_12345";
     try {
       const res = await postWebhook(
         new Request("https://kapncut.com/api/billing/webhook", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "x-razorpay-signature": "tampered_deadbeef",
+            "x-gateway-signature": "sha256=tampered_deadbeef",
           },
-          body: JSON.stringify({ event: "payment.captured" }),
+          body: JSON.stringify({ event: "RECONCILED", orderId: "KC-1" }),
         })
       );
       expect(res.status).toBe(400);
     } finally {
-      if (prevSecret === undefined) delete process.env.RAZORPAY_WEBHOOK_SECRET;
-      else process.env.RAZORPAY_WEBHOOK_SECRET = prevSecret;
+      if (prevSecret === undefined) delete process.env.YOUPI_WEBHOOK_SECRET;
+      else process.env.YOUPI_WEBHOOK_SECRET = prevSecret;
     }
   });
 });

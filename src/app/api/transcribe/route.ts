@@ -12,39 +12,17 @@ import {
   getClientIp,
   isValidRiffWave,
 } from "@/lib/security";
+import { getEffectiveAccountQuota } from "@/lib/billing/fulfill";
 import { createClient, getVerifiedUserClaims } from "@/lib/supabase/server";
 import type { LanguageCode, TranscriptionMode } from "@/types/caption";
 
 async function checkUserQuota(userId: string): Promise<{ allowed: boolean; remainingSeconds: number }> {
   try {
     const supabase = await createClient();
-    const [{ data: sub }, { data: ledger }] = await Promise.all([
-      supabase
-        .from("subscriptions")
-        .select("plan_id, status")
-        .eq("user_id", userId)
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle(),
-      supabase
-        .from("usage_ledger")
-        .select("delta_seconds")
-        .eq("user_id", userId),
-    ]);
-
-    const planId = sub?.plan_id ?? "browser-free";
-    const { data: plan } = await supabase
-      .from("plans")
-      .select("monthly_seconds_limit")
-      .eq("id", planId)
-      .maybeSingle();
-
-    const limitSeconds = plan?.monthly_seconds_limit ?? 1800;
-    const usedSeconds = (ledger ?? []).reduce((sum, row) => sum + (row.delta_seconds ?? 0), 0);
-    const remainingSeconds = Math.max(0, limitSeconds - usedSeconds);
-    return { allowed: remainingSeconds > 0, remainingSeconds };
+    const quota = await getEffectiveAccountQuota(supabase, userId);
+    return { allowed: quota.remainingSeconds > 0, remainingSeconds: quota.remainingSeconds };
   } catch {
-    return { allowed: true, remainingSeconds: 1800 };
+    return { allowed: true, remainingSeconds: 120 };
   }
 }
 

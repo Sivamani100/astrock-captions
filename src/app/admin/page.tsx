@@ -25,28 +25,51 @@ export default async function AdminPage() {
     redirect("/403");
   }
 
-  const [profilesRes, projectsRes, paymentsRes, ticketsRes, flagsRes, jobsRes, abuseRes] =
-    await Promise.all([
-      supabase.from("profiles").select("id", { count: "exact", head: true }),
-      supabase.from("projects").select("id", { count: "exact", head: true }),
-      supabase.from("payments").select("id", { count: "exact", head: true }),
-      supabase
-        .from("support_tickets")
-        .select("id, reference_id, email, topic, status, message, created_at")
-        .order("created_at", { ascending: false })
-        .limit(30),
-      supabase.from("feature_flags").select("key, enabled, description"),
-      supabase
-        .from("transcription_jobs")
-        .select("id, user_id, audio_seconds, language_code, mode, is_mock, status, estimated_cost_inr, created_at")
-        .order("created_at", { ascending: false })
-        .limit(30),
-      supabase
-        .from("abuse_reports")
-        .select("id, reference_id, category, reporter_email, status, details")
-        .order("created_at", { ascending: false })
-        .limit(20),
-    ]);
+  const [
+    profilesRes,
+    projectsRes,
+    paymentsCountRes,
+    recentPaymentsRes,
+    receivingRes,
+    ticketsRes,
+    flagsRes,
+    jobsRes,
+    abuseRes,
+  ] = await Promise.all([
+    supabase.from("profiles").select("id", { count: "exact", head: true }),
+    supabase.from("projects").select("id", { count: "exact", head: true }),
+    supabase.from("payments").select("id", { count: "exact", head: true }),
+    supabase
+      .from("payments")
+      .select(
+        "id, user_id, order_id, plan_id, amount, currency, billing_interval, status, utr, gateway_payment_id, verification_note, metadata, created_at"
+      )
+      .order("created_at", { ascending: false })
+      .limit(30),
+    supabase
+      .from("receiving_accounts")
+      .select("*")
+      .order("is_active", { ascending: false })
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("support_tickets")
+      .select("id, reference_id, email, topic, status, message, created_at")
+      .order("created_at", { ascending: false })
+      .limit(30),
+    supabase.from("feature_flags").select("key, enabled, description"),
+    supabase
+      .from("transcription_jobs")
+      .select(
+        "id, user_id, audio_seconds, language_code, mode, is_mock, status, estimated_cost_inr, created_at"
+      )
+      .order("created_at", { ascending: false })
+      .limit(30),
+    supabase
+      .from("abuse_reports")
+      .select("id, reference_id, category, reporter_email, status, details")
+      .order("created_at", { ascending: false })
+      .limit(20),
+  ]);
 
   return (
     <AppWorkspaceShell
@@ -58,7 +81,9 @@ export default async function AdminPage() {
       <AdminConsoleClient
         userCount={profilesRes.count ?? 0}
         projectCount={projectsRes.count ?? 0}
-        paymentCount={paymentsRes.count ?? 0}
+        paymentCount={paymentsCountRes.count ?? 0}
+        payments={recentPaymentsRes.data ?? []}
+        receivingAccounts={receivingRes.data ?? []}
         tickets={ticketsRes.data ?? []}
         flags={flagsRes.data ?? []}
         jobs={jobsRes.data ?? []}

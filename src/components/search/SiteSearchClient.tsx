@@ -91,7 +91,7 @@ export function SiteSearchClient() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search articles, tools, Telugu, Hinglish, DPDP, Razorpay, SRT..."
+            placeholder="Search articles, tools, Telugu, Hinglish, DPDP, YouPI-PG, SRT..."
             data-testid="site-search-input"
             className="w-full rounded-[14px] border border-[var(--color-line-strong)] bg-[var(--color-bg)] py-3 pl-11 pr-4 text-[15px] text-[var(--color-fg)]"
           />

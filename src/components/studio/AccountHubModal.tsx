@@ -24,8 +24,9 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { YoupiCheckoutButton } from "@/components/pricing/YoupiCheckoutButton";
 import { LANGUAGE_OPTIONS, MODE_OPTIONS } from "@/config/limits";
-import { BILLING_NOTES, PLAN_TIERS } from "@/config/plans";
+import { BILLING_NOTES, PLAN_TIERS, TOPUP_PACK } from "@/config/plans";
 import { FAQ_ITEMS } from "@/content/faq";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useProjectsStore } from "@/store/projectsStore";
@@ -109,6 +110,7 @@ export function AccountHubModal({
   const [invoices, setInvoices] = useState<InvoiceRow[]>([]);
   const [cancellingPlan, setCancellingPlan] = useState(false);
   const [planNotice, setPlanNotice] = useState<string | null>(null);
+  const [checkoutErr, setCheckoutErr] = useState<string | null>(null);
 
   // Support state
   const [ticketName, setTicketName] = useState(account.displayName);
@@ -493,6 +495,22 @@ export function AccountHubModal({
                 isDark ? "border-white/10" : "border-black/10"
               }`}
             >
+              {account.isAdmin && (
+                <Link
+                  href="/admin"
+                  onClick={onClose}
+                  data-testid="account-admin-link"
+                  className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[13px] font-medium transition-colors ${
+                    isDark
+                      ? "bg-[#0568fd]/15 text-sky-300 hover:bg-[#0568fd]/25"
+                      : "bg-[#dfeaff]/80 text-[#0568fd] hover:bg-[#dfeaff]"
+                  }`}
+                >
+                  <ShieldAlert className="h-4 w-4 shrink-0" />
+                  Admin Console
+                </Link>
+              )}
+
               <button
                 type="button"
                 onClick={() => {
@@ -583,21 +601,19 @@ export function AccountHubModal({
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
-                  {PLAN_TIERS.map((tier) => (
-                    <Link
+                  {PLAN_TIERS.filter((t) => t.id !== "browser-free").map((tier) => (
+                    <div
                       key={tier.id}
-                      href="/pricing"
-                      onClick={onClose}
                       className={`flex flex-col justify-between rounded-xl border p-4 transition-colors ${
                         isDark
-                          ? "border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06]"
-                          : "border-black/8 bg-[#f3f2ed] hover:border-[#0568fd]/40 hover:bg-[#ebeae4]"
+                          ? "border-white/10 bg-white/[0.03]"
+                          : "border-black/8 bg-[#f3f2ed]"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span
                           className={`text-[14px] font-semibold ${
-                            tier.status === "active"
+                            tier.popular
                               ? "text-[#0568fd]"
                               : isDark
                                 ? "text-zinc-200"
@@ -606,17 +622,69 @@ export function AccountHubModal({
                         >
                           {tier.name}
                         </span>
-                        <span className="font-mono text-[10px] opacity-65">
-                          {tier.status === "active" ? tier.monthlyPriceInr : "Planned"}
+                        <span className="font-mono text-[11px] font-semibold opacity-80">
+                          {tier.monthlyPriceInr}
+                          {tier.priceSuffixMonthly}
                         </span>
                       </div>
-                      <span className="mt-2 inline-flex items-center gap-1 text-[12px] opacity-65">
-                        View on pricing
-                        <ArrowUpRight className="h-3 w-3" />
-                      </span>
-                    </Link>
+                      <p className={`mt-1 text-[11.5px] ${isDark ? "text-zinc-400" : "text-black/60"}`}>
+                        {tier.minutesRule}
+                      </p>
+                      <div className="mt-3">
+                        <YoupiCheckoutButton
+                          planId={tier.id}
+                          interval={
+                            tier.id === "feel-it"
+                              ? "once"
+                              : tier.id === "week-pass"
+                                ? "weekly"
+                                : "monthly"
+                          }
+                          label={tier.id === "feel-it" || tier.id === "week-pass" ? tier.ctaLabel : `Pay ${tier.monthlyPriceInr}/mo UPI`}
+                          onErrorMessage={setCheckoutErr}
+                          className={`h-8 rounded-lg px-2.5 text-[11.5px] font-semibold ${
+                            tier.popular
+                              ? "bg-[#0568fd] text-white hover:opacity-90"
+                              : isDark
+                                ? "bg-white/10 text-zinc-100 hover:bg-white/15"
+                                : "bg-black/8 text-[#0b0b0b] hover:bg-black/15"
+                          }`}
+                        />
+                      </div>
+                    </div>
                   ))}
+                  <div
+                    className={`flex flex-col justify-between rounded-xl border p-4 sm:col-span-2 ${
+                      isDark
+                        ? "border-white/10 bg-white/[0.03]"
+                        : "border-black/8 bg-[#f3f2ed]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[13.5px] font-semibold">
+                        {TOPUP_PACK.name}
+                      </span>
+                      <span className="font-mono text-[11px] font-semibold text-[#0568fd]">
+                        {TOPUP_PACK.monthlyPriceInr} once · stacks forever
+                      </span>
+                    </div>
+                    <div className="mt-2.5 w-full sm:w-44">
+                      <YoupiCheckoutButton
+                        planId={TOPUP_PACK.id}
+                        interval="once"
+                        label={TOPUP_PACK.ctaLabel}
+                        onErrorMessage={setCheckoutErr}
+                        className="h-8 rounded-lg bg-[#0568fd] px-3 text-[11.5px] font-semibold text-white hover:opacity-90"
+                      />
+                    </div>
+                  </div>
                 </div>
+
+                {checkoutErr && (
+                  <p role="alert" className="rounded-xl border border-red-500/35 bg-red-500/10 p-3 text-xs text-red-500">
+                    {checkoutErr}
+                  </p>
+                )}
 
                 <div className="flex flex-wrap gap-2.5 pt-1">
                   <Link
@@ -624,7 +692,7 @@ export function AccountHubModal({
                     onClick={onClose}
                     className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0568fd] px-4 text-[14px] font-semibold text-white hover:opacity-90"
                   >
-                    Compare Plans &amp; Upgrade
+                    Compare Plans &amp; Yearly (2 Mo Free)
                     <ArrowUpRight className="h-4 w-4" />
                   </Link>
                   {account.authenticated && (
@@ -650,8 +718,7 @@ export function AccountHubModal({
                 )}
 
                 <p className={`text-[11.5px] leading-relaxed ${isDark ? "text-zinc-500" : "text-black/55"}`}>
-                  Paid subscriptions await Razorpay merchant pricing confirmation. Cancelling
-                  stops future renewals cleanly without deleting your saved caption projects.
+                  {BILLING_NOTES.gateway} {BILLING_NOTES.taxes}
                 </p>
               </div>
             )}
@@ -850,7 +917,7 @@ export function AccountHubModal({
             {activeTab === "payments" && (
               <div className="space-y-4">
                 <div className={`rounded-2xl border p-4 text-xs ${isDark ? "border-white/10 bg-white/[0.03] text-zinc-300" : "border-black/8 bg-[#f3f2ed] text-[#0b0b0b]"}`}>
-                  <p className="font-semibold">Razorpay Billing Status</p>
+                  <p className="font-semibold">YouPI-PG Direct UPI Billing Status</p>
                   <p className="mt-1 opacity-75">{BILLING_NOTES.gateway}</p>
                 </div>
 
@@ -1111,14 +1178,37 @@ export function AccountHubModal({
             )}
 
             {/* Mobile-only quick footer links inside modal */}
-            <div className="mt-5 flex flex-wrap gap-2 border-t border-white/10 pt-3 text-xs md:hidden">
+            <div
+              className={`mt-5 flex flex-wrap gap-2 border-t pt-3 text-xs md:hidden ${
+                isDark ? "border-white/10" : "border-black/10"
+              }`}
+            >
+              {account.isAdmin && (
+                <Link
+                  href="/admin"
+                  onClick={onClose}
+                  data-testid="account-admin-link-mobile"
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-medium ${
+                    isDark
+                      ? "border-[#0568fd]/45 bg-[#0568fd]/15 text-sky-300"
+                      : "border-[#0568fd]/30 bg-[#dfeaff] text-[#0568fd]"
+                  }`}
+                >
+                  <ShieldAlert className="h-3.5 w-3.5" />
+                  Admin Console
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={() => {
                   onClose();
                   onSwitchToProjects?.();
                 }}
-                className="rounded-lg border border-white/15 px-3 py-1.5 text-zinc-200"
+                className={`rounded-lg border px-3 py-1.5 ${
+                  isDark
+                    ? "border-white/15 text-zinc-200"
+                    : "border-black/15 text-[#0b0b0b]"
+                }`}
               >
                 Projects
               </button>
@@ -1127,7 +1217,11 @@ export function AccountHubModal({
                   <form action="/auth/signout" method="post">
                     <button
                       type="submit"
-                      className="rounded-lg border border-white/15 px-3 py-1.5 text-zinc-200"
+                      className={`rounded-lg border px-3 py-1.5 ${
+                        isDark
+                          ? "border-white/15 text-zinc-200"
+                          : "border-black/15 text-[#0b0b0b]"
+                      }`}
                     >
                       Log out
                     </button>
@@ -1135,7 +1229,7 @@ export function AccountHubModal({
                   <button
                     type="button"
                     onClick={() => setActiveTab("delete")}
-                    className="rounded-lg border border-red-500/35 px-3 py-1.5 text-red-400"
+                    className="rounded-lg border border-red-500/35 px-3 py-1.5 text-red-500"
                   >
                     Delete account
                   </button>

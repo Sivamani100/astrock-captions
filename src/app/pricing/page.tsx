@@ -5,20 +5,20 @@ import { HeroToolsVisual } from "@/components/site/VisualShowcaseBlocks";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: `Pricing | ${SITE_CONFIG.productName}`,
+  title: `Plans & Pricing | ${SITE_CONFIG.productName}`,
   description:
-    "Use Browser Studio for free today with zero watermarks on SRT and WebVTT exports. Review planned Creator Cloud and Razorpay INR/USD billing details.",
+    "Start free with 2 caption minutes forever, try Feel It (₹15 once) or Week Pass (₹69), or pick Editor, Editor Pro, and Editor MAX with direct YouPI-PG UPI checkout.",
 };
 
 export default function PricingPage() {
   return (
     <PublicPageShell
-      eyebrow="Transparent Pricing"
-      title="Free Browser Studio Today. Clear Plans Next."
-      description="Zero watermarks on .srt and .vtt exports in Browser Studio right now. Paid cloud plans will go live once Razorpay merchant pricing is finalized."
+      eyebrow="Plans"
+      title="Choose a plan that fits how you create. Cancel anytime."
+      description="Start free — 2 caption minutes, yours forever. Upgrade with ₹15 Feel It, ₹69 Week Pass, or flexible monthly/yearly plans via direct YouPI-PG UPI settlement."
       heroImage="/asserts/visual-tools.jpg"
       heroSideVisual={<HeroToolsVisual />}
-      primaryCta={{ label: "Start Free in App", href: "/app" }}
+      primaryCta={{ label: "Start free — 2 min forever", href: "/app" }}
       secondaryCta={{ label: "Try Free Subtitle Tools", href: "/tools" }}
     >
       <PricingSection />

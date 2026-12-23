@@ -19,7 +19,7 @@ export default async function AdminEmailsPage() {
     <AppWorkspaceShell
       eyebrow="Admin · Transactional Emails"
       title="All 11 System & Billing Email Templates"
-      description="Defined cleanly in src/emails/templates.ts for Supabase Auth, processing events, and Razorpay receipts."
+      description="Defined cleanly in src/emails/templates.ts for Supabase Auth, processing events, and YouPI-PG receipts."
       activeTab="admin"
     >
       <div className="mb-6">

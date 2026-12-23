@@ -32,11 +32,11 @@ const PROCESSORS = [
     location: "[NEEDS INPUT: Server region]",
   },
   {
-    vendor: "Razorpay Software Pvt. Ltd.",
-    status: "Planned (Webhook & Signature Ready)",
-    purpose: "INR & international card checkout, UPI, and GST tax invoicing",
-    dataShared: "Order ID, payer email, billing address, payment status",
-    location: "India",
+    vendor: "YouPI-PG (Self-Hosted UPI Gateway)",
+    status: "Configured via Env",
+    purpose: "Direct-to-bank UPI checkout QR, webhook HMAC events, and UTR reconciliation",
+    dataShared: "Order ID, payer email/name, INR amount in paise, UPI UTR verification state",
+    location: "Self-hosted by KapnCut operator (India)",
   },
 ] as const;
 

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function ShippingPolicyPage() {
   return (
     <PublicPageShell
-      eyebrow="Legal (Draft) · Razorpay Compliance"
+      eyebrow="Legal (Draft) · Direct UPI Compliance"
       title="Shipping & Digital Delivery Policy"
       description="All features and subtitle exports are delivered digitally in your browser—no physical goods are shipped."
     >
@@ -38,9 +38,9 @@ export default function ShippingPolicyPage() {
           </h2>
           <p>
             Browser Studio access and subtitle file downloads (.srt and .vtt) are
-            available immediately after browser processing completes. When paid
-            plans launch with Razorpay, plan entitlements activate automatically
-            upon webhook payment confirmation (typically within seconds).
+            available immediately after browser processing completes. Paid plans and
+            top-ups processed via YouPI-PG activate immediately upon confirmed webhook
+            reconciliation or admin bank UTR verification.
           </p>
         </section>
 

@@ -43,7 +43,7 @@ export function QuestionsDirectoryClient() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter 100 questions (e.g. DPDP, Telugu, 500 MB, SRT, Razorpay)..."
+            placeholder="Filter 100 questions (e.g. DPDP, Telugu, 500 MB, SRT, YouPI-PG)..."
             data-testid="aeo-search-input"
             className="w-full rounded-[14px] border border-[var(--color-line-strong)] bg-[var(--color-bg)] py-3 pl-11 pr-4 text-[14px] text-[var(--color-fg)]"
           />

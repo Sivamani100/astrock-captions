@@ -189,39 +189,60 @@ export type Database = {
       payments: {
         Row: {
           amount: number;
+          billing_interval: string | null;
           created_at: string;
           currency: string;
+          gateway: string;
+          gateway_payment_id: string | null;
           id: number;
+          metadata: NonNullable<Json>;
+          order_id: string | null;
           plan_id: string | null;
           razorpay_order_id: string | null;
           razorpay_payment_id: string | null;
           status: string;
           updated_at: string;
           user_id: string;
+          utr: string | null;
+          verification_note: string | null;
         };
         Insert: {
           amount: number;
+          billing_interval?: string | null;
           created_at?: string;
           currency?: string;
+          gateway?: string;
+          gateway_payment_id?: string | null;
           id?: never;
+          metadata?: NonNullable<Json>;
+          order_id?: string | null;
           plan_id?: string | null;
           razorpay_order_id?: string | null;
           razorpay_payment_id?: string | null;
           status: string;
           updated_at?: string;
           user_id: string;
+          utr?: string | null;
+          verification_note?: string | null;
         };
         Update: {
           amount?: number;
+          billing_interval?: string | null;
           created_at?: string;
           currency?: string;
+          gateway?: string;
+          gateway_payment_id?: string | null;
           id?: never;
+          metadata?: NonNullable<Json>;
+          order_id?: string | null;
           plan_id?: string | null;
           razorpay_order_id?: string | null;
           razorpay_payment_id?: string | null;
           status?: string;
           updated_at?: string;
           user_id?: string;
+          utr?: string | null;
+          verification_note?: string | null;
         };
         Relationships: [];
       };
@@ -273,6 +294,7 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null;
+          bonus_seconds: number;
           created_at: string;
           default_language: string;
           default_mode: string;
@@ -287,6 +309,7 @@ export type Database = {
         };
         Insert: {
           avatar_url?: string | null;
+          bonus_seconds?: number;
           created_at?: string;
           default_language?: string;
           default_mode?: string;
@@ -301,6 +324,7 @@ export type Database = {
         };
         Update: {
           avatar_url?: string | null;
+          bonus_seconds?: number;
           created_at?: string;
           default_language?: string;
           default_mode?: string;
@@ -540,6 +564,51 @@ export type Database = {
         };
         Relationships: [];
       };
+      receiving_accounts: {
+        Row: {
+          account_holder_name: string;
+          account_last4: string | null;
+          added_by: string | null;
+          bank_name: string;
+          created_at: string;
+          id: string;
+          ifsc_code: string | null;
+          is_active: boolean;
+          label: string;
+          payee_display_name: string;
+          updated_at: string;
+          upi_id: string;
+        };
+        Insert: {
+          account_holder_name: string;
+          account_last4?: string | null;
+          added_by?: string | null;
+          bank_name: string;
+          created_at?: string;
+          id?: string;
+          ifsc_code?: string | null;
+          is_active?: boolean;
+          label: string;
+          payee_display_name: string;
+          updated_at?: string;
+          upi_id: string;
+        };
+        Update: {
+          account_holder_name?: string;
+          account_last4?: string | null;
+          added_by?: string | null;
+          bank_name?: string;
+          created_at?: string;
+          id?: string;
+          ifsc_code?: string | null;
+          is_active?: boolean;
+          label?: string;
+          payee_display_name?: string;
+          updated_at?: string;
+          upi_id?: string;
+        };
+        Relationships: [];
+      };
       webhook_events: {
         Row: {
           event_id: string;
@@ -569,7 +638,17 @@ export type Database = {
       };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      get_active_receiving_upi: {
+        Args: Record<string, never>;
+        Returns: {
+          bank_name: string;
+          id: string;
+          payee_display_name: string;
+          upi_id: string;
+        }[];
+      };
+    };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };

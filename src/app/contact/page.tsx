@@ -28,8 +28,8 @@ export default function ContactPage() {
             Business &amp; Support Details
           </h2>
           <p className="text-[14px] text-[var(--color-fg-muted)]">
-            Required details for customer support and Razorpay merchant
-            verification are listed below. Placeholders mark pending business inputs:
+            Required details for customer support and merchant verification are listed
+            below. Placeholders mark pending business inputs:
           </p>
           <dl className="space-y-3 text-[14px]">
             <div>

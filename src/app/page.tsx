@@ -638,29 +638,31 @@ export default function LandingPage() {
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
               <p className="text-[13px] font-medium uppercase tracking-[0.06em] text-[var(--color-fg-subtle)]">
-                Honest Status &amp; Limits
+                Plans &amp; Direct UPI Checkout
               </p>
               <h2
                 id="pricing-preview-title"
-                className="heading mt-2 max-w-[44rem] text-[clamp(2rem,3.6vw,3.75rem)] leading-[1] tracking-[-0.045em] text-balance"
+                className="heading mt-2 max-w-[46rem] text-[clamp(2rem,3.6vw,3.75rem)] leading-[1] tracking-[-0.045em] text-balance"
               >
-                Free Browser Studio Today.
+                Choose a plan that fits how you create.
               </h2>
             </div>
             <Link
               href="/pricing"
               className="inline-flex h-[48px] items-center gap-2 rounded-[16px] border border-[var(--color-line-strong)] bg-[var(--color-bg-subtle)] px-5 text-[16px] font-medium tracking-[-0.02em] text-[var(--color-fg)] transition-colors hover:bg-[var(--color-bg-overlay)]"
             >
-              Compare plans &amp; billing
+              View all 6 plans &amp; yearly savings
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
-          <ul className="mt-10 grid gap-4 md:grid-cols-3">
+          <ul className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {PLAN_TIERS.map((plan) => (
               <li
                 key={plan.id}
-                className="flex flex-col justify-between rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6"
+                className={`flex flex-col justify-between rounded-[24px] border bg-[var(--color-card)] p-6 ${
+                  plan.popular ? "border-2 border-[#0568fd]" : "border-[var(--color-line)]"
+                }`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -669,24 +671,25 @@ export default function LandingPage() {
                     </h3>
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${
-                        plan.status === "active"
-                          ? "bg-[#dfeaff] text-[#0568fd]"
-                          : "bg-[var(--color-bg-overlay)] text-[var(--color-fg-muted)]"
+                        plan.popular
+                          ? "bg-[#0568fd] text-white"
+                          : "bg-[#dfeaff] text-[#0568fd]"
                       }`}
                     >
-                      {plan.status === "active" ? plan.badge : "Planned"}
+                      {plan.badge}
                     </span>
                   </div>
                   <p className="mt-2 text-[14px] text-[var(--color-fg-muted)]">
-                    {plan.exportsRule}
+                    {plan.headline}
                   </p>
                   <p className="heading mt-5 text-[30px] tracking-[-0.04em] text-[var(--color-fg)]">
-                    {plan.status === "active" ? plan.monthlyPriceInr : "Planned"}
+                    {plan.monthlyPriceInr}
+                    <span className="ml-1 text-[14px] font-medium text-[var(--color-fg-subtle)]">
+                      {plan.priceSuffixMonthly}
+                    </span>
                   </p>
                   <p className="mt-1 text-[13px] text-[var(--color-fg-subtle)]">
-                    {plan.minutesRule.startsWith("[")
-                      ? "Custom monthly caption allowance · Zero watermark"
-                      : `${plan.minutesRule} · ${plan.watermarkRule}`}
+                    {plan.minutesRule} · {plan.watermarkRule}
                   </p>
                   <ul className="mt-4 space-y-2 border-t border-[var(--color-line)] pt-4 text-[14px] text-[var(--color-fg-muted)]">
                     {plan.features.slice(0, 4).map((line) => (
@@ -700,7 +703,11 @@ export default function LandingPage() {
 
                 <Link
                   href={plan.ctaHref}
-                  className="mt-6 inline-flex h-[44px] items-center justify-center rounded-[14px] border border-[var(--color-line-strong)] bg-[var(--color-bg)] px-4 text-[15px] font-medium text-[var(--color-fg)] transition-colors hover:bg-[var(--color-card-hover)]"
+                  className={`mt-6 inline-flex h-[44px] items-center justify-center rounded-[14px] px-4 text-[15px] font-medium transition-opacity hover:opacity-90 ${
+                    plan.popular
+                      ? "bg-[#0568fd] text-white"
+                      : "border border-[var(--color-line-strong)] bg-[var(--color-bg)] text-[var(--color-fg)]"
+                  }`}
                 >
                   {plan.ctaLabel}
                 </Link>

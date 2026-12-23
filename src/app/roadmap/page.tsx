@@ -26,7 +26,7 @@ const ROADMAP = [
     items: [
       "Burned-in MP4 video export reusing the pure renderCaption() canvas pipeline",
       "Database authentication, cloud project workspaces, and usage minute tracking",
-      "Live Razorpay subscription checkout, webhooks, and GST invoices (pending merchant inputs)",
+      "Direct YouPI-PG UPI checkout, HMAC webhooks, admin UTR verification, and GST invoices",
       "Additional Indic languages after spot-check verification",
     ],
   },

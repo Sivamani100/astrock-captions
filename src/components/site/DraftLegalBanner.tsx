@@ -19,7 +19,7 @@ export function DraftLegalBanner({ extraNote }: { extraNote?: string }) {
             [NEEDS INPUT]
           </code>{" "}
           must be filled with verified {SITE_CONFIG.companyName} entity details
-          before production release or Razorpay merchant verification.
+          before production release or merchant verification.
           {extraNote ? ` ${extraNote}` : ""}
         </p>
       </div>

@@ -120,7 +120,7 @@ export const EMAIL_TEMPLATES: readonly EmailTemplateSpec[] = [
     title: "Payment Receipt",
     subject: `Receipt for your ${SITE_CONFIG.productName} order`,
     previewText: "Digital subscription receipt and GST breakdown.",
-    trigger: "Razorpay webhook payment.captured (once live)",
+    trigger: "YouPI-PG RECONCILED / verified payment activation",
     htmlBody: wrapHtml(
       "Payment received",
       "<p>Thank you for your order. Your plan quota has been credited digitally and your invoice record is ready under Account Billing.</p>",
@@ -132,7 +132,7 @@ export const EMAIL_TEMPLATES: readonly EmailTemplateSpec[] = [
     title: "Payment Failed",
     subject: "Payment attempt could not be completed",
     previewText: "Retry checkout or confirm card/UPI authorization.",
-    trigger: "Razorpay webhook payment.failed",
+    trigger: "YouPI-PG webhook FAILED / EXPIRED / CANCELLED",
     htmlBody: wrapHtml(
       "Payment could not be completed",
       "<p>Your existing saved projects remain safe. You can retry checkout anytime from Account Billing without losing data.</p>",
