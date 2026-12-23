@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertCircle } from "lucide-react";
-import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { AppWorkspaceShell } from "@/components/app/AppWorkspaceShell";
 
 export const metadata: Metadata = {
   title: "Payment Failed | KapnCut",
@@ -10,10 +10,11 @@ export const metadata: Metadata = {
 
 export default function PaymentFailedPage() {
   return (
-    <PublicPageShell
+    <AppWorkspaceShell
       eyebrow="Billing"
       title="Payment Attempt Was Not Completed."
       description="Your saved caption projects and free Studio access remain untouched."
+      activeTab="billing"
     >
       <div className="max-w-lg space-y-5 rounded-[24px] border border-red-500/35 bg-[var(--color-card)] p-6 sm:p-8">
         <AlertCircle className="h-8 w-8 text-red-500" />
@@ -31,6 +32,6 @@ export default function PaymentFailedPage() {
           </Link>
         </div>
       </div>
-    </PublicPageShell>
+    </AppWorkspaceShell>
   );
 }

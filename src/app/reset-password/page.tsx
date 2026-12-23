@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { AuthPageShell } from "@/components/auth/AuthPageShell";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 export default function ResetPasswordPage() {
@@ -26,14 +26,14 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <PublicPageShell
+    <AuthPageShell
       eyebrow="Security"
-      title="Set a New Password"
+      title="Set a New Password."
       description="Choose a strong new password (minimum 6 characters)."
     >
       <form
         onSubmit={handleSubmit}
-        className="max-w-lg space-y-4 rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:p-8"
+        className="space-y-4 rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:p-8"
       >
         <label className="flex flex-col gap-1.5 text-[13px]">
           <span className="font-medium text-[var(--color-fg)]">New password</span>
@@ -57,6 +57,6 @@ export default function ResetPasswordPage() {
           Update password
         </button>
       </form>
-    </PublicPageShell>
+    </AuthPageShell>
   );
 }

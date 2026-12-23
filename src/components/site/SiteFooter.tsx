@@ -55,11 +55,11 @@ export function SiteFooter() {
               className="grid content-start justify-items-start gap-2.5"
             >
               <p className="mb-1 font-medium text-white/70">Product</p>
-              <Link href="/studio" className="transition-colors hover:text-white/70">
-                Caption Studio
-              </Link>
               <Link href="/app" className="transition-colors hover:text-white/70">
-                Saved Projects
+                KapnCut App
+              </Link>
+              <Link href="/signup" className="transition-colors hover:text-white/70">
+                Create Account
               </Link>
               <Link href="/how-it-works" className="transition-colors hover:text-white/70">
                 How It Works
@@ -190,6 +190,18 @@ export function SiteFooter() {
               <Link href="/sitemap" className="hover:text-white">
                 Sitemap
               </Link>
+              <Link href="/facts" className="hover:text-white">
+                Facts
+              </Link>
+              <Link href="/questions" className="hover:text-white">
+                100 Q&amp;A
+              </Link>
+              <Link href="/benchmarks" className="hover:text-white">
+                Benchmarks
+              </Link>
+              <a href="/.well-known/security.txt" className="hover:text-white">
+                security.txt
+              </a>
             </div>
 
             <div

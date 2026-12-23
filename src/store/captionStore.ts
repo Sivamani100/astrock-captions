@@ -113,11 +113,18 @@ type CaptionState = {
   cancelPipeline: () => void;
   clearError: () => void;
   resetAll: () => void;
+  loadDraftIntoEditor: (
+    words: Word[],
+    captions: Caption[],
+    languageCode: LanguageCode,
+    mode: TranscriptionMode
+  ) => void;
 
   setStyle: (patch: Partial<CaptionStyleConfig>) => void;
   requestSeek: (time: number) => void;
 
   editWordText: (wordId: string, text: string) => void;
+  updateCaptionSentence: (captionIndex: number, sentence: string) => void;
   deleteWord: (wordId: string) => void;
   addWordAfter: (
     afterWordId: string,
@@ -470,6 +477,20 @@ export const useCaptionStore = create<CaptionState>((set, get) => ({
       style: { ...state.style, ...patch },
     })),
 
+  loadDraftIntoEditor: (words, captions, languageCode, mode) =>
+    set({
+      file: null,
+      video: null,
+      words,
+      captions,
+      languageCode,
+      mode,
+      stage: captions.length > 0 ? "ready" : "idle",
+      error: null,
+      progress: captions.length > 0 ? 100 : 0,
+      statusMessage: `Loaded saved draft (${captions.length} captions).`,
+    }),
+
   requestSeek: (time) =>
     set((state) => ({
       seekRequest: {
@@ -492,6 +513,90 @@ export const useCaptionStore = create<CaptionState>((set, get) => ({
           state.grouping,
           state.forcedSplits,
           state.forcedJoins
+        ),
+      };
+    }),
+
+  updateCaptionSentence: (captionIndex, nextSentence) =>
+    set((state) => {
+      const target = state.captions[captionIndex];
+      if (!target || target.words.length === 0) return state;
+      const nextTokens = nextSentence.trim().split(/\s+/).filter(Boolean);
+      if (nextTokens.length === 0) return state;
+
+      const oldWords = target.words;
+      if (nextTokens.length === oldWords.length) {
+        const textMap = new Map(
+          oldWords.map((w, idx) => [w.id, nextTokens[idx]!])
+        );
+        const nextWords = state.words.map((w) =>
+          textMap.has(w.id) ? { ...w, text: textMap.get(w.id)! } : w
+        );
+        return {
+          words: nextWords,
+          captions: deriveCaptions(
+            nextWords,
+            state.grouping,
+            state.forcedSplits,
+            state.forcedJoins
+          ),
+        };
+      }
+
+      const firstId = oldWords[0]!.id;
+      const lastId = oldWords[oldWords.length - 1]!.id;
+      const startIndex = state.words.findIndex((w) => w.id === firstId);
+      const endIndex = state.words.findIndex((w) => w.id === lastId);
+      if (startIndex < 0 || endIndex < startIndex) return state;
+
+      const cueStart = oldWords[0]!.start;
+      const cueEnd = Math.max(cueStart + 0.02, oldWords[oldWords.length - 1]!.end);
+      const totalDur = cueEnd - cueStart;
+      const stamp = Date.now().toString(36);
+
+      const rebuilt: Word[] = nextTokens.map((token, idx) => {
+        const s = cueStart + (totalDur * idx) / nextTokens.length;
+        const e =
+          idx === nextTokens.length - 1
+            ? cueEnd
+            : Math.max(s + 0.005, cueStart + (totalDur * (idx + 1)) / nextTokens.length);
+        return {
+          id: `w_sent_${stamp}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
+          text: token,
+          start: s,
+          end: e,
+        };
+      });
+
+      const nextWords = [
+        ...state.words.slice(0, startIndex),
+        ...rebuilt,
+        ...state.words.slice(endIndex + 1),
+      ];
+
+      const nextSplits = new Set(state.forcedSplits);
+      const nextJoins = new Set(state.forcedJoins);
+      const hadSplitAtStart = nextSplits.has(firstId);
+      for (const old of oldWords) {
+        nextSplits.delete(old.id);
+        nextJoins.delete(old.id);
+      }
+      if (hadSplitAtStart && rebuilt[0]) {
+        nextSplits.add(rebuilt[0].id);
+      }
+      for (let i = 1; i < rebuilt.length; i++) {
+        nextJoins.add(rebuilt[i]!.id);
+      }
+
+      return {
+        words: nextWords,
+        forcedSplits: nextSplits,
+        forcedJoins: nextJoins,
+        captions: deriveCaptions(
+          nextWords,
+          state.grouping,
+          nextSplits,
+          nextJoins
         ),
       };
     }),

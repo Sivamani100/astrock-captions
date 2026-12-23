@@ -121,10 +121,10 @@ export default async function BlogPostPage({
               ← Back to Blog
             </Link>
             <Link
-              href="/studio"
+              href="/app"
               className="rounded-[12px] bg-[#0568fd] px-4 py-2 font-medium text-white hover:opacity-90"
             >
-              Try in Studio →
+              Try in App →
             </Link>
           </div>
         </article>

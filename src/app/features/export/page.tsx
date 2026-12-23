@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buildBreadcrumbJsonLd, JsonLd } from "@/components/seo/JsonLd";
 import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { HeroToolsVisual } from "@/components/site/VisualShowcaseBlocks";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -16,7 +17,9 @@ export default function ExportFeaturePage() {
       eyebrow="Feature · Exports"
       title="Watermark-Free SRT & WebVTT Downloads."
       description="Clean UTF-8 .srt and .vtt exports ship today. Direct burned-in MP4 video export is marked Coming Soon."
-      primaryCta={{ label: "Open Studio", href: "/studio" }}
+      heroImage="/asserts/card-emerald.jpg"
+      heroSideVisual={<HeroToolsVisual />}
+      primaryCta={{ label: "Open App", href: "/app" }}
     >
       <JsonLd
         data={buildBreadcrumbJsonLd([

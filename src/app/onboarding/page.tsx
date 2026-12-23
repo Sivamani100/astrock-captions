@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { AuthPageShell } from "@/components/auth/AuthPageShell";
 import { LANGUAGE_OPTIONS, MODE_OPTIONS } from "@/config/limits";
 import { SITE_CONFIG } from "@/config/site";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
@@ -31,21 +31,21 @@ export default function OnboardingPage() {
             .eq("id", data.user.id);
         }
       }
-      router.push("/studio");
+      router.push("/app");
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <PublicPageShell
+    <AuthPageShell
       eyebrow="First-Project Walkthrough"
       title={`Welcome to ${SITE_CONFIG.productName}.`}
       description="Pick your default language & caption script mode, saved straight to your Supabase profile."
     >
       <form
         onSubmit={handleSave}
-        className="max-w-xl space-y-5 rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:p-8"
+        className="space-y-5 rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:p-8"
       >
         <label className="flex flex-col gap-1.5 text-[14px]">
           <span className="font-medium text-[var(--color-fg)]">Primary Video Language</span>
@@ -82,9 +82,9 @@ export default function OnboardingPage() {
           disabled={saving}
           className="h-[46px] rounded-[14px] bg-[#0568fd] px-6 text-[15px] font-medium text-white hover:opacity-90"
         >
-          {saving ? "Saving..." : "Save Defaults & Open Studio →"}
+          {saving ? "Saving..." : "Save Defaults & Open App →"}
         </button>
       </form>
-    </PublicPageShell>
+    </AuthPageShell>
   );
 }

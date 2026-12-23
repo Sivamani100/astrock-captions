@@ -69,7 +69,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
         ],
       },
       {
-        heading: "3. Drawing at video frame cadence in /studio",
+        heading: "3. Drawing at video frame cadence in /app",
         paragraphs: [
           "HTML5 timeupdate events fire sparsely around 4 Hz and lag after seeks or 1.5× speed shifts. Using requestVideoFrameCallback (falling back to requestAnimationFrame) plus binary search keeps word highlights locked to audio.",
         ],
@@ -189,7 +189,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
       {
         heading: "2. Convert lossless in the browser",
         paragraphs: [
-          "Need to switch formats? Use our free /tools/srt-to-vtt or /tools/vtt-to-srt converters running in your browser using the exact tested parser behind /studio.",
+          "Need to switch formats? Use our free /tools/srt-to-vtt or /tools/vtt-to-srt converters running in your browser using the exact tested parser behind /app.",
         ],
       },
     ],
@@ -267,7 +267,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
       {
         heading: "1. What belongs in Keyterms before uploading",
         paragraphs: [
-          "Add creator names, app names, city names ('Hyderabad', 'Visakhapatnam'), SaaS libraries ('Next.js', 'Supabase', 'ffmpeg'), and sponsor brands separated by commas inside /studio before processing.",
+          "Add creator names, app names, city names ('Hyderabad', 'Visakhapatnam'), SaaS libraries ('Next.js', 'Supabase', 'ffmpeg'), and sponsor brands separated by commas inside /app before processing.",
         ],
       },
       {

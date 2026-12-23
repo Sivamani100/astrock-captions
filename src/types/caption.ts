@@ -35,12 +35,24 @@ export type TranscriptionMode = "translit" | "codemix" | "transcribe";
 
 export type LanguageCode = "unknown" | "te-IN" | "hi-IN" | "ta-IN" | "en-IN";
 
-export type CaptionStylePreset = "clean" | "highlight" | "pop";
+export type CaptionStylePreset =
+  | "clean"
+  | "highlight"
+  | "pop"
+  | "bold-upper"
+  | "karaoke-pill"
+  | "pill-box"
+  | "sky-accent"
+  | "soft-shadow";
 
 export type CaptionStyleConfig = {
   preset: CaptionStylePreset;
   verticalPositionPercent: number;
   fontSizePercent: number;
+  textColor?: string;
+  highlightColor?: string;
+  uppercase?: boolean;
+  captionsVisible?: boolean;
 };
 
 export type GroupingConfig = {

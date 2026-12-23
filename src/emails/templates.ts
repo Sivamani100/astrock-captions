@@ -64,7 +64,7 @@ export const EMAIL_TEMPLATES: readonly EmailTemplateSpec[] = [
     htmlBody: wrapHtml(
       "Welcome to Studio",
       "<p>You can now save edited caption tracks in Postgres, switch Clean/Highlight/Pop canvas styles, and download watermark-free SRT and WebVTT subtitles.</p>",
-      { label: "Open Studio", url: `${SITE_CONFIG.siteUrl}/studio` }
+      { label: "Open App", url: `${SITE_CONFIG.siteUrl}/app` }
     ),
   },
   {

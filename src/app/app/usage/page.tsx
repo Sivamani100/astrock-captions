@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { AppWorkspaceShell } from "@/components/app/AppWorkspaceShell";
 import { createClient, getVerifiedUserClaims } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -50,10 +50,11 @@ export default async function UsagePage() {
   const remainingSeconds = Math.max(0, limitSeconds - usedSeconds);
 
   return (
-    <PublicPageShell
+    <AppWorkspaceShell
       eyebrow="Account Usage"
       title="Minutes & Transcription Ledger"
       description="Live Postgres tally of transcribed audio seconds on your account."
+      activeTab="usage"
     >
       <div className="space-y-8">
         <div className="grid gap-4 md:grid-cols-3">
@@ -86,10 +87,10 @@ export default async function UsagePage() {
               Mock STT runs do not consume paid seconds.
             </p>
             <Link
-              href="/studio"
+              href="/app"
               className="mt-4 inline-flex w-fit rounded-[12px] bg-[#0568fd] px-4 py-2 text-[13px] font-medium text-white"
             >
-              Open Studio →
+              Open App →
             </Link>
           </div>
         </div>
@@ -132,6 +133,6 @@ export default async function UsagePage() {
           )}
         </section>
       </div>
-    </PublicPageShell>
+    </AppWorkspaceShell>
   );
 }

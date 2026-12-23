@@ -33,7 +33,7 @@ export function StudioShowcaseFrame() {
               <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
             </div>
             <span className="ml-2 hidden text-zinc-400 sm:inline">
-              Captio Studio
+              KapnCut Studio
             </span>
           </div>
 
@@ -225,9 +225,21 @@ export function StudioShowcaseFrame() {
           </div>
         </div>
 
-        {/* Bottom Timeline Track Strip */}
-        <div className="hidden border-t border-white/10 bg-[#0f0f13] px-4 py-2.5 sm:block">
-          <div className="grid gap-1.5 text-[10px]">
+        {/* Bottom Timeline Track Strip — compact on mobile, full timeline on desktop */}
+        <div className="border-t border-white/10 bg-[#0f0f13] px-3 py-2 sm:px-4 sm:py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] sm:hidden">
+            <div className="flex items-center gap-1.5 text-zinc-300">
+              <span className="rounded bg-[#0568fd]/25 px-1.5 py-0.5 text-blue-200 ring-1 ring-[#0568fd]/50">
+                Chunk #1 · 24.1s
+              </span>
+              <span className="rounded bg-amber-400/20 px-1.5 py-0.5 font-medium text-amber-200 ring-1 ring-amber-400/40">
+                Highlight
+              </span>
+            </div>
+            <span className="font-mono text-zinc-400">SRT + VTT Ready</span>
+          </div>
+
+          <div className="hidden gap-1.5 text-[10px] sm:grid">
             <div className="flex items-center gap-2">
               <span className="w-16 text-zinc-500">Captions</span>
               <div className="flex flex-1 gap-1.5">

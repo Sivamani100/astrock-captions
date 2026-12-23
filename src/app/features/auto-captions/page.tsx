@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buildBreadcrumbJsonLd, JsonLd } from "@/components/seo/JsonLd";
 import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { HeroPipelineVisual } from "@/components/site/VisualShowcaseBlocks";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -16,7 +17,9 @@ export default function AutoCaptionsFeaturePage() {
       eyebrow="Feature · Works Today"
       title="Word-Timed Auto Captions Without Uploading Raw Video."
       description="Extract 16 kHz mono WAV locally in browser FFmpeg, slice cleanly at quiet pauses under 30 s, and transcribe via Sarvam Saaras v4."
-      primaryCta={{ label: "Generate Captions in Studio", href: "/studio" }}
+      heroImage="/asserts/visual-pipeline.jpg"
+      heroSideVisual={<HeroPipelineVisual />}
+      primaryCta={{ label: "Generate Captions in App", href: "/app" }}
     >
       <JsonLd
         data={buildBreadcrumbJsonLd([

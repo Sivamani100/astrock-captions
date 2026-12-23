@@ -20,7 +20,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     summary:
       "Go from video selection to synced word captions and .srt/.vtt export in under two minutes.",
     steps: [
-      "Open /studio and select your Language (Auto, Telugu, Hindi, Tamil, or English) and Script Mode (Roman, Mixed, or Native).",
+      "Open the unified App (/app) after signing in and select your Language (Auto, Telugu, Hindi, Tamil, or English) and Script Mode (Roman, Mixed, or Native).",
       "Optionally enter custom Keyterms (brand names, handles, places) separated by commas.",
       "Drop or choose an MP4, MOV, or WebM file (up to 500 MB and 10 minutes).",
       "Wait for local 16 kHz WAV extraction, pause chunking, and transcription to complete.",
@@ -72,7 +72,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     summary:
       "Current free browser access and upcoming paid Razorpay plans.",
     steps: [
-      "Browser Studio (/studio) is free to use today with zero watermarks on SRT and VTT exports.",
+      "The KapnCut App (/app) includes free browser captioning today with zero watermarks on SRT and VTT exports.",
       "Paid cloud plans with Razorpay checkout are planned and awaiting final INR/USD pricing configuration.",
       "See /pricing and /refund-policy for current plan status and draft merchant terms.",
     ],
@@ -108,7 +108,7 @@ export const TROUBLESHOOTING_ITEMS = [
     issue: "Wrong script (Latin vs Telugu/Hindi/Tamil) or missed brand names",
     cause:
       "Script Mode controls output characters: Roman outputs Latin letters, Mixed keeps English in Latin + Indic in native script, Native writes everything in native script.",
-    fix: "Switch Language and Script Mode in /studio, add up to 50 names/terms in Keyterms, and click Re-transcribe.",
+    fix: "Switch Language and Script Mode in /app Studio Settings, add up to 50 names/terms in Keyterms, and click Re-transcribe.",
   },
   {
     issue: "Transcription failed partway through a 5-minute video",

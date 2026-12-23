@@ -2,6 +2,7 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import type { Database } from "@/lib/supabase/database.types";
+import { checkRateLimit, getClientIp } from "@/lib/security";
 import { getVerifiedUserClaims } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -18,6 +19,18 @@ const AbuseSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const rate = checkRateLimit({
+    key: `abuse:${getClientIp(request)}`,
+    maxRequests: 15,
+    windowMs: 60_000,
+  });
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { ok: false, error: "Too many submissions. Please wait a minute." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();

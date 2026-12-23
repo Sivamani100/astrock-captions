@@ -16,6 +16,8 @@ export type SavedProjectDraft = {
   captions: Caption[];
   updatedAt: string;
   source?: "local" | "cloud";
+  aspectLabel?: string;
+  thumbnailDataUrl?: string;
 };
 
 type SaveDraftInput = {
@@ -26,6 +28,8 @@ type SaveDraftInput = {
   mode: TranscriptionMode;
   words: Word[];
   captions: Caption[];
+  aspectLabel?: string;
+  thumbnailDataUrl?: string;
 };
 
 const UUID_REGEX =
@@ -73,6 +77,7 @@ async function persistDraftToSupabase(draft: SavedProjectDraft): Promise<string 
       title: draft.name.replace(/\.[^.]+$/, ""),
       source_filename: draft.name,
       duration_seconds: Number(draft.duration.toFixed(3)),
+      aspect_ratio: draft.aspectLabel ?? null,
       language_code: draft.languageCode,
       mode: draft.mode,
       style_config: DEFAULT_STYLE_CONFIG as unknown as NonNullable<Json>,
@@ -167,6 +172,7 @@ export const useProjectsStore = create<ProjectsState>((set, get) => ({
           : [],
         updatedAt: row.updated_at,
         source: "cloud",
+        aspectLabel: row.aspect_ratio ?? undefined,
       }));
 
       const localOnly = readProjectsFromStorage().filter(
@@ -201,6 +207,8 @@ export const useProjectsStore = create<ProjectsState>((set, get) => ({
       captions: input.captions,
       updatedAt: new Date().toISOString(),
       source: UUID_REGEX.test(id) ? "cloud" : "local",
+      aspectLabel: input.aspectLabel,
+      thumbnailDataUrl: input.thumbnailDataUrl,
     };
     const next = [draft, ...existing.filter((d) => d.id !== id)].slice(0, 30);
     writeProjectsToStorage(next);

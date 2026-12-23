@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { HeroSafeAreaVisual } from "@/components/site/VisualShowcaseBlocks";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -24,7 +25,10 @@ export default function LearnHubPage() {
       eyebrow="Learning Hub"
       title="Caption Safe Zones, Accessibility & Glossary."
       description="Everything creators and editors need to place readable, WCAG-aware subtitles on 9:16 Shorts, Reels, and 16:9 courses."
-      primaryCta={{ label: "Try Settings in Studio", href: "/studio" }}
+      heroImage="/asserts/visual-languages.jpg"
+      heroSideVisual={<HeroSafeAreaVisual />}
+      primaryCta={{ label: "Try Settings in App", href: "/app" }}
+      secondaryCta={{ label: "Open Style Gallery", href: "/templates" }}
     >
       <div className="space-y-8">
         <div className="grid gap-4 md:grid-cols-2">

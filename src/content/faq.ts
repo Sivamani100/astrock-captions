@@ -46,7 +46,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     category: "Editing & Export",
     question: "What subtitle formats can I download today?",
     answer:
-      "You can download frame-accurate UTF-8 .srt and WebVTT (.vtt) subtitle files directly from /studio after editing. Burned-in MP4 video export is on the roadmap and not shipped yet.",
+      "You can download frame-accurate UTF-8 .srt and WebVTT (.vtt) subtitle files directly from your /app workspace after editing. Burned-in MP4 video export is on the roadmap and not shipped yet.",
   },
   {
     id: "edit-keep-timing",
@@ -58,8 +58,8 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
   {
     id: "free-vs-paid",
     category: "Billing & Privacy",
-    question: "Do I need an account or payment card right now?",
+    question: "Do I need a credit card right now?",
     answer:
-      "No. Browser Studio at /studio works immediately without signing up and exports clean .srt and .vtt files with zero watermarks. Cloud workspaces and Razorpay paid plans are planned.",
+      "No. Create a free Supabase account to enter the unified /app workspace and export clean .srt and .vtt files with zero watermarks and zero credit card required.",
   },
 ];

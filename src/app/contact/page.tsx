@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { HeroSecurityShieldVisual } from "@/components/site/VisualShowcaseBlocks";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -16,6 +17,8 @@ export default function ContactPage() {
       eyebrow="Contact & Support"
       title="Talk Directly With the Team."
       description="Reach us for video caption troubleshooting, bug reports, billing inquiries, or data deletion notices."
+      heroImage="/asserts/visual-security.jpg"
+      heroSideVisual={<HeroSecurityShieldVisual />}
     >
       <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
         <ContactForm />

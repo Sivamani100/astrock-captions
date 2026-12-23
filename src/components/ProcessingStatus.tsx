@@ -16,7 +16,7 @@ const STAGE_LABELS: Record<Stage, string> = {
   error: "Processing Error",
 };
 
-export function ProcessingStatus() {
+export function ProcessingStatus({ isDark = false }: { isDark?: boolean } = {}) {
   const stage = useCaptionStore((s) => s.stage);
   const progress = useCaptionStore((s) => s.progress);
   const statusMessage = useCaptionStore((s) => s.statusMessage);
@@ -84,25 +84,35 @@ export function ProcessingStatus() {
   return (
     <div
       data-testid="processing-status"
-      className="flex flex-col gap-2.5 rounded-xl border border-zinc-800 bg-zinc-900/70 p-4"
+      className={`flex flex-col gap-2.5 rounded-xl border p-3.5 ${
+        isDark
+          ? "border-white/12 bg-zinc-900/70"
+          : "border-black/10 bg-[#f3f2ed]"
+      }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           {isRunning ? (
-            <Loader2 className="h-4 w-4 animate-spin text-amber-400" />
+            <Loader2 className="h-4 w-4 animate-spin text-[#0568fd]" />
           ) : stage === "ready" ? (
-            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
           ) : null}
           <span
             data-testid="stage-label"
-            className="text-sm font-semibold text-zinc-100"
+            className={`text-xs font-semibold sm:text-sm ${
+              isDark ? "text-zinc-100" : "text-[#0b0b0b]"
+            }`}
           >
             {STAGE_LABELS[stage]}
           </span>
           {showMockBadge && (
             <span
               data-testid="mock-badge"
-              className="rounded border border-amber-400/40 bg-amber-400/15 px-2 py-0.5 text-[11px] font-bold tracking-wide text-amber-300"
+              className={`rounded border px-2 py-0.5 text-[10px] font-bold tracking-wide ${
+                isDark
+                  ? "border-amber-400/40 bg-amber-400/15 text-amber-300"
+                  : "border-amber-500/40 bg-amber-500/15 text-amber-800"
+              }`}
             >
               MOCK
             </span>
@@ -115,7 +125,11 @@ export function ProcessingStatus() {
               type="button"
               onClick={cancelPipeline}
               data-testid="cancel-button"
-              className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-200 hover:bg-zinc-700"
+              className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium ${
+                isDark
+                  ? "border-zinc-700 bg-zinc-800 text-zinc-200 hover:bg-zinc-700"
+                  : "border-black/15 bg-white text-[#0b0b0b] hover:bg-black/5"
+              }`}
             >
               <X className="h-3.5 w-3.5" />
               Cancel
@@ -130,7 +144,7 @@ export function ProcessingStatus() {
                   : startPipeline("extracting"))
               }
               data-testid="reprocess-button"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-3 py-1 text-xs font-semibold text-zinc-950 hover:bg-amber-300"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0568fd] px-3 py-1 text-xs font-semibold text-white hover:opacity-90"
             >
               <RefreshCw className="h-3 w-3" />
               {stage === "ready" ? "Re-transcribe" : "Generate Captions"}
@@ -140,17 +154,20 @@ export function ProcessingStatus() {
       </div>
 
       {isRunning && (
-        <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-800">
+        <div className={`h-2 w-full overflow-hidden rounded-full ${isDark ? "bg-zinc-800" : "bg-black/10"}`}>
           <div
             data-testid="progress-bar"
-            className="h-full rounded-full bg-amber-400 transition-all duration-150"
+            className="h-full rounded-full bg-[#0568fd] transition-all duration-150"
             style={{ width: `${Math.max(4, Math.min(100, progress))}%` }}
           />
         </div>
       )}
 
       {statusMessage && (
-        <p data-testid="status-message" className="text-xs text-zinc-400">
+        <p
+          data-testid="status-message"
+          className={`text-xs ${isDark ? "text-zinc-400" : "text-black/65"}`}
+        >
           {statusMessage}
         </p>
       )}

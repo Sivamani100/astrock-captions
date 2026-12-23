@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buildBreadcrumbJsonLd, JsonLd } from "@/components/seo/JsonLd";
 import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { HeroPipelineVisual } from "@/components/site/VisualShowcaseBlocks";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -16,7 +17,9 @@ export default function EditorFeaturePage() {
       eyebrow="Feature · Works Today"
       title="Fix Any Word Spelling Without Touching Audio Sync."
       description="Word[] stays the single source of truth—captions recompute cleanly without corrupting start or end timestamps."
-      primaryCta={{ label: "Open Word Editor in Studio", href: "/studio" }}
+      heroImage="/asserts/visual-tools.jpg"
+      heroSideVisual={<HeroPipelineVisual />}
+      primaryCta={{ label: "Open Word Editor in App", href: "/app" }}
     >
       <JsonLd
         data={buildBreadcrumbJsonLd([

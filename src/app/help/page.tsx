@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { HelpSearchClient } from "@/components/help/HelpSearchClient";
 import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { HeroSafeAreaVisual } from "@/components/site/VisualShowcaseBlocks";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -16,6 +17,9 @@ export default function HelpPage() {
       eyebrow="Help Centre"
       title="Search Guides & Workflow Docs."
       description="Clear instructions for uploading media, fixing word timing, choosing Roman/Mixed/Native script modes, and exporting subtitles."
+      heroImage="/asserts/card-indigo.jpg"
+      heroSideVisual={<HeroSafeAreaVisual />}
+      primaryCta={{ label: "Open App", href: "/app" }}
     >
       <HelpSearchClient />
 

@@ -6,6 +6,12 @@ import {
   MAX_KEYTERM_LENGTH,
   MAX_KEYTERMS,
 } from "@/config/limits";
+import {
+  checkAndConsumeDailyBudget,
+  checkRateLimit,
+  getClientIp,
+  isValidRiffWave,
+} from "@/lib/security";
 import { createClient, getVerifiedUserClaims } from "@/lib/supabase/server";
 import type { LanguageCode, TranscriptionMode } from "@/types/caption";
 
@@ -457,8 +463,36 @@ export async function POST(request: Request) {
 
   const audioArrayBuffer = await fileEntry.arrayBuffer();
   const audioBytes = new Uint8Array(audioArrayBuffer);
+  if (!isValidRiffWave(audioBytes)) {
+    return NextResponse.json(
+      {
+        error: {
+          code: "invalid_audio_header",
+          message:
+            "Uploaded file does not have a valid RIFF/WAVE PCM header.",
+          retryable: false,
+        },
+      },
+      { status: 400 }
+    );
+  }
+
   const wavDuration = readWavDurationSeconds(audioBytes);
-  if (wavDuration !== null && wavDuration >= CHUNK_HARD_LIMIT_SECONDS) {
+  if (wavDuration === null || wavDuration <= 0) {
+    return NextResponse.json(
+      {
+        error: {
+          code: "invalid_audio_header",
+          message:
+            "Audio chunk WAV header is malformed or has zero playable audio bytes.",
+          retryable: false,
+        },
+      },
+      { status: 400 }
+    );
+  }
+
+  if (wavDuration >= CHUNK_HARD_LIMIT_SECONDS) {
     return NextResponse.json(
       {
         error: {
@@ -487,6 +521,30 @@ export async function POST(request: Request) {
     authenticatedUserId = null;
   }
 
+  const rateKey = authenticatedUserId
+    ? `stt:user:${authenticatedUserId}`
+    : `stt:ip:${getClientIp(request)}`;
+  const rateCheck = checkRateLimit({
+    key: rateKey,
+    maxRequests: 60,
+    windowMs: 60_000,
+  });
+  if (!rateCheck.allowed) {
+    return NextResponse.json(
+      {
+        error: {
+          code: "rate_limited",
+          message: "Too many transcription chunk requests. Please wait a moment and retry.",
+          retryable: true,
+        },
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rateCheck.retryAfterSeconds) },
+      }
+    );
+  }
+
   if (authenticatedUserId && process.env.MOCK_STT !== "true") {
     const quota = await checkUserQuota(authenticatedUserId);
     if (!quota.allowed) {
@@ -500,6 +558,23 @@ export async function POST(request: Request) {
           },
         },
         { status: 402 }
+      );
+    }
+  }
+
+  if (process.env.MOCK_STT !== "true") {
+    const budget = checkAndConsumeDailyBudget(wavDuration);
+    if (!budget.allowed) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "daily_budget_exceeded",
+            message:
+              "Daily speech-to-text safety cap reached. Please retry tomorrow or contact support.",
+            retryable: false,
+          },
+        },
+        { status: 429 }
       );
     }
   }

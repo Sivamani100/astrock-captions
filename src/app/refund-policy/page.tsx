@@ -25,7 +25,7 @@ export default function RefundPolicyPage() {
             1. Current Free Status
           </h2>
           <p>
-            Browser Studio (<code className="font-mono">/studio</code>) is currently
+            Browser App Studio (<code className="font-mono">/app</code>) is currently
             free to use with zero subscription charges. No payments are collected
             until live Razorpay plans are enabled on{" "}
             <Link href="/pricing" className="text-[var(--color-accent)] underline">

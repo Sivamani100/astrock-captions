@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { HeroLanguageMatrixVisual } from "@/components/site/VisualShowcaseBlocks";
 import { SITE_CONFIG } from "@/config/site";
 import { findLanguageGuideBySlug, LANGUAGE_GUIDES } from "@/content/languages";
 
@@ -37,24 +38,35 @@ export default async function LanguageGuidePage({
       eyebrow={`Language Support · ${lang.code}`}
       title={lang.headline}
       description={lang.overview}
-      primaryCta={{ label: `Caption ${lang.name} Video`, href: "/studio" }}
+      heroImage="/asserts/visual-languages.jpg"
+      heroSideVisual={
+        <HeroLanguageMatrixVisual
+          romanSample={lang.examples.roman}
+          nativeSample={lang.examples.native}
+        />
+      }
+      primaryCta={{ label: `Caption ${lang.name} Video`, href: "/app" }}
     >
       <div className="grid gap-4 md:grid-cols-3">
         {(
           [
-            { label: "Roman (translit)", text: lang.examples.roman },
-            { label: "Mixed (codemix)", text: lang.examples.mixed },
-            { label: "Native (transcribe)", text: lang.examples.native },
+            { label: "Roman (translit)", text: lang.examples.roman, image: "/asserts/card-indigo.jpg" },
+            { label: "Mixed (codemix)", text: lang.examples.mixed, image: "/asserts/card-emerald.jpg" },
+            { label: "Native (transcribe)", text: lang.examples.native, image: "/asserts/visual-languages.jpg" },
           ] as const
         ).map((sample) => (
           <div
             key={sample.label}
-            className="rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6"
+            className="relative isolate overflow-hidden rounded-[24px] bg-[#0b0b0e] p-6 text-white"
           >
-            <p className="text-[12px] font-semibold uppercase tracking-wider text-[var(--color-accent)]">
+            <div aria-hidden="true" className="grain absolute inset-0 -z-10">
+              <img src={sample.image} alt="" className="h-full w-full object-cover opacity-70" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/60" />
+            </div>
+            <p className="inline-flex rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#facc15] backdrop-blur">
               {sample.label}
             </p>
-            <p className="studio-shell mt-3 text-[18px] leading-snug text-[var(--color-fg)]">
+            <p className="studio-shell mt-5 rounded-[14px] border border-white/15 bg-black/55 p-4 text-[17.5px] leading-snug text-white">
               {sample.text}
             </p>
           </div>

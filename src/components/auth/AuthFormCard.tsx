@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Loader2, Mail } from "lucide-react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
@@ -15,7 +14,6 @@ export function AuthFormCard({
   mode: AuthMode;
   nextPath?: string;
 }) {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
@@ -51,8 +49,7 @@ export function AuthFormCard({
         if (signUpError) {
           setError(signUpError.message);
         } else if (data.session) {
-          router.push("/onboarding");
-          router.refresh();
+          window.location.assign("/app");
         } else {
           setNotice(
             "Verification email dispatched! Click the link in your inbox (check spam) or continue to /verify-email."
@@ -66,8 +63,7 @@ export function AuthFormCard({
         if (signInError) {
           setError(signInError.message);
         } else {
-          router.push(nextPath.startsWith("/") ? nextPath : "/app");
-          router.refresh();
+          window.location.assign(nextPath.startsWith("/") ? nextPath : "/app");
         }
       }
     } catch (err) {

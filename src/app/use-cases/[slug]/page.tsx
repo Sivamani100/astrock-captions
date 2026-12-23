@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { HeroSafeAreaVisual } from "@/components/site/VisualShowcaseBlocks";
 import { SITE_CONFIG } from "@/config/site";
 import { findUseCaseBySlug, USE_CASES } from "@/content/useCases";
 
@@ -37,7 +38,9 @@ export default async function UseCaseDetailPage({
       eyebrow={`Use Case · ${uc.badge}`}
       title={uc.headline}
       description={uc.summary}
-      primaryCta={{ label: "Open Caption Studio", href: "/studio" }}
+      heroImage="/asserts/card-indigo.jpg"
+      heroSideVisual={<HeroSafeAreaVisual />}
+      primaryCta={{ label: "Open KapnCut App", href: "/app" }}
     >
       <div className="grid gap-6 md:grid-cols-2">
         <section className="rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:p-8">

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { MailCheck } from "lucide-react";
-import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { AuthPageShell } from "@/components/auth/AuthPageShell";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 export default function VerifyEmailPage() {
@@ -27,12 +27,12 @@ export default function VerifyEmailPage() {
   };
 
   return (
-    <PublicPageShell
+    <AuthPageShell
       eyebrow="Email Verification"
       title="Check Your Inbox."
       description="Open the confirmation link sent by Supabase Auth to activate your account."
     >
-      <div className="max-w-lg space-y-5 rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:p-8">
+      <div className="space-y-5 rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:p-8">
         <MailCheck className="h-8 w-8 text-[var(--color-accent)]" />
         <p className="text-[14px] text-[var(--color-fg-muted)]">
           Didn&apos;t see the email? Enter your address to resend confirmation:
@@ -58,6 +58,6 @@ export default function VerifyEmailPage() {
           Return to Log in →
         </Link>
       </div>
-    </PublicPageShell>
+    </AuthPageShell>
   );
 }

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PublicPageShell } from "@/components/site/PublicPageShell";
 
 export const metadata: Metadata = {
-  title: "Offline | Captio",
+  title: "Offline | KapnCut",
   robots: { index: false, follow: false },
 };
 
@@ -25,7 +25,7 @@ export default function OfflinePage() {
           href="/app"
           className="rounded-[14px] border border-[var(--color-line-strong)] bg-[var(--color-card)] px-5 py-3 text-[15px] font-medium text-[var(--color-fg)]"
         >
-          View Saved Local Drafts
+          Open KapnCut App
         </Link>
       </div>
     </PublicPageShell>

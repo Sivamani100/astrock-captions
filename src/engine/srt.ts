@@ -1,4 +1,5 @@
 import type { Caption } from "@/types/caption";
+import { sanitizeSubtitleLine } from "@/lib/security";
 
 export function formatSrtTimestamp(seconds: number): string {
   const safeMs = Number.isFinite(seconds)
@@ -21,10 +22,12 @@ export function captionsToSrt(captions: readonly Caption[]): string {
   let index = 1;
 
   for (const caption of captions) {
-    const text = caption.words
-      .map((w) => w.text.trim())
-      .filter((t) => t.length > 0)
-      .join(" ");
+    const text = sanitizeSubtitleLine(
+      caption.words
+        .map((w) => w.text.trim())
+        .filter((t) => t.length > 0)
+        .join(" ")
+    );
 
     if (!text) continue;
 

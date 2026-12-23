@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle } from "lucide-react";
-import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { AppWorkspaceShell } from "@/components/app/AppWorkspaceShell";
 import { useProjectsStore } from "@/store/projectsStore";
 
 export default function DeleteAccountPage() {
@@ -40,10 +40,11 @@ export default function DeleteAccountPage() {
   };
 
   return (
-    <PublicPageShell
+    <AppWorkspaceShell
       eyebrow="DPDP / GDPR Erasure"
       title="Delete Account & Data"
       description="Permanently erase saved cloud projects, storage files, and profile PII."
+      activeTab="settings"
     >
       <div className="max-w-xl space-y-5 rounded-[24px] border border-red-500/35 bg-[var(--color-card)] p-6 sm:p-8">
         <div className="flex items-start gap-3">
@@ -81,6 +82,6 @@ export default function DeleteAccountPage() {
           </button>
         </form>
       </div>
-    </PublicPageShell>
+    </AppWorkspaceShell>
   );
 }

@@ -12,6 +12,7 @@ export type PositionedWord = {
   word: Word;
   index: number;
   width: number;
+  displayText: string;
 };
 
 export type CaptionLayout = {
@@ -32,15 +33,22 @@ export function computePopScale(elapsedSeconds: number): number {
   return 1 + (POP_MAX_SCALE - 1) * eased;
 }
 
+function getWordText(word: Word, uppercase: boolean): string {
+  return uppercase ? word.text.toUpperCase() : word.text;
+}
+
 function measureWordWidths(
   ctx: CanvasRenderingContext2D,
   words: readonly Word[],
   fontSize: number,
-  fontFamily: string
+  fontFamily: string,
+  uppercase = false
 ): { widths: number[]; spaceWidth: number } {
   ctx.font = `700 ${fontSize}px ${fontFamily}`;
   const spaceWidth = ctx.measureText(" ").width;
-  const widths = words.map((w) => ctx.measureText(w.text).width);
+  const widths = words.map(
+    (w) => ctx.measureText(getWordText(w, uppercase)).width
+  );
   return { widths, spaceWidth };
 }
 
@@ -63,7 +71,8 @@ function splitIntoAtMostTwoLines(
   words: readonly Word[],
   widths: readonly number[],
   spaceWidth: number,
-  maxLineWidth: number
+  maxLineWidth: number,
+  uppercase = false
 ): PositionedWord[][] | null {
   if (words.length === 0) return [];
 
@@ -74,6 +83,7 @@ function splitIntoAtMostTwoLines(
         word,
         index,
         width: widths[index] ?? 0,
+        displayText: getWordText(word, uppercase),
       })),
     ];
   }
@@ -103,11 +113,13 @@ function splitIntoAtMostTwoLines(
         word,
         index: idx,
         width: widths[idx] ?? 0,
+        displayText: getWordText(word, uppercase),
       })),
       words.slice(bestSplit).map((word, idx) => ({
         word,
         index: bestSplit + idx,
         width: widths[bestSplit + idx] ?? 0,
+        displayText: getWordText(word, uppercase),
       })),
     ];
   }
@@ -121,7 +133,8 @@ export function layoutCaptionLines(
   maxLineWidth: number,
   initialFontSize: number,
   fontFamily: string,
-  maxWordScale = 1
+  maxWordScale = 1,
+  uppercase = false
 ): CaptionLayout {
   let fontSize = Math.max(8, initialFontSize);
   const safeMaxWidth = Math.max(16, maxLineWidth / maxWordScale);
@@ -132,13 +145,15 @@ export function layoutCaptionLines(
       ctx,
       words,
       fontSize,
-      fontFamily
+      fontFamily,
+      uppercase
     );
     const split = splitIntoAtMostTwoLines(
       words,
       widths,
       spaceWidth,
-      safeMaxWidth
+      safeMaxWidth,
+      uppercase
     );
     if (split) {
       return {
@@ -155,7 +170,8 @@ export function layoutCaptionLines(
     ctx,
     words,
     fontSize,
-    fontFamily
+    fontFamily,
+    uppercase
   );
 
   if (words.length <= 1) {
@@ -163,12 +179,23 @@ export function layoutCaptionLines(
     if (w > safeMaxWidth) {
       fontSize = Math.max(4, fontSize * (safeMaxWidth / w));
     }
-    const finalMeasure = measureWordWidths(ctx, words, fontSize, fontFamily);
+    const finalMeasure = measureWordWidths(
+      ctx,
+      words,
+      fontSize,
+      fontFamily,
+      uppercase
+    );
     return {
       fontSize,
       lineHeight: fontSize * 1.28,
       lines: words.map((word, index) => [
-        { word, index, width: finalMeasure.widths[index] ?? 0 },
+        {
+          word,
+          index,
+          width: finalMeasure.widths[index] ?? 0,
+          displayText: getWordText(word, uppercase),
+        },
       ]),
     };
   }
@@ -189,7 +216,13 @@ export function layoutCaptionLines(
     fontSize = Math.max(4, fontSize * (safeMaxWidth / bestMaxWidth));
   }
 
-  const finalMeasure = measureWordWidths(ctx, words, fontSize, fontFamily);
+  const finalMeasure = measureWordWidths(
+    ctx,
+    words,
+    fontSize,
+    fontFamily,
+    uppercase
+  );
   return {
     fontSize,
     lineHeight: fontSize * 1.28,
@@ -198,14 +231,33 @@ export function layoutCaptionLines(
         word,
         index: idx,
         width: finalMeasure.widths[idx] ?? 0,
+        displayText: getWordText(word, uppercase),
       })),
       words.slice(bestSplit).map((word, idx) => ({
         word,
         index: bestSplit + idx,
         width: finalMeasure.widths[bestSplit + idx] ?? 0,
+        displayText: getWordText(word, uppercase),
       })),
     ],
   };
+}
+
+function drawRoundedBox(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  if (typeof ctx.roundRect === "function") {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    return;
+  }
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
 }
 
 /**
@@ -225,26 +277,39 @@ export function renderCaption(
   ctx.save();
   ctx.clearRect(0, 0, width, height);
 
-  if (!caption || caption.words.length === 0) {
+  if (style.captionsVisible === false || !caption || caption.words.length === 0) {
     ctx.restore();
     return;
   }
 
   const fontFamily = style.fontFamily ?? DEFAULT_CAPTION_FONT_FAMILY;
+  const uppercase =
+    style.uppercase ?? (style.preset === "bold-upper" ? true : false);
+  const baseTextColor = style.textColor ?? "#FFFFFF";
+  const accentColor =
+    style.highlightColor ??
+    (style.preset === "sky-accent" ? "#38BDF8" : "#FACC15");
+
   const clampedFontPct = Math.max(2, Math.min(12, style.fontSizePercent));
   const baseFontSize = Math.max(12, height * (clampedFontPct / 100));
   const marginX = Math.max(14, width * 0.06);
   const marginY = Math.max(14, height * 0.05);
   const maxLineWidth = Math.max(32, width - marginX * 2);
 
-  const maxWordScale = style.preset === "pop" ? POP_MAX_SCALE : 1;
+  const hasPop =
+    style.preset === "pop" ||
+    style.preset === "bold-upper" ||
+    style.preset === "sky-accent";
+  const maxWordScale = hasPop ? POP_MAX_SCALE : 1;
+
   const layout = layoutCaptionLines(
     ctx,
     caption.words,
     maxLineWidth,
     baseFontSize,
     fontFamily,
-    maxWordScale
+    maxWordScale,
+    uppercase
   );
 
   const { fontSize, lineHeight, lines } = layout;
@@ -265,7 +330,34 @@ export function renderCaption(
     blockCenterY - totalBlockHeight / 2 + lineHeight / 2;
 
   const activeIndex = findActiveWordIndex(caption.words, time);
-  const strokeWidth = Math.max(2.5, fontSize * 0.16);
+  const strokeWidth =
+    style.preset === "soft-shadow"
+      ? 0
+      : Math.max(2.5, fontSize * (style.preset === "bold-upper" ? 0.2 : 0.16));
+
+  if (style.preset === "pill-box" && typeof ctx.fillRect === "function") {
+    let maxW = 0;
+    for (const line of lines) {
+      let lw = 0;
+      for (let i = 0; i < line.length; i++) {
+        lw += line[i]!.width;
+        if (i > 0) lw += spaceWidth;
+      }
+      if (lw > maxW) maxW = lw;
+    }
+    const padX = fontSize * 0.55;
+    const padY = fontSize * 0.28;
+    ctx.fillStyle = "rgba(8, 10, 16, 0.78)";
+    drawRoundedBox(
+      ctx,
+      width / 2 - maxW / 2 - padX,
+      blockCenterY - totalBlockHeight / 2 - padY,
+      maxW + padX * 2,
+      totalBlockHeight + padY * 2,
+      fontSize * 0.42
+    );
+    ctx.fill();
+  }
 
   for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
     const line = lines[lineIdx]!;
@@ -283,13 +375,16 @@ export function renderCaption(
       const wordCenterX = cursorX + item.width / 2;
       const isActive = item.index === activeIndex;
 
-      let fillColor = "#FFFFFF";
+      let fillColor = baseTextColor;
       let scale = 1;
 
-      if (style.preset === "highlight" && isActive) {
-        fillColor = "#FACC15";
-      } else if (style.preset === "pop" && isActive) {
-        fillColor = "#FACC15";
+      if (style.preset === "karaoke-pill" && isActive) {
+        fillColor = "#0B0D0F";
+      } else if (style.preset !== "clean" && style.preset !== "soft-shadow" && isActive) {
+        fillColor = accentColor;
+      }
+
+      if (hasPop && isActive) {
         scale = computePopScale(time - item.word.start);
       }
 
@@ -299,18 +394,35 @@ export function renderCaption(
         ctx.scale(scale, scale);
       }
 
-      ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
-      ctx.shadowBlur = Math.max(2, fontSize * 0.14);
-      ctx.shadowOffsetX = 0;
-      ctx.shadowOffsetY = Math.max(1, fontSize * 0.06);
+      if (style.preset === "karaoke-pill" && isActive && typeof ctx.fill === "function") {
+        const pillPadX = fontSize * 0.24;
+        const pillPadY = fontSize * 0.16;
+        ctx.fillStyle = accentColor === "#FACC15" ? "#22C55E" : accentColor;
+        drawRoundedBox(
+          ctx,
+          -item.width / 2 - pillPadX,
+          -fontSize * 0.56 - pillPadY * 0.5,
+          item.width + pillPadX * 2,
+          fontSize * 1.12 + pillPadY,
+          fontSize * 0.28
+        );
+        ctx.fill();
+      } else {
+        ctx.shadowColor = "rgba(0, 0, 0, 0.7)";
+        ctx.shadowBlur = Math.max(2, fontSize * 0.16);
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = Math.max(1, fontSize * 0.06);
 
-      ctx.lineWidth = strokeWidth;
-      ctx.strokeStyle = "rgba(0, 0, 0, 0.94)";
-      ctx.strokeText(item.word.text, 0, 0);
+        if (strokeWidth > 0) {
+          ctx.lineWidth = strokeWidth;
+          ctx.strokeStyle = "rgba(0, 0, 0, 0.94)";
+          ctx.strokeText(item.displayText, 0, 0);
+        }
+      }
 
       ctx.shadowColor = "transparent";
       ctx.fillStyle = fillColor;
-      ctx.fillText(item.word.text, 0, 0);
+      ctx.fillText(item.displayText, 0, 0);
 
       ctx.restore();
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { AuthPageShell } from "@/components/auth/AuthPageShell";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -10,12 +10,12 @@ export const metadata: Metadata = {
 
 export default function LogoutConfirmationPage() {
   return (
-    <PublicPageShell
+    <AuthPageShell
       eyebrow="Session Ended"
       title="You Are Signed Out."
-      description="Your Supabase session cookie has been cleared cleanly. Saved cloud projects stay protected under your account."
+      description="Your Supabase session cookie has been cleared cleanly. Sign back in anytime to access your KapnCut App workspace and saved projects."
     >
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-3 rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6">
         <Link
           href="/login"
           className="rounded-[14px] bg-[#0568fd] px-5 py-3 text-[14px] font-medium text-white"
@@ -23,18 +23,18 @@ export default function LogoutConfirmationPage() {
           Log back in
         </Link>
         <Link
-          href="/studio"
-          className="rounded-[14px] border border-[var(--color-line-strong)] bg-[var(--color-card)] px-5 py-3 text-[14px] font-medium text-[var(--color-fg)]"
+          href="/signup"
+          className="rounded-[14px] border border-[var(--color-line-strong)] bg-[var(--color-bg)] px-5 py-3 text-[14px] font-medium text-[var(--color-fg)]"
         >
-          Continue in Local Studio
+          Create account
         </Link>
         <Link
           href="/"
-          className="rounded-[14px] border border-[var(--color-line-strong)] bg-[var(--color-card)] px-5 py-3 text-[14px] font-medium text-[var(--color-fg)]"
+          className="rounded-[14px] border border-[var(--color-line-strong)] bg-[var(--color-bg)] px-5 py-3 text-[14px] font-medium text-[var(--color-fg)]"
         >
           Home
         </Link>
       </div>
-    </PublicPageShell>
+    </AuthPageShell>
   );
 }

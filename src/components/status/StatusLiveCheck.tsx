@@ -136,7 +136,7 @@ export function StatusLiveCheck() {
             Local Client-Side
           </p>
           <p className="mt-1 text-[13px] text-[var(--color-fg-subtle)]">
-            Scoped COOP/COEP headers on /studio.
+            Scoped COOP/COEP headers on /app.
           </p>
         </div>
 

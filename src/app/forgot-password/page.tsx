@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { AuthPageShell } from "@/components/auth/AuthPageShell";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 export default function ForgotPasswordPage() {
@@ -27,14 +27,14 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <PublicPageShell
+    <AuthPageShell
       eyebrow="Password Recovery"
-      title="Forgot Password"
+      title="Forgot Password."
       description="Enter your account email and Supabase Auth will send a recovery link."
     >
       <form
         onSubmit={handleSubmit}
-        className="max-w-lg space-y-4 rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:p-8"
+        className="space-y-4 rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:p-8"
       >
         <label className="flex flex-col gap-1.5 text-[13px]">
           <span className="font-medium text-[var(--color-fg)]">Account Email</span>
@@ -64,6 +64,6 @@ export default function ForgotPasswordPage() {
           </Link>
         </div>
       </form>
-    </PublicPageShell>
+    </AuthPageShell>
   );
 }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Download } from "lucide-react";
-import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { AppWorkspaceShell } from "@/components/app/AppWorkspaceShell";
 import { getVerifiedUserClaims } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -17,10 +17,11 @@ export default async function DataExportPage() {
   }
 
   return (
-    <PublicPageShell
+    <AppWorkspaceShell
       eyebrow="Data Portability"
       title="Export All Your Account Data"
       description="Download a machine-readable JSON archive of your profile, projects, captions, usage ledger, tickets, and invoices."
+      activeTab="settings"
     >
       <div className="max-w-xl space-y-5 rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:p-8">
         <p className="text-[15px] text-[var(--color-fg-muted)]">
@@ -44,6 +45,6 @@ export default async function DataExportPage() {
           </Link>
         </div>
       </div>
-    </PublicPageShell>
+    </AppWorkspaceShell>
   );
 }

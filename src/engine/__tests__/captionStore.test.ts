@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { DEFAULT_GROUPING_CONFIG } from "@/config/limits";
 import { groupWordsIntoCaptions } from "@/engine/groupCaptions";
 import { useCaptionStore } from "@/store/captionStore";
 import type { Word } from "@/types/caption";
 
 function seedWords(words: Word[]) {
-  const store = useCaptionStore.getState();
-  const captions = groupWordsIntoCaptions(words, store.grouping);
+  const captions = groupWordsIntoCaptions(words, DEFAULT_GROUPING_CONFIG);
   useCaptionStore.setState({
+    grouping: DEFAULT_GROUPING_CONFIG,
     words,
     captions,
     forcedSplits: new Set(),
@@ -97,5 +98,33 @@ describe("captionStore editing invariants", () => {
       useCaptionStore.getState().updateGroupingConfig({ maxWords: 2 }, true)
     ).toBe(true);
     expect(useCaptionStore.getState().hasManualGroupingEdits()).toBe(false);
+  });
+
+  it("edits a full caption sentence cleanly with zero drift when token count matches", () => {
+    seedWords([
+      { id: "w_0", text: "Adivo", start: 0.1, end: 0.4 },
+      { id: "w_1", text: "alladivo", start: 0.42, end: 0.9 },
+      { id: "w_2", text: "Sri", start: 0.92, end: 1.2 },
+    ]);
+
+    useCaptionStore.getState().updateCaptionSentence(0, "Adivo alladivo Shri");
+    expect(
+      useCaptionStore.getState().captions[0]!.words.map((w) => ({
+        text: w.text,
+        start: w.start,
+        end: w.end,
+      }))
+    ).toEqual([
+      { text: "Adivo", start: 0.1, end: 0.4 },
+      { text: "alladivo", start: 0.42, end: 0.9 },
+      { text: "Shri", start: 0.92, end: 1.2 },
+    ]);
+
+    // Adding/removing words inside sentence edit redistributes cleanly within exact cue bounds
+    useCaptionStore.getState().updateCaptionSentence(0, "Sri Harivasamu");
+    const updated = useCaptionStore.getState().captions[0]!;
+    expect(updated.words.map((w) => w.text)).toEqual(["Sri", "Harivasamu"]);
+    expect(updated.start).toBeCloseTo(0.1, 3);
+    expect(updated.end).toBeCloseTo(1.2, 3);
   });
 });

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { AppWorkspaceShell } from "@/components/app/AppWorkspaceShell";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 export default function CancelPlanPage() {
@@ -33,10 +33,11 @@ export default function CancelPlanPage() {
   };
 
   return (
-    <PublicPageShell
+    <AppWorkspaceShell
       eyebrow="Subscription Management"
       title="Cancel Auto-Renewal or Downgrade"
       description="Cancelling stops future renewals cleanly while preserving existing SRT/VTT projects."
+      activeTab="billing"
     >
       <div className="max-w-xl space-y-5 rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:p-8">
         <p className="text-[15px] leading-relaxed text-[var(--color-fg-muted)]">
@@ -70,6 +71,6 @@ export default function CancelPlanPage() {
           </Link>
         </div>
       </div>
-    </PublicPageShell>
+    </AppWorkspaceShell>
   );
 }

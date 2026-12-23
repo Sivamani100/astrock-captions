@@ -16,7 +16,7 @@ export default function TroubleshootingPage() {
       eyebrow="Diagnostics"
       title="Fix Common Upload & Caption Issues."
       description="Real causes and verified fixes for container validation, late audio streams, script modes, and chunk retries."
-      primaryCta={{ label: "Open Studio", href: "/studio" }}
+      primaryCta={{ label: "Open App", href: "/app" }}
     >
       <div className="space-y-4">
         {TROUBLESHOOTING_ITEMS.map((item) => (

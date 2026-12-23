@@ -149,10 +149,10 @@ export function StyleGalleryClient() {
         </p>
 
         <Link
-          href="/studio"
+          href="/app"
           className="inline-flex h-[44px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#0568fd] px-4 text-[14px] font-medium text-white hover:opacity-90"
         >
-          Apply in Live Studio
+          Apply in Live App
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>

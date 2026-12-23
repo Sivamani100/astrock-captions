@@ -1,4 +1,5 @@
 import type { Caption } from "@/types/caption";
+import { sanitizeSubtitleLine } from "@/lib/security";
 
 export type SubtitleCue = {
   index: number;
@@ -27,10 +28,12 @@ export function captionsToVtt(captions: readonly Caption[]): string {
   const cues: string[] = [];
 
   for (const caption of captions) {
-    const text = caption.words
-      .map((w) => w.text.trim())
-      .filter((t) => t.length > 0)
-      .join(" ");
+    const text = sanitizeSubtitleLine(
+      caption.words
+        .map((w) => w.text.trim())
+        .filter((t) => t.length > 0)
+        .join(" ")
+    );
 
     if (!text) continue;
 

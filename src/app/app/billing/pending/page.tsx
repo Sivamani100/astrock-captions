@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Clock } from "lucide-react";
-import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { AppWorkspaceShell } from "@/components/app/AppWorkspaceShell";
 
 export const metadata: Metadata = {
   title: "Payment Pending Confirmation | KapnCut",
@@ -10,10 +10,11 @@ export const metadata: Metadata = {
 
 export default function PaymentPendingPage() {
   return (
-    <PublicPageShell
+    <AppWorkspaceShell
       eyebrow="Billing"
       title="Waiting on Payment Confirmation."
       description="UPI / netbanking webhooks occasionally arrive a few seconds after checkout closes."
+      activeTab="billing"
     >
       <div className="max-w-lg space-y-5 rounded-[24px] border border-amber-500/35 bg-[var(--color-card)] p-6 sm:p-8">
         <Clock className="h-8 w-8 text-amber-500" />
@@ -30,6 +31,6 @@ export default function PaymentPendingPage() {
           </Link>
         </div>
       </div>
-    </PublicPageShell>
+    </AppWorkspaceShell>
   );
 }

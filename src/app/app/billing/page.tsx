@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { AppWorkspaceShell } from "@/components/app/AppWorkspaceShell";
 import { BILLING_NOTES, PLAN_TIERS } from "@/config/plans";
 import { SITE_CONFIG } from "@/config/site";
 import { createClient, getVerifiedUserClaims } from "@/lib/supabase/server";
@@ -33,10 +33,11 @@ export default async function BillingPreviewPage() {
   }
 
   return (
-    <PublicPageShell
+    <AppWorkspaceShell
       eyebrow="Workspace Billing"
       title="Plan & Razorpay Billing Readiness"
       description="Current subscription state and Razorpay checkout integration readiness."
+      activeTab="billing"
     >
       <div className="space-y-6">
         {currentPlanId && (
@@ -106,8 +107,8 @@ export default async function BillingPreviewPage() {
           <p>{BILLING_NOTES.gateway}</p>
           <p className="mt-2">{BILLING_NOTES.taxes}</p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <Link href="/studio" className="rounded-[12px] bg-[#0568fd] px-4 py-2 font-medium text-white">
-              Open Free Studio
+            <Link href="/app" className="rounded-[12px] bg-[#0568fd] px-4 py-2 font-medium text-white">
+              Open App Studio
             </Link>
             <Link href="/pricing" className="rounded-[12px] border border-[var(--color-line-strong)] px-4 py-2 font-medium text-[var(--color-fg)]">
               Public Pricing Comparison
@@ -115,6 +116,6 @@ export default async function BillingPreviewPage() {
           </div>
         </div>
       </div>
-    </PublicPageShell>
+    </AppWorkspaceShell>
   );
 }

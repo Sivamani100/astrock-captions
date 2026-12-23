@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BlogListClient } from "@/components/blog/BlogListClient";
 import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { HeroPipelineVisual } from "@/components/site/VisualShowcaseBlocks";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -14,7 +15,10 @@ export default function BlogIndexPage() {
     <PublicPageShell
       eyebrow="Journal"
       title="Sync Engineering & Creator Guides."
-      description="Complete engineering notes plus 12 planned topics visibly tagged so nothing is filled with placeholder prose."
+      description="Complete engineering notes plus editorial topics clearly tagged so nothing is filled with placeholder prose."
+      heroImage="/asserts/visual-tools.jpg"
+      heroSideVisual={<HeroPipelineVisual />}
+      primaryCta={{ label: "Open App", href: "/app" }}
     >
       <BlogListClient />
     </PublicPageShell>

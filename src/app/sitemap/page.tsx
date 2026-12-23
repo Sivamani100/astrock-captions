@@ -27,7 +27,7 @@ export default function HtmlSitemapPage() {
           <h2 className="heading text-[19px] text-[var(--color-fg)]">Core Product</h2>
           <ul className="mt-3 space-y-2 text-[var(--color-accent)]">
             <li><Link href="/" className="hover:underline">Home</Link></li>
-            <li><Link href="/studio" className="hover:underline">Caption Studio (/studio)</Link></li>
+            <li><Link href="/app" className="hover:underline">KapnCut App (/app)</Link></li>
             <li><Link href="/how-it-works" className="hover:underline">How It Works</Link></li>
             <li><Link href="/features" className="hover:underline">Features Overview</Link></li>
             <li><Link href="/features/auto-captions" className="hover:underline">Feature: Auto Captions</Link></li>
@@ -83,6 +83,10 @@ export default function HtmlSitemapPage() {
         <section className="rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6">
           <h2 className="heading text-[19px] text-[var(--color-fg)]">Help, Company &amp; Status</h2>
           <ul className="mt-3 space-y-2 text-[var(--color-accent)]">
+            <li><Link href="/sitemap" className="hover:underline">HTML Sitemap</Link></li>
+            <li><Link href="/facts" className="hover:underline">Canonical Product Facts</Link></li>
+            <li><Link href="/questions" className="hover:underline">100 AEO Questions</Link></li>
+            <li><Link href="/benchmarks" className="hover:underline">Timing Benchmarks</Link></li>
             <li><Link href="/about" className="hover:underline">About Arkio Labs</Link></li>
             <li><Link href="/contact" className="hover:underline">Contact Support</Link></li>
             <li><Link href="/press" className="hover:underline">Press &amp; Brand Kit</Link></li>

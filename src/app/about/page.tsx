@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { HeroSecurityShieldVisual } from "@/components/site/VisualShowcaseBlocks";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -15,7 +16,10 @@ export default function AboutPage() {
       eyebrow={`Built by ${SITE_CONFIG.companyName}`}
       title="Respect the Timeline. Respect the Creator’s Files."
       description="Why we built a browser-first caption engine for Telugu, Hindi, Tamil, and English videos instead of forcing multi-hundred-megabyte uploads."
-      primaryCta={{ label: "Open Studio", href: "/studio" }}
+      heroImage="/asserts/card-emerald.jpg"
+      heroSideVisual={<HeroSecurityShieldVisual />}
+      primaryCta={{ label: "Open App", href: "/app" }}
+      secondaryCta={{ label: "Read Security Architecture", href: "/security" }}
     >
       <div className="grid gap-6 md:grid-cols-2">
         <section className="rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:p-8">

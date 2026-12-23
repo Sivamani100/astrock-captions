@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { HeroPipelineVisual } from "@/components/site/VisualShowcaseBlocks";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -37,6 +38,9 @@ export default function RoadmapPage() {
       eyebrow="Roadmap"
       title="What Works Today vs What Comes Next."
       description="We never label planned milestones as live. Here is our transparent development board."
+      heroImage="/asserts/visual-pipeline.jpg"
+      heroSideVisual={<HeroPipelineVisual />}
+      primaryCta={{ label: "Open App", href: "/app" }}
     >
       <div className="grid gap-6 md:grid-cols-2">
         {ROADMAP.map((group) => (

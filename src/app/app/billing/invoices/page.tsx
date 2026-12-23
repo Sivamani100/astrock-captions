@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { AppWorkspaceShell } from "@/components/app/AppWorkspaceShell";
 import { createClient, getVerifiedUserClaims } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -23,10 +23,11 @@ export default async function InvoicesPage() {
     .order("issued_at", { ascending: false });
 
   return (
-    <PublicPageShell
+    <AppWorkspaceShell
       eyebrow="Billing Archive"
       title="Invoices & Receipts"
       description="Digital tax invoices stored cleanly per order under your account."
+      activeTab="billing"
     >
       <div className="space-y-6">
         {!invoices || invoices.length === 0 ? (
@@ -72,6 +73,6 @@ export default async function InvoicesPage() {
           </div>
         )}
       </div>
-    </PublicPageShell>
+    </AppWorkspaceShell>
   );
 }

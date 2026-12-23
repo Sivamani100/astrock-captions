@@ -2,8 +2,6 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/lib/supabase/database.types";
 
-const PROTECTED_APP_PREFIXES = ["/app", "/admin"];
-
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
@@ -40,24 +38,28 @@ export async function updateSession(request: NextRequest) {
     | undefined;
 
   const pathname = request.nextUrl.pathname;
-  const isProtected = PROTECTED_APP_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
-  );
 
-  // /app root remains previewable with local drafts; authenticated subroutes & /admin enforce session.
+  // Logged-in users visiting /login or /signup go straight to the main App
+  if ((pathname === "/login" || pathname === "/signup") && claims?.sub) {
+    const appUrl = request.nextUrl.clone();
+    appUrl.pathname = "/app";
+    appUrl.search = "";
+    return NextResponse.redirect(appUrl);
+  }
+
+  // Enforce authentication across the unified app (/app, /studio legacy route), /onboarding & /admin
   const requiresAuth =
+    pathname === "/app" ||
+    pathname.startsWith("/app/") ||
+    pathname === "/studio" ||
+    pathname.startsWith("/studio/") ||
     pathname.startsWith("/admin") ||
-    pathname.startsWith("/app/settings") ||
-    pathname.startsWith("/app/usage") ||
-    pathname.startsWith("/app/data-export") ||
-    pathname.startsWith("/app/delete-account") ||
-    pathname.startsWith("/app/support") ||
     pathname.startsWith("/onboarding");
 
   if (requiresAuth && !claims?.sub) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
-    loginUrl.searchParams.set("next", pathname);
+    loginUrl.searchParams.set("next", pathname === "/studio" ? "/app" : pathname);
     return NextResponse.redirect(loginUrl);
   }
 
@@ -70,6 +72,5 @@ export async function updateSession(request: NextRequest) {
     }
   }
 
-  void isProtected;
   return supabaseResponse;
 }

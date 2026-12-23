@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AdminConsoleClient } from "@/components/admin/AdminConsoleClient";
-import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { AppWorkspaceShell } from "@/components/app/AppWorkspaceShell";
 import { createClient, getVerifiedUserClaims } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -19,6 +19,12 @@ export default async function AdminPage() {
   }
 
   const supabase = await createClient();
+  const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  const needsMfaUpgrade = aalData?.currentLevel !== "aal2";
+  if (process.env.ENFORCE_ADMIN_MFA === "true" && needsMfaUpgrade) {
+    redirect("/403");
+  }
+
   const [profilesRes, projectsRes, paymentsRes, ticketsRes, flagsRes, jobsRes, abuseRes] =
     await Promise.all([
       supabase.from("profiles").select("id", { count: "exact", head: true }),
@@ -43,10 +49,11 @@ export default async function AdminPage() {
     ]);
 
   return (
-    <PublicPageShell
+    <AppWorkspaceShell
       eyebrow="Restricted Admin"
       title="Operations & Support Console"
       description="Protected by Proxy + JWT app_metadata.role = 'admin' + Postgres RLS."
+      activeTab="admin"
     >
       <AdminConsoleClient
         userCount={profilesRes.count ?? 0}
@@ -57,6 +64,6 @@ export default async function AdminPage() {
         jobs={jobsRes.data ?? []}
         abuseReports={abuseRes.data ?? []}
       />
-    </PublicPageShell>
+    </AppWorkspaceShell>
   );
 }

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PublicPageShell } from "@/components/site/PublicPageShell";
 
 export const metadata: Metadata = {
-  title: "Access Denied (403) | Captio",
+  title: "Access Denied (403) | KapnCut",
   robots: { index: false, follow: false },
 };
 
@@ -22,10 +22,10 @@ export default function ForbiddenPage() {
           Go Home
         </Link>
         <Link
-          href="/studio"
+          href="/app"
           className="rounded-[14px] border border-[var(--color-line-strong)] bg-[var(--color-card)] px-5 py-3 text-[15px] font-medium text-[var(--color-fg)]"
         >
-          Open Studio
+          Open App
         </Link>
       </div>
     </PublicPageShell>

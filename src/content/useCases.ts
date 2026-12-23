@@ -59,7 +59,7 @@ export const USE_CASES: readonly UseCaseItem[] = [
     recommendedMode: "Mixed (codemix) or English (en-IN)",
     recommendedStyle: "Highlight at 82% vertical position",
     workflowSteps: [
-      "Drop a 5–10 minute podcast video clip into /studio.",
+      "Drop a 5–10 minute podcast video clip into /app.",
       "Inspect pause-split audio chunks in the expandable chunk list if needed.",
       "Click any caption timestamp to jump directly to a quote and edit inline.",
     ],

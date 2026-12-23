@@ -16,8 +16,8 @@ export default function TooManyRequestsPage() {
       description="Already completed chunks remain cached inside Studio—wait a moment and click Retry rather than re-uploading your video."
     >
       <div className="flex flex-wrap gap-3">
-        <Link href="/studio" className="rounded-[14px] bg-[#0568fd] px-5 py-3 text-[14px] font-medium text-white">
-          Return to Studio
+        <Link href="/app" className="rounded-[14px] bg-[#0568fd] px-5 py-3 text-[14px] font-medium text-white">
+          Return to App
         </Link>
         <Link
           href="/status"

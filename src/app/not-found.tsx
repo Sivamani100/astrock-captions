@@ -16,10 +16,10 @@ export default function NotFoundPage() {
           Return Home
         </Link>
         <Link
-          href="/studio"
+          href="/app"
           className="rounded-[14px] border border-[var(--color-line-strong)] bg-[var(--color-card)] px-5 py-3 text-[15px] font-medium text-[var(--color-fg)] hover:bg-[var(--color-card-hover)]"
         >
-          Open Studio
+          Open App
         </Link>
         <Link
           href="/help"

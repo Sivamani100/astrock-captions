@@ -22,7 +22,7 @@ export const COMPARISONS: readonly ComparisonPageData[] = [
     competitorUrl: "https://fluxocut.com/",
     reviewedOn: "22 December 2026",
     summary:
-      "FluxoCut focuses on Premiere/After Effects plugins, Auto Trim, and cloud caption rendering across 82 languages. Captio focuses on zero-video-upload browser processing with Sarvam Saaras v4 for Indian & English creators.",
+      "FluxoCut focuses on Premiere/After Effects plugins, Auto Trim, and cloud caption rendering across 82 languages. KapnCut focuses on zero-video-upload browser processing with Sarvam Saaras v4 for Indian & English creators.",
     chooseOursIf: [
       "You want raw MP4/MOV/WebM videos to stay strictly in your browser.",
       "You need transparent pause-cut audio chunk playback and inline word editing.",
@@ -55,7 +55,7 @@ export const COMPARISONS: readonly ComparisonPageData[] = [
       },
       {
         aspect: "Account required today",
-        ours: "No account required for /studio",
+        ours: "Free Supabase sign-up required for /app",
         theirs: "Account sign-in required for workspace",
       },
     ],
@@ -66,7 +66,7 @@ export const COMPARISONS: readonly ComparisonPageData[] = [
     competitorUrl: "https://www.submagic.co/",
     reviewedOn: "22 December 2026",
     summary:
-      "Submagic specializes in cloud short-form editing with AI B-roll, zooms, and viral templates. Captio keeps your source video local and focuses on accurate Indian/English word timing.",
+      "Submagic specializes in cloud short-form editing with AI B-roll, zooms, and viral templates. KapnCut keeps your source video local and focuses on accurate Indian/English word timing.",
     chooseOursIf: [
       "You create Telugu, Hindi, or Tamil + English videos needing Roman or Mixed script.",
       "You prefer editing word-timed captions without uploading huge MP4 files.",
@@ -98,7 +98,7 @@ export const COMPARISONS: readonly ComparisonPageData[] = [
     competitorUrl: "https://www.veed.io/",
     reviewedOn: "22 December 2026",
     summary:
-      "VEED is a broad online video editing suite with cloud timelines and translation. Captio is a focused, fast captioning engine that keeps source videos on your device.",
+      "VEED is a broad online video editing suite with cloud timelines and translation. KapnCut is a focused, fast captioning engine that keeps source videos on your device.",
     chooseOursIf: [
       "You only need fast word-timed captioning, inline edits, and SRT/VTT.",
       "You don't want a cloud watermark on free subtitle exports.",
@@ -130,7 +130,7 @@ export const COMPARISONS: readonly ComparisonPageData[] = [
     competitorUrl: "https://www.kapwing.com/",
     reviewedOn: "22 December 2026",
     summary:
-      "Kapwing is a collaborative cloud media studio for teams. Captio targets fast single-creator browser captioning with Indian language transliteration and zero account friction.",
+      "Kapwing is a collaborative cloud media studio for teams. KapnCut targets fast single-creator browser captioning with Indian language transliteration and zero account friction.",
     chooseOursIf: [
       "You want instant browser access without creating a team workspace.",
       "You want Telugu, Hindi, and Tamil Roman/Mixed script accuracy.",

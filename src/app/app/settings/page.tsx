@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { SettingsClient } from "@/components/app/SettingsClient";
-import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { AppWorkspaceShell } from "@/components/app/AppWorkspaceShell";
 import { createClient, getVerifiedUserClaims } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -25,10 +25,11 @@ export default async function SettingsPage() {
     userRes.user?.identities?.map((idn) => idn.provider) ?? ["email"];
 
   return (
-    <PublicPageShell
+    <AppWorkspaceShell
       eyebrow="Account Settings"
       title="Profile, Security & Notifications"
       description="Stored securely in your Supabase Postgres profile protected by Row-Level Security."
+      activeTab="settings"
     >
       <SettingsClient
         userId={claims.sub}
@@ -40,6 +41,6 @@ export default async function SettingsPage() {
         initialNotificationsOptIn={profile?.product_notifications_opt_in ?? true}
         providers={providers}
       />
-    </PublicPageShell>
+    </AppWorkspaceShell>
   );
 }

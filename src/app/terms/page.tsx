@@ -29,11 +29,15 @@ export default function TermsPage() {
             1. Service Overview &amp; Technical Limits
           </h2>
           <p>
-            {SITE_CONFIG.productName}, operated by {SITE_CONFIG.companyName} (
-            {SITE_CONFIG.needsInput.legalEntity}), provides browser-based audio
-            extraction, speech-to-text transcription, inline caption editing, and
-            SRT/WebVTT exports. Current Studio limits are {MAX_FILE_SIZE_MB} MB
-            and {MAX_VIDEO_DURATION_MINUTES} minutes per MP4, MOV, or WebM file.
+            {SITE_CONFIG.productName} ({SITE_CONFIG.domain}), operated by{" "}
+            {SITE_CONFIG.companyName} ({SITE_CONFIG.needsInput.legalEntity}),
+            provides browser-based audio extraction, speech-to-text
+            transcription, inline caption editing, and SRT/WebVTT exports.
+            Current Studio limits are {MAX_FILE_SIZE_MB} MB and{" "}
+            {MAX_VIDEO_DURATION_MINUTES} minutes per MP4, MOV, or WebM file.{" "}
+            {SITE_CONFIG.productName} is an independent product and is not
+            affiliated with ByteDance Ltd. or CapCut (
+            {SITE_CONFIG.needsInput.productName}).
           </p>
         </section>
 

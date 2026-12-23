@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   Captions,
+  Check,
   Clock,
   FileText,
   Scissors,
@@ -192,10 +193,10 @@ export default function LandingPage() {
       <JsonLd data={buildSoftwareJsonLd()} />
       <SiteHeader />
 
-      <main className="pt-20 min-[35rem]:pt-22 min-[80rem]:pt-[calc(4rem+clamp(2rem,3vw,3.5rem))]">
+      <main className="pt-18 sm:pt-22 min-[80rem]:pt-[calc(4rem+clamp(2rem,3vw,3.5rem))]">
         {/* 1. Hero Box (Strictly 2-line title) */}
         <section aria-labelledby="hero-title" className="container-wide">
-          <div className="relative isolate overflow-hidden rounded-[28px] bg-[#0568fd] px-6 pt-12 text-white sm:rounded-[40px] sm:px-12 sm:pt-20">
+          <div className="relative isolate overflow-hidden rounded-[24px] bg-[#0568fd] px-5 pt-10 text-white sm:rounded-[40px] sm:px-12 sm:pt-20">
             <div aria-hidden="true" className="grain absolute inset-0 -z-10">
               <img
                 src="/asserts/hero-wave.jpg"
@@ -204,19 +205,23 @@ export default function LandingPage() {
               />
             </div>
 
-            <div className="mx-auto grid max-w-[72rem] justify-items-center gap-6 text-center">
+            <div className="mx-auto grid max-w-[72rem] justify-items-center gap-5 text-center sm:gap-6">
               <h1
                 id="hero-title"
-                className="heading text-[clamp(2.25rem,8.4vw,8.75rem)] leading-[0.95] tracking-[-0.05em]"
+                className="heading text-[clamp(1.95rem,7.8vw,8.75rem)] leading-[0.95] tracking-[-0.05em]"
               >
                 <span className="block whitespace-nowrap">Word Captions</span>
                 <span className="block whitespace-nowrap">Always In Sync.</span>
               </h1>
 
-              <p className="max-w-[36rem] text-[clamp(1.125rem,1.5vw,1.375rem)] leading-snug font-medium tracking-[-0.02em] text-white/95 text-balance">
-                Extract clean audio right in your browser, transcribe with word
-                timings, and edit captions frame-by-frame. No watermark, no
-                account.
+              <p className="max-w-[50rem] text-[clamp(0.95rem,1.25vw,1.25rem)] leading-snug font-medium tracking-[-0.02em] text-white/95">
+                <span className="sm:whitespace-nowrap">
+                  Extract clean audio right in your browser, transcribe with word timings,
+                </span>
+                <br className="hidden sm:inline" />{" "}
+                <span className="sm:whitespace-nowrap">
+                  and edit captions frame-by-frame. Zero watermarks, free account sync.
+                </span>
               </p>
 
               <div className="flex flex-wrap justify-center gap-2">
@@ -229,11 +234,11 @@ export default function LandingPage() {
                   </span>
                   <span aria-hidden="true" className="my-3 w-px bg-[#0b0b0b]/20" />
                   <Link
-                    href="/studio"
+                    href="/app"
                     data-testid="hero-open-studio"
                     className="flex items-center gap-2 rounded-r-[17px] pl-4 pr-5 text-[17px] font-medium tracking-[-0.02em] transition-colors duration-150 hover:bg-[#0b0b0b]/10"
                   >
-                    Open Caption Studio
+                    Open App
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
@@ -288,18 +293,18 @@ export default function LandingPage() {
             </h2>
 
             <Link
-              href="/studio"
+              href="/app"
               data-testid="modes-open-studio"
               className="inline-flex h-[50px] items-center justify-center gap-2 whitespace-nowrap rounded-[17px] border border-[var(--color-line-strong)] bg-[var(--color-bg-subtle)] px-5 text-[17px] font-medium tracking-[-0.02em] text-[var(--color-fg)] select-none transition-[background-color,color,border-color,transform] duration-150 hover:bg-[var(--color-bg-overlay)] active:translate-y-px"
             >
-              Open Studio
+              Open App
             </Link>
           </div>
 
           <ul className="mt-10 grid gap-x-4 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">
             {MODE_CARDS.map((card) => (
               <li key={card.heading}>
-                <Link href="/studio" className="group block">
+                <Link href="/app" className="group block">
                   <span className="grain relative isolate grid aspect-[4/3] place-items-center overflow-hidden rounded-[24px] bg-[#0b0b0b] text-white">
                     <img
                       src={card.image}
@@ -429,10 +434,10 @@ export default function LandingPage() {
             </h2>
 
             <Link
-              href="/studio"
+              href="/app"
               className="inline-flex h-[50px] items-center justify-center gap-2 whitespace-nowrap rounded-[17px] border border-[var(--color-line-strong)] bg-[var(--color-bg-subtle)] px-5 text-[17px] font-medium tracking-[-0.02em] text-[var(--color-fg)] select-none transition-[background-color,color,border-color,transform] duration-150 hover:bg-[var(--color-bg-overlay)] active:translate-y-px"
             >
-              Customize in Studio
+              Customize in App
             </Link>
           </div>
 
@@ -504,11 +509,11 @@ export default function LandingPage() {
                 </span>
                 <span aria-hidden="true" className="my-3 w-px bg-[#0b0b0b]/20" />
                 <Link
-                  href="/studio"
+                  href="/app"
                   data-testid="banner-open-studio"
                   className="flex items-center gap-2 rounded-r-[17px] pl-4 pr-5 text-[17px] font-medium tracking-[-0.02em] transition-colors duration-150 hover:bg-[#0b0b0b]/10"
                 >
-                  Launch Studio
+                  Open App
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
@@ -535,7 +540,7 @@ export default function LandingPage() {
               return (
                 <li key={card.title}>
                   <Link
-                    href="/studio"
+                    href="/app"
                     className="group grain relative isolate flex h-full min-h-[16rem] flex-col justify-between gap-10 overflow-hidden rounded-[28px] bg-[#0b0b0b] p-6 text-white sm:rounded-[40px] sm:p-8 lg:min-h-[22rem]"
                   >
                     <img
@@ -665,25 +670,30 @@ export default function LandingPage() {
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${
                         plan.status === "active"
-                          ? "bg-emerald-500/15 text-emerald-600"
+                          ? "bg-[#dfeaff] text-[#0568fd]"
                           : "bg-[var(--color-bg-overlay)] text-[var(--color-fg-muted)]"
                       }`}
                     >
-                      {plan.badge}
+                      {plan.status === "active" ? plan.badge : "Planned"}
                     </span>
                   </div>
                   <p className="mt-2 text-[14px] text-[var(--color-fg-muted)]">
                     {plan.exportsRule}
                   </p>
                   <p className="heading mt-5 text-[30px] tracking-[-0.04em] text-[var(--color-fg)]">
-                    {plan.monthlyPriceInr}
+                    {plan.status === "active" ? plan.monthlyPriceInr : "Planned"}
                   </p>
                   <p className="mt-1 text-[13px] text-[var(--color-fg-subtle)]">
-                    {plan.minutesRule} · {plan.watermarkRule}
+                    {plan.minutesRule.startsWith("[")
+                      ? "Custom monthly caption allowance · Zero watermark"
+                      : `${plan.minutesRule} · ${plan.watermarkRule}`}
                   </p>
                   <ul className="mt-4 space-y-2 border-t border-[var(--color-line)] pt-4 text-[14px] text-[var(--color-fg-muted)]">
                     {plan.features.slice(0, 4).map((line) => (
-                      <li key={line}>· {line}</li>
+                      <li key={line} className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0568fd]" strokeWidth={2} />
+                        <span>{line}</span>
+                      </li>
                     ))}
                   </ul>
                 </div>

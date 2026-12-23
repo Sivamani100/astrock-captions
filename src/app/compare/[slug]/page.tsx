@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { HeroToolsVisual } from "@/components/site/VisualShowcaseBlocks";
 import { SITE_CONFIG } from "@/config/site";
 import { COMPARISONS, findComparisonBySlug } from "@/content/comparisons";
 
@@ -37,7 +38,9 @@ export default async function ComparisonDetailPage({
       eyebrow={`Factual Comparison · Reviewed ${item.reviewedOn}`}
       title={`${SITE_CONFIG.productName} vs ${item.competitor}`}
       description={item.summary}
-      primaryCta={{ label: "Try Captio Studio Free", href: "/studio" }}
+      heroImage="/asserts/card-indigo.jpg"
+      heroSideVisual={<HeroToolsVisual />}
+      primaryCta={{ label: `Try ${SITE_CONFIG.productName} App`, href: "/app" }}
     >
       <div className="space-y-8">
         <div className="overflow-x-auto rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)]">

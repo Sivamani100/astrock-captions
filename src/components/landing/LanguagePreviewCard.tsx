@@ -79,10 +79,10 @@ export function LanguageSpecsSection() {
         </h2>
 
         <Link
-          href="/studio"
+          href="/app"
           className="inline-flex h-[50px] items-center justify-center gap-2 whitespace-nowrap rounded-[17px] border border-[var(--color-line-strong)] bg-[var(--color-bg-subtle)] px-5 text-[17px] font-medium tracking-[-0.02em] text-[var(--color-fg)] select-none transition-[background-color,color,border-color,transform] duration-150 hover:bg-[var(--color-bg-overlay)] active:translate-y-px"
         >
-          Try in Studio
+          Try in App
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>

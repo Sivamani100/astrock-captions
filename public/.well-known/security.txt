@@ -1,0 +1,7 @@
+Contact: mailto:security@kapncut.com
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: en
+Canonical: https://kapncut.com/.well-known/security.txt
+Policy: https://kapncut.com/security
+
+# Note: [NEEDS INPUT: Confirm live mailbox security@kapncut.com and PGP key fingerprint before launch.]

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ContactForm } from "@/components/contact/ContactForm";
-import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { AppWorkspaceShell } from "@/components/app/AppWorkspaceShell";
 import { createClient, getVerifiedUserClaims } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -24,10 +24,11 @@ export default async function AppSupportPage() {
     .limit(15);
 
   return (
-    <PublicPageShell
+    <AppWorkspaceShell
       eyebrow="Account Support"
       title="Open & Past Support Requests"
       description="Submit a ticket attached to your account ID and view previous requests."
+      activeTab="support"
     >
       <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
         <ContactForm />
@@ -59,6 +60,6 @@ export default async function AppSupportPage() {
           )}
         </aside>
       </div>
-    </PublicPageShell>
+    </AppWorkspaceShell>
   );
 }

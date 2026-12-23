@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { AppWorkspaceShell } from "@/components/app/AppWorkspaceShell";
 import { EMAIL_TEMPLATES } from "@/emails/templates";
 import { getVerifiedUserClaims } from "@/lib/supabase/server";
 
@@ -16,10 +16,11 @@ export default async function AdminEmailsPage() {
   if (claims.app_metadata?.role !== "admin") redirect("/403");
 
   return (
-    <PublicPageShell
+    <AppWorkspaceShell
       eyebrow="Admin · Transactional Emails"
       title="All 11 System & Billing Email Templates"
       description="Defined cleanly in src/emails/templates.ts for Supabase Auth, processing events, and Razorpay receipts."
+      activeTab="admin"
     >
       <div className="mb-6">
         <Link href="/admin" className="text-[14px] text-[var(--color-accent)] underline">
@@ -55,6 +56,6 @@ export default async function AdminEmailsPage() {
           </section>
         ))}
       </div>
-    </PublicPageShell>
+    </AppWorkspaceShell>
   );
 }

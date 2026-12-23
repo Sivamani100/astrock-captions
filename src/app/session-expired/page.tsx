@@ -20,10 +20,10 @@ export default function SessionExpiredPage() {
           Sign in again
         </Link>
         <Link
-          href="/studio"
+          href="/app"
           className="rounded-[14px] border border-[var(--color-line-strong)] bg-[var(--color-card)] px-5 py-3 text-[14px] font-medium text-[var(--color-fg)]"
         >
-          Open Studio
+          Open App
         </Link>
       </div>
     </PublicPageShell>

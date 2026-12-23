@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FaqAccordion } from "@/components/landing/FaqAccordion";
 import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { HeroLanguageMatrixVisual } from "@/components/site/VisualShowcaseBlocks";
 import { SITE_CONFIG } from "@/config/site";
 import { FAQ_ITEMS } from "@/content/faq";
 
@@ -17,7 +18,9 @@ export default function FaqPage() {
       eyebrow="FAQ"
       title="Answers Before You Upload."
       description="Everything creators and teams ask about file privacy, sync precision, supported languages, and exports."
-      primaryCta={{ label: "Open Studio", href: "/studio" }}
+      heroImage="/asserts/visual-languages.jpg"
+      heroSideVisual={<HeroLanguageMatrixVisual />}
+      primaryCta={{ label: "Open App", href: "/app" }}
     >
       <FaqAccordion items={FAQ_ITEMS} />
 

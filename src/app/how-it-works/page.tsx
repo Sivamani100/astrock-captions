@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { HeroPipelineVisual } from "@/components/site/VisualShowcaseBlocks";
 import {
   AUDIO_SAMPLE_RATE,
   CHUNK_MAX_SECONDS,
@@ -89,7 +90,10 @@ export default function HowItWorksPage() {
       eyebrow="Pipeline Architecture"
       title="Six Deterministic Stages From Video to Word Captions."
       description="Every second of sync comes from uncompressed PCM sample offsets, pause-window splitting, and frame-driven canvas rendering."
-      primaryCta={{ label: "Try it in Studio", href: "/studio" }}
+      heroImage="/asserts/visual-pipeline.jpg"
+      heroSideVisual={<HeroPipelineVisual />}
+      primaryCta={{ label: "Try it in App", href: "/app" }}
+      secondaryCta={{ label: "Read Security Specs", href: "/security" }}
     >
       <div className="grid gap-4 md:grid-cols-2">
         {STAGES.map((stage) => (
@@ -134,10 +138,10 @@ export default function HowItWorksPage() {
             Security &amp; Data Handling
           </Link>
           <Link
-            href="/studio"
+            href="/app"
             className="rounded-[14px] bg-[#0568fd] px-4 py-2.5 text-[14px] font-medium text-white hover:opacity-90"
           >
-            Launch Studio
+            Launch App
           </Link>
         </div>
       </section>

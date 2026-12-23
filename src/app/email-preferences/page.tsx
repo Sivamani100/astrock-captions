@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { AuthPageShell } from "@/components/auth/AuthPageShell";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -10,12 +10,12 @@ export const metadata: Metadata = {
 
 export default function EmailPreferencesPage() {
   return (
-    <PublicPageShell
+    <AuthPageShell
       eyebrow="Notifications"
-      title="Email & Unsubscribe Preferences"
+      title="Email & Unsubscribe Preferences."
       description="Control optional product release emails vs mandatory account/billing receipts stored in Supabase."
     >
-      <div className="max-w-xl space-y-4 rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:p-8 text-[15px] text-[var(--color-fg-muted)]">
+      <div className="space-y-4 rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:p-8 text-[15px] text-[var(--color-fg-muted)]">
         <p>
           Signed-in users manage marketing opt-in and product notification flags
           directly inside Account Settings (synced to{" "}
@@ -33,6 +33,6 @@ export default function EmailPreferencesPage() {
           </Link>
         </div>
       </div>
-    </PublicPageShell>
+    </AuthPageShell>
   );
 }

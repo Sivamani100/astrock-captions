@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buildBreadcrumbJsonLd, JsonLd } from "@/components/seo/JsonLd";
 import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { HeroPipelineVisual } from "@/components/site/VisualShowcaseBlocks";
 import { StyleGalleryClient } from "@/components/templates/StyleGalleryClient";
 import { SITE_CONFIG } from "@/config/site";
 
@@ -17,6 +18,9 @@ export default function StylesFeaturePage() {
       eyebrow="Feature · Works Today"
       title="Deterministic Frame-Synced Canvas Styles."
       description="Test Clean, Highlight, and 120 ms Pop presets live before opening Studio."
+      heroImage="/asserts/card-indigo.jpg"
+      heroSideVisual={<HeroPipelineVisual />}
+      primaryCta={{ label: "Open App", href: "/app" }}
     >
       <JsonLd
         data={buildBreadcrumbJsonLd([

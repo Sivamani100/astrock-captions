@@ -38,8 +38,8 @@ export const PLAN_TIERS: readonly PlanTier[] = [
       "Clean, Highlight, and 120 ms Pop canvas preview styles",
       "Inline word editing, caption split/merge, SRT & VTT export",
     ],
-    ctaLabel: "Open Studio Now",
-    ctaHref: "/studio",
+    ctaLabel: "Start Free in App",
+    ctaHref: "/app",
   },
   {
     id: "creator-cloud",
