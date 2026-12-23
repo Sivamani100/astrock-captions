@@ -1,14 +1,26 @@
 import type { Metadata } from "next";
 import {
+  Alex_Brush,
+  Allura,
+  Anton,
+  Bebas_Neue,
   Bricolage_Grotesque,
+  Caveat,
+  Dancing_Script,
   Geist,
+  Great_Vibes,
   Instrument_Serif,
   Inter_Tight,
   JetBrains_Mono,
+  Montserrat,
   Noto_Sans,
   Noto_Sans_Devanagari,
   Noto_Sans_Tamil,
   Noto_Sans_Telugu,
+  Oswald,
+  Outfit,
+  Space_Grotesk,
+  Syne,
 } from "next/font/google";
 import "./globals.css";
 
@@ -21,7 +33,7 @@ const interTight = Inter_Tight({
 
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-bricolage",
   display: "swap",
 });
@@ -36,8 +48,93 @@ const instrumentSerif = Instrument_Serif({
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-jetbrains-mono",
+  display: "swap",
+});
+
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  weight: ["600", "700", "800", "900"],
+  style: ["normal", "italic"],
+  variable: "--font-montserrat",
+  display: "swap",
+});
+
+const outfit = Outfit({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  variable: "--font-outfit",
+  display: "swap",
+});
+
+const anton = Anton({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-anton",
+  display: "swap",
+});
+
+const alexBrush = Alex_Brush({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-alex-brush",
+  display: "swap",
+});
+
+const allura = Allura({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-allura",
+  display: "swap",
+});
+
+const greatVibes = Great_Vibes({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-great-vibes",
+  display: "swap",
+});
+
+const dancingScript = Dancing_Script({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-dancing-script",
+  display: "swap",
+});
+
+const bebasNeue = Bebas_Neue({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-bebas",
+  display: "swap",
+});
+
+const oswald = Oswald({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-oswald",
+  display: "swap",
+});
+
+const syne = Syne({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  variable: "--font-syne",
+  display: "swap",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["500", "700"],
+  variable: "--font-space-grotesk",
+  display: "swap",
+});
+
+const caveat = Caveat({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-caveat",
   display: "swap",
 });
 
@@ -91,7 +188,29 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${interTight.variable} ${bricolage.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} ${geist.variable} ${notoSans.variable} ${notoTelugu.variable} ${notoDevanagari.variable} ${notoTamil.variable}`}
+      className={[
+        interTight.variable,
+        bricolage.variable,
+        instrumentSerif.variable,
+        jetbrainsMono.variable,
+        montserrat.variable,
+        outfit.variable,
+        anton.variable,
+        alexBrush.variable,
+        allura.variable,
+        greatVibes.variable,
+        dancingScript.variable,
+        bebasNeue.variable,
+        oswald.variable,
+        syne.variable,
+        spaceGrotesk.variable,
+        caveat.variable,
+        geist.variable,
+        notoSans.variable,
+        notoTelugu.variable,
+        notoDevanagari.variable,
+        notoTamil.variable,
+      ].join(" ")}
     >
       <body className="antialiased">{children}</body>
     </html>

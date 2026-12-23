@@ -47,8 +47,11 @@ export type CaptionStylePreset =
 
 export type CaptionStyleConfig = {
   preset: CaptionStylePreset;
+  templateId?: string;
   verticalPositionPercent: number;
   fontSizePercent: number;
+  fontWeight?: number;
+  italic?: boolean;
   textColor?: string;
   highlightColor?: string;
   uppercase?: boolean;

@@ -11,6 +11,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { type CaptionFontKey } from "@/config/captionTemplates";
 import { findActiveCaption } from "@/engine/groupCaptions";
 import {
   DEFAULT_CAPTION_FONT_FAMILY,
@@ -100,6 +101,9 @@ export function NleStagePreview({
   const [resolvedFontFamily, setResolvedFontFamily] = useState(
     DEFAULT_CAPTION_FONT_FAMILY
   );
+  const [resolvedFontMap, setResolvedFontMap] = useState<
+    Partial<Record<CaptionFontKey, string>>
+  >({});
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
@@ -115,26 +119,56 @@ export function NleStagePreview({
   styleRef.current = style;
   const fontRef = useRef(resolvedFontFamily);
   fontRef.current = resolvedFontFamily;
+  const fontMapRef = useRef(resolvedFontMap);
+  fontMapRef.current = resolvedFontMap;
   const onTimeUpdateRef = useRef(onTimeUpdate);
   onTimeUpdateRef.current = onTimeUpdate;
 
-  // Preload Noto Latin/Indic webfonts before drawing canvas captions
+  // Preload all template Latin/Indic webfonts before drawing canvas captions
   useEffect(() => {
     let cancelled = false;
     const loadFonts = async () => {
       if (typeof document !== "undefined" && document.fonts) {
         const rootStyles = getComputedStyle(document.documentElement);
-        const notoVarNames = [
-          "--font-noto-sans",
-          "--font-noto-telugu",
-          "--font-noto-devanagari",
-          "--font-noto-tamil",
-        ];
-        const resolvedFamilies = notoVarNames
-          .map((name) => rootStyles.getPropertyValue(name).trim())
-          .filter(Boolean);
-        if (resolvedFamilies.length > 0 && !cancelled) {
-          setResolvedFontFamily(`${resolvedFamilies.join(", ")}, system-ui, sans-serif`);
+        const readVar = (name: string) => rootStyles.getPropertyValue(name).trim();
+        const indicChain = [
+          readVar("--font-noto-sans"),
+          readVar("--font-noto-telugu"),
+          readVar("--font-noto-devanagari"),
+          readVar("--font-noto-tamil"),
+        ]
+          .filter(Boolean)
+          .join(", ");
+
+        const fallbackSuffix = indicChain
+          ? `${indicChain}, system-ui, sans-serif`
+          : DEFAULT_CAPTION_FONT_FAMILY;
+
+        const withFallback = (varName: string) => {
+          const val = readVar(varName);
+          return val ? `${val}, ${fallbackSuffix}` : fallbackSuffix;
+        };
+
+        if (!cancelled) {
+          setResolvedFontFamily(fallbackSuffix);
+          setResolvedFontMap({
+            noto: fallbackSuffix,
+            montserrat: withFallback("--font-montserrat"),
+            outfit: withFallback("--font-outfit"),
+            anton: withFallback("--font-anton"),
+            bricolage: withFallback("--font-bricolage"),
+            bebas: withFallback("--font-bebas"),
+            oswald: withFallback("--font-oswald"),
+            syne: withFallback("--font-syne"),
+            space: withFallback("--font-space-grotesk"),
+            jetbrains: withFallback("--font-jetbrains-mono"),
+            "instrument-serif": withFallback("--font-instrument-serif"),
+            caveat: withFallback("--font-caveat"),
+            "alex-brush": withFallback("--font-alex-brush"),
+            allura: withFallback("--font-allura"),
+            "great-vibes": withFallback("--font-great-vibes"),
+            "dancing-script": withFallback("--font-dancing-script"),
+          });
         }
         try {
           await document.fonts.ready;
@@ -203,6 +237,7 @@ export function NleStagePreview({
         {
           ...styleRef.current,
           fontFamily: fontRef.current,
+          fontFamilies: fontMapRef.current,
         },
         box.width,
         box.height

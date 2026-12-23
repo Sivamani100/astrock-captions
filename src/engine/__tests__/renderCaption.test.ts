@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  CAPTION_TEMPLATES,
+  CAPTION_TEMPLATES_MAP,
+} from "@/config/captionTemplates";
+import {
   computePopScale,
   layoutCaptionLines,
   renderCaption,
@@ -25,6 +29,7 @@ function makeFakeCtx(charWidthPx = 14) {
     restore: vi.fn(),
     clearRect: vi.fn(),
     translate: vi.fn(),
+    rotate: vi.fn(),
     scale: vi.fn((sx: number, sy: number) => {
       calls.scales.push([sx, sy]);
     }),
@@ -151,5 +156,62 @@ describe("layoutCaptionLines and renderCaption", () => {
       360
     );
     expect(c.calls.fillText.every((x) => x.fillStyle === "#FFFFFF")).toBe(true);
+  });
+
+  it("provides 80 modern templates including signature stacked-overlap script styles cleanly", () => {
+    expect(CAPTION_TEMPLATES.length).toBeGreaterThanOrEqual(80);
+    const uniqueIds = new Set(CAPTION_TEMPLATES.map((t) => t.id));
+    expect(uniqueIds.size).toBe(CAPTION_TEMPLATES.length);
+
+    const caption = makeCaption(["Your", "creative", "story"]);
+    const tpl = CAPTION_TEMPLATES_MAP.get("center-script")!;
+    expect(tpl.activeFontKey).toBe("caveat");
+
+    const scriptRender = makeFakeCtx(10);
+    renderCaption(
+      scriptRender.ctx,
+      caption,
+      0.6,
+      {
+        preset: tpl.preset,
+        templateId: tpl.id,
+        verticalPositionPercent: 80,
+        fontSizePercent: 6,
+        fontFamilies: {
+          bricolage: '"Bricolage", sans-serif',
+          caveat: '"Caveat", cursive',
+        },
+      },
+      720,
+      1280
+    );
+
+    expect(scriptRender.calls.fillText.map((c) => [c.text, c.fillStyle])).toEqual([
+      ["Your", "#FFFFFF"],
+      ["creative", "#EF4444"],
+      ["story", "#FFFFFF"],
+    ]);
+    expect(scriptRender.calls.fillText[1]!.font).toContain('"Caveat", cursive');
+
+    const sigTpl = CAPTION_TEMPLATES_MAP.get("signature-trending-gold")!;
+    const stackRender = makeFakeCtx(10);
+    renderCaption(
+      stackRender.ctx,
+      makeCaption(["Trending", "Subtitle"]),
+      0.1,
+      {
+        preset: sigTpl.preset,
+        templateId: sigTpl.id,
+        verticalPositionPercent: 80,
+        fontSizePercent: 6,
+        fontFamilies: {
+          montserrat: '"Montserrat", sans-serif',
+          "alex-brush": '"Alex Brush", cursive',
+        },
+      },
+      720,
+      1280
+    );
+    expect(stackRender.calls.fillText.map((c) => c.text)).toEqual(["Subtitle", "Trending"]);
   });
 });
