@@ -16,28 +16,45 @@ export function buildUpiPayUri(params: {
   if (!isValidVpa(params.payeeVpa)) {
     throw new Error("Invalid receiving UPI ID (VPA).");
   }
+  const vpa = params.payeeVpa.trim();
+  const name = (params.payeeName.trim() || "Merchant").slice(0, 64);
   const amountStr = (Math.max(0, Math.round(params.amountInPaise)) / 100).toFixed(2);
-  const qs = new URLSearchParams();
-  qs.set("pa", params.payeeVpa.trim());
-  qs.set("pn", params.payeeName.trim().slice(0, 64));
-  qs.set("tr", params.orderId);
-  qs.set("tn", (params.note ?? `KapnCut Order ${params.orderId}`).slice(0, 80));
-  qs.set("am", amountStr);
-  qs.set("cu", "INR");
-  return `upi://pay?${qs.toString()}`;
+  const cleanNote = (params.note ?? `KapnCut ${params.orderId}`)
+    .replace(/[^a-zA-Z0-9 ._-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 60);
+
+  return `upi://pay?pa=${vpa}&pn=${encodeURIComponent(name)}&am=${amountStr}&cu=INR&tn=${encodeURIComponent(cleanNote)}`;
 }
 
-export async function generateUpiQrSvg(upiUri: string): Promise<string> {
-  return QRCode.toString(upiUri, {
-    type: "svg",
+export async function generateUpiQrDataUrl(upiUri: string): Promise<string> {
+  return QRCode.toDataURL(upiUri, {
+    type: "image/png",
+    width: 520,
+    margin: 4,
     errorCorrectionLevel: "M",
-    margin: 2,
-    width: 260,
     color: {
-      dark: "#0b0b0b",
+      dark: "#000000",
       light: "#ffffff",
     },
   });
+}
+
+export async function generateUpiQrSvg(upiUri: string): Promise<string> {
+  const rawSvg = await QRCode.toString(upiUri, {
+    type: "svg",
+    errorCorrectionLevel: "M",
+    margin: 4,
+    color: {
+      dark: "#000000",
+      light: "#ffffff",
+    },
+  });
+  return rawSvg.replace(
+    "<svg ",
+    '<svg class="block w-full h-full" '
+  );
 }
 
 export function timingSafeEqualHex(a: string, b: string): boolean {

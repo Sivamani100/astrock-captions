@@ -1,16 +1,32 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  AlertCircle,
   Check,
+  CheckCircle2,
+  Clock,
   Copy,
+  Download,
   ExternalLink,
   Loader2,
   ShieldCheck,
   Smartphone,
 } from "lucide-react";
+
+type LiveStatus =
+  | "pending"
+  | "created"
+  | "observed"
+  | "manual_review"
+  | "paid"
+  | "captured"
+  | "failed"
+  | "expired"
+  | "cancelled"
+  | "rejected";
 
 export function DirectUpiPayClient(props: {
   orderId: string;
@@ -20,13 +36,90 @@ export function DirectUpiPayClient(props: {
   payeeName: string;
   bankName: string;
   upiUri: string;
-  qrSvgMarkup: string;
+  qrDataUrl: string;
+  initialStatus: string;
+  expiresAtIso: string;
 }) {
   const router = useRouter();
-  const [utr, setUtr] = useState("");
+  const [status, setStatus] = useState<LiveStatus>(
+    (props.initialStatus as LiveStatus) || "pending"
+  );
+  const [utrFound, setUtrFound] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [secondsLeft, setSecondsLeft] = useState<number>(() =>
+    Math.max(
+      0,
+      Math.floor((new Date(props.expiresAtIso).getTime() - Date.now()) / 1000)
+    )
+  );
+  const [optionalUtr, setOptionalUtr] = useState("");
+  const [submittingOptional, setSubmittingOptional] = useState(false);
+  const [optionalMsg, setOptionalMsg] = useState<string | null>(null);
+  const redirectedRef = useRef(false);
+
+  const isPaid = status === "paid" || status === "captured";
+  const isTerminalFailure =
+    status === "expired" ||
+    status === "failed" ||
+    status === "cancelled" ||
+    status === "rejected";
+
+  // Authoritative 1-second countdown timer
+  useEffect(() => {
+    if (isPaid || isTerminalFailure) return;
+    const t = setInterval(() => {
+      const left = Math.max(
+        0,
+        Math.floor((new Date(props.expiresAtIso).getTime() - Date.now()) / 1000)
+      );
+      setSecondsLeft(left);
+    }, 1000);
+    return () => clearInterval(t);
+  }, [props.expiresAtIso, isPaid, isTerminalFailure]);
+
+  // Real-time Razorpay-style payment polling every 2.5 seconds
+  useEffect(() => {
+    if (isPaid || isTerminalFailure) return;
+    let cancelled = false;
+
+    const poll = async () => {
+      try {
+        const res = await fetch(
+          `/api/billing/status?orderId=${encodeURIComponent(props.orderId)}`,
+          { cache: "no-store" }
+        );
+        if (!res.ok || cancelled) return;
+        const json = (await res.json()) as {
+          payment?: { status?: string; utr?: string | null };
+        };
+        const nextStatus = (json.payment?.status ?? "pending") as LiveStatus;
+        if (cancelled) return;
+        setStatus(nextStatus);
+        if (json.payment?.utr) setUtrFound(json.payment.utr);
+
+        if (
+          (nextStatus === "paid" || nextStatus === "captured") &&
+          !redirectedRef.current
+        ) {
+          redirectedRef.current = true;
+          setTimeout(() => {
+            router.push("/app");
+          }, 1600);
+        }
+      } catch {
+        // retry on next interval
+      }
+    };
+
+    void poll();
+    const id = setInterval(() => {
+      void poll();
+    }, 2500);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+    };
+  }, [props.orderId, isPaid, isTerminalFailure, router]);
 
   const handleCopyUpi = async () => {
     try {
@@ -34,178 +127,239 @@ export function DirectUpiPayClient(props: {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      // ignore clipboard permission blocks
+      // ignore
     }
   };
 
-  const handleSubmitUtr = async (e: React.FormEvent) => {
+  const handleOptionalRefSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
-    setError(null);
+    setSubmittingOptional(true);
+    setOptionalMsg(null);
     try {
       const res = await fetch("/api/billing/submit-utr", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId: props.orderId, utr: utr.trim() }),
+        body: JSON.stringify({ orderId: props.orderId, utr: optionalUtr.trim() }),
       });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
-      if (!res.ok || !data.ok) {
-        setError(data.error ?? "Could not verify UTR submission.");
-        return;
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        setOptionalMsg(json.error ?? "Could not record transaction reference.");
+      } else {
+        setStatus("manual_review");
+        setUtrFound(optionalUtr.trim().toUpperCase());
+        setOptionalMsg("Reference recorded for instant reconciliation.");
       }
-      router.push(`/app/billing/success?orderId=${encodeURIComponent(props.orderId)}`);
     } catch {
-      setError("Network error submitting UTR. Try again.");
+      setOptionalMsg("Network error.");
     } finally {
-      setSubmitting(false);
+      setSubmittingOptional(false);
     }
   };
 
+  const mins = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+  const secs = String(secondsLeft % 60).padStart(2, "0");
+
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.05fr_1fr]">
-      {/* Left: Direct UPI QR & Mobile Deep Link */}
-      <section className="space-y-5 rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:p-7">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-line)] pb-4">
+    <div className="mx-auto max-w-[680px]">
+      <div className="overflow-hidden rounded-[28px] border border-[var(--color-line)] bg-[var(--color-card)] shadow-lg">
+        {/* Top Checkout Header (Razorpay-style clean summary strip) */}
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-[#0568fd] px-6 py-5 text-white">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--color-fg-subtle)]">
-              Direct Bank Settlement · Order {props.orderId}
+            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-white/80">
+              KapnCut Verified UPI · {props.orderId}
             </p>
-            <h2 className="heading mt-1 text-[22px] text-[var(--color-fg)]">
-              {props.planName} — ₹{props.amountFormatted}
-            </h2>
-          </div>
-          <span className="rounded-full bg-[#dfeaff] px-3 py-1 font-mono text-[11px] font-semibold text-[#0568fd]">
-            0% Gateway Fee
-          </span>
-        </div>
-
-        <div className="flex flex-col items-center gap-4 rounded-[20px] border border-[var(--color-line)] bg-[var(--color-bg)] p-5 text-center">
-          <div
-            aria-label={`UPI QR code to pay INR ${props.amountFormatted} to ${props.payeeName}`}
-            className="h-[220px] w-[220px] overflow-hidden rounded-2xl border border-black/10 bg-white p-2 shadow-sm"
-            dangerouslySetInnerHTML={{ __html: props.qrSvgMarkup }}
-          />
-          <p className="max-w-xs text-[13px] text-[var(--color-fg-muted)]">
-            Scan with <strong className="text-[var(--color-fg)]">GPay, PhonePe, Paytm, BHIM</strong> or any UPI app to pay exact{" "}
-            <strong className="text-[var(--color-fg)]">₹{props.amountFormatted}</strong>.
-          </p>
-
-          <a
-            href={props.upiUri}
-            className="inline-flex items-center gap-2 rounded-[12px] bg-[#0568fd] px-4 py-2.5 text-[13.5px] font-semibold text-white hover:opacity-90"
-          >
-            <Smartphone className="h-4 w-4" />
-            Open UPI App on Mobile
-            <ExternalLink className="h-3.5 w-3.5" />
-          </a>
-        </div>
-
-        <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-bg)] p-4 text-[13px]">
-          <p className="font-semibold text-[var(--color-fg)]">
-            Receiving Bank Account Details
-          </p>
-          <p className="mt-1 text-[var(--color-fg-muted)]">
-            Payee: <strong className="text-[var(--color-fg)]">{props.payeeName}</strong> ({props.bankName})
-          </p>
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--color-line)] bg-[var(--color-card)] px-3 py-2">
-            <span className="font-mono text-[13px] font-semibold text-[#0568fd]">
-              {props.upiId}
-            </span>
-            <button
-              type="button"
-              onClick={() => void handleCopyUpi()}
-              className="inline-flex items-center gap-1 rounded-lg border border-[var(--color-line-strong)] px-2.5 py-1 text-[12px] font-medium text-[var(--color-fg)] hover:bg-[var(--color-bg-subtle)]"
-            >
-              {copied ? (
-                <>
-                  <Check className="h-3.5 w-3.5 text-emerald-500" />
-                  Copied
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5" />
-                  Copy UPI ID
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* Right: Customer UTR Verification Form */}
-      <section className="flex flex-col justify-between rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:p-7">
-        <div className="space-y-4">
-          <div className="flex items-center gap-2.5">
-            <ShieldCheck className="h-6 w-6 text-[#0568fd]" />
-            <h2 className="heading text-[20px] text-[var(--color-fg)]">
-              Step 2: Enter UPI UTR Reference
+            <h2 className="heading mt-0.5 text-[24px] leading-tight">
+              {props.planName} · ₹{props.amountFormatted}
             </h2>
           </div>
 
-          <p className="text-[14px] leading-relaxed text-[var(--color-fg-muted)]">
-            After paying ₹{props.amountFormatted} in your UPI app, copy the{" "}
-            <strong className="text-[var(--color-fg)]">12-digit UPI Transaction ID / UTR</strong>{" "}
-            (shown inside GPay/PhonePe/Paytm payment receipt) and paste it below. Our admin matches your UTR against the receiving bank credit and activates your plan.
-          </p>
-
-          <form onSubmit={handleSubmitUtr} className="space-y-4 pt-2">
-            <div>
-              <label
-                htmlFor="upi-utr-input"
-                className="block text-[13px] font-medium text-[var(--color-fg)]"
-              >
-                12-Digit UPI UTR / Bank Reference Number
-              </label>
-              <input
-                id="upi-utr-input"
-                data-testid="direct-upi-utr-input"
-                type="text"
-                required
-                minLength={8}
-                maxLength={24}
-                placeholder="e.g. 435812345678"
-                value={utr}
-                onChange={(e) => setUtr(e.target.value)}
-                className="mt-1.5 h-11 w-full rounded-[12px] border border-[var(--color-line-strong)] bg-[var(--color-bg)] px-3.5 font-mono text-[14px] text-[var(--color-fg)] focus:border-[#0568fd] focus:outline-none"
-              />
+          {!isPaid && !isTerminalFailure && (
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-black/25 px-3.5 py-1.5 font-mono text-[13px] font-semibold backdrop-blur">
+              <Clock className="h-3.5 w-3.5" />
+              {mins}:{secs}
             </div>
+          )}
+        </div>
 
-            {error && (
-              <p role="alert" data-testid="utr-submit-error" className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-[13px] text-red-500">
-                {error}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={submitting}
-              data-testid="submit-utr-button"
-              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[14px] bg-[#0568fd] px-5 text-[14.5px] font-semibold text-white hover:opacity-90 disabled:opacity-60"
+        {/* Dynamic Live Body */}
+        <div className="space-y-6 p-6 sm:p-8">
+          {isPaid ? (
+            <div
+              data-testid="payment-verified-banner"
+              className="flex flex-col items-center gap-4 rounded-[22px] border border-emerald-500/40 bg-emerald-500/10 p-7 text-center"
             >
-              {submitting ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Submitting UTR...
-                </>
-              ) : (
-                "I Have Paid — Submit UTR"
-              )}
-            </button>
-          </form>
-        </div>
+              <CheckCircle2 className="h-14 w-14 text-emerald-500" />
+              <div>
+                <h3 className="heading text-[24px] text-[var(--color-fg)]">
+                  Payment Received &amp; Plan Unlocked
+                </h3>
+                <p className="mt-1 text-[14.5px] text-[var(--color-fg-muted)]">
+                  ₹{props.amountFormatted} credited to {props.payeeName}
+                  {utrFound ? ` (Ref ${utrFound})` : ""}. Your account quota is active now.
+                </p>
+              </div>
+              <div className="flex flex-wrap justify-center gap-3 pt-1">
+                <Link
+                  href="/app"
+                  className="rounded-[12px] bg-[#0568fd] px-5 py-2.5 text-[14px] font-semibold text-white hover:opacity-90"
+                >
+                  Open App Studio →
+                </Link>
+                <Link
+                  href="/app/billing/invoices"
+                  className="rounded-[12px] border border-[var(--color-line-strong)] px-4 py-2.5 text-[14px] font-medium text-[var(--color-fg)]"
+                >
+                  View GST Invoice
+                </Link>
+              </div>
+            </div>
+          ) : isTerminalFailure ? (
+            <div
+              data-testid="payment-failed-banner"
+              className="flex flex-col items-center gap-4 rounded-[22px] border border-red-500/40 bg-red-500/10 p-7 text-center"
+            >
+              <AlertCircle className="h-12 w-12 text-red-500" />
+              <div>
+                <h3 className="heading text-[22px] text-[var(--color-fg)]">
+                  Payment Not Received ({status.toUpperCase()})
+                </h3>
+                <p className="mt-1 text-[14px] text-[var(--color-fg-muted)]">
+                  No bank confirmation arrived before checkout ended, so no paid access was granted. If your UPI app debited funds, keep your reference and contact support or retry below.
+                </p>
+              </div>
+              <Link
+                href="/pricing"
+                className="rounded-[12px] bg-[#0568fd] px-5 py-2.5 text-[14px] font-semibold text-white"
+              >
+                Try Checkout Again
+              </Link>
+            </div>
+          ) : (
+            <>
+              {/* Live Automatic Listener Status Pill */}
+              <div
+                data-testid="live-payment-status-bar"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-[#0568fd]/30 bg-[#dfeaff]/65 px-4 py-3 text-[13.5px] text-[#0b0b0b]"
+              >
+                <div className="flex items-center gap-2.5">
+                  <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#0568fd]" />
+                  <span className="font-medium">
+                    {status === "observed"
+                      ? "Bank credit alert detected — activating your account now..."
+                      : status === "manual_review"
+                        ? `Confirming payment receipt${utrFound ? ` (Ref ${utrFound})` : ""} — checking status automatically...`
+                        : "Waiting for payment... Access unlocks automatically as soon as money is received."}
+                  </span>
+                </div>
+                <span className="hidden shrink-0 font-mono text-[11px] font-semibold text-[#0568fd] sm:inline">
+                  LIVE SYNC
+                </span>
+              </div>
 
-        <div className="mt-6 border-t border-[var(--color-line)] pt-4 text-[12.5px] text-[var(--color-fg-subtle)]">
-          Need help or entered the wrong amount?{" "}
-          <Link href="/app/billing" className="text-[var(--color-accent)] underline">
-            Back to Billing
-          </Link>{" "}
-          or open a ticket in{" "}
-          <Link href="/app/support" className="text-[var(--color-accent)] underline">
-            Support
-          </Link>
-          .
+              {/* QR + Mobile Deep Link Box */}
+              <div className="flex flex-col items-center gap-4 rounded-[22px] border border-[var(--color-line)] bg-[var(--color-bg)] p-6 text-center">
+                <div
+                  aria-label={`UPI QR code to pay INR ${props.amountFormatted} to ${props.payeeName}`}
+                  className="inline-block rounded-2xl border border-black/10 bg-white p-2 shadow-sm"
+                >
+                  <img
+                    src={props.qrDataUrl}
+                    alt={`Scan UPI QR to pay ₹${props.amountFormatted} to ${props.payeeName} (${props.upiId})`}
+                    width={240}
+                    height={240}
+                    className="block h-[232px] w-[232px] rounded-xl bg-white object-contain"
+                  />
+                </div>
+
+                <p className="max-w-sm text-[13.5px] text-[var(--color-fg-muted)]">
+                  Scan QR with <strong className="text-[var(--color-fg)]">GPay, PhonePe, Paytm, or BHIM</strong> to pay{" "}
+                  <strong className="text-[var(--color-fg)]">₹{props.amountFormatted}</strong> directly into{" "}
+                  <strong className="text-[var(--color-fg)]">{props.payeeName}</strong> ({props.bankName}).
+                </p>
+
+                <div className="flex w-full max-w-md flex-col gap-2 sm:flex-row">
+                  <a
+                    href={props.upiUri}
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-[12px] bg-[#0568fd] px-4 py-2.5 text-[13.5px] font-semibold text-white hover:opacity-90"
+                  >
+                    <Smartphone className="h-4 w-4" />
+                    Pay via UPI App
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyUpi()}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-[12px] border border-[var(--color-line-strong)] bg-[var(--color-card)] px-3.5 py-2.5 text-[12.5px] font-medium text-[var(--color-fg)] hover:bg-[var(--color-bg-subtle)]"
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-emerald-500" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        {props.upiId}
+                      </>
+                    )}
+                  </button>
+                  <a
+                    href={props.qrDataUrl}
+                    download={`kapncut-${props.orderId}.png`}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-[12px] border border-[var(--color-line-strong)] bg-[var(--color-card)] px-3 py-2.5 text-[12.5px] font-medium text-[var(--color-fg)] hover:bg-[var(--color-bg-subtle)]"
+                    title="Save QR to scan from UPI gallery on phone"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Save QR
+                  </a>
+                </div>
+              </div>
+
+              {/* Trust Strip */}
+              <div className="flex items-center justify-between gap-3 text-[12px] text-[var(--color-fg-subtle)]">
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                  Direct NPCI UPI · Access grants only after confirmed bank receipt
+                </span>
+                <Link href="/pricing" className="underline hover:text-[var(--color-fg)]">
+                  Cancel
+                </Link>
+              </div>
+
+              {/* Hidden-by-default troubleshooting disclosure only if observer didn't trigger */}
+              <details className="rounded-xl border border-[var(--color-line)] bg-[var(--color-bg)] px-4 py-2.5 text-[12.5px] text-[var(--color-fg-muted)]">
+                <summary className="cursor-pointer font-medium hover:text-[var(--color-fg)]">
+                  Already paid and status hasn&apos;t updated after 1 minute?
+                </summary>
+                <form onSubmit={handleOptionalRefSubmit} className="mt-3 flex flex-wrap gap-2">
+                  <input
+                    type="text"
+                    required
+                    minLength={8}
+                    maxLength={24}
+                    placeholder="Optional 12-digit UPI Ref / UTR"
+                    value={optionalUtr}
+                    onChange={(e) => setOptionalUtr(e.target.value)}
+                    data-testid="direct-upi-utr-input"
+                    className="h-9 min-w-[200px] flex-1 rounded-lg border border-[var(--color-line-strong)] bg-[var(--color-card)] px-3 font-mono text-xs text-[var(--color-fg)]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={submittingOptional}
+                    data-testid="submit-utr-button"
+                    className="h-9 rounded-lg bg-[var(--color-fg)] px-3.5 text-xs font-semibold text-[var(--color-bg)] disabled:opacity-50"
+                  >
+                    {submittingOptional ? "Checking..." : "Attach Reference"}
+                  </button>
+                  {optionalMsg && (
+                    <p className="w-full text-[11.5px] text-[#0568fd]">{optionalMsg}</p>
+                  )}
+                </form>
+              </details>
+            </>
+          )}
         </div>
-      </section>
+      </div>
     </div>
   );
 }

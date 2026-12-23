@@ -1,59 +1,42 @@
-# YouPI-PG Direct UPI Payment Setup Guide for KapnCut (`https://kapncut.vercel.app`)
+# Zero-Click Razorpay-Style Direct UPI Setup (`https://kapncut.vercel.app`)
 
-KapnCut supports **two ways** to receive real INR UPI payments directly into your bank account with zero aggregator percentage fees (`0%`):
-
----
-
-## Where Does Customer Money Go?
-
-There is **no middleman holding account** (unlike Razorpay). Every rupee paid by a customer goes **100% directly over NPCI UPI rails into whichever Bank Account is linked to the Active Receiving UPI ID (`upi_id`) you configure.**
+KapnCut does **not** force customers into typing manual UTR numbers—unless you leave automation unconfigured. Below is how to get **real-time automatic payment confirmation** (`Waiting for payment...` -> `Payment Received! Account Unlocked`) just like Razorpay, while settling 100% of funds straight to your bank account (`0%` fees).
 
 ---
 
-## Mode 1: Works Immediately on `https://kapncut.vercel.app/` (Built-in Direct UPI QR + Admin Bank Panel)
+## Why an Observer / Alert Webhook Is Needed
+Standard NPCI UPI QR codes pay straight into your bank account; banks do not push public webhooks directly to Next.js apps. To automatically flip an order from **Pending** -> **Paid** inside KapnCut (`DirectUpiPayClient`), either **A** or **B** watches your real bank alerts:
 
-Use this right away without running an extra backend server:
+---
 
-1. **Set Vercel Environment Variables (`https://vercel.com` -> KapnCut Project -> Settings -> Environment Variables):**
+## Option A (Fastest on `kapncut.vercel.app` — Zero Extra Server Needed)
+
+1. Set these variables in Vercel (`Settings -> Environment Variables`) and `.env.local`:
    - `NEXT_PUBLIC_SITE_URL=https://kapncut.vercel.app`
-   - `SUPABASE_SECRET_KEY=<service_role / secret key from Supabase Project lbfhhgxljmarypgxzqhp>` *(required so `/admin` can unlock plans, credit `+120 min` packs, and generate GST invoices)*
-   - Also in **Supabase Dashboard -> Authentication -> URL Configuration**, set **Site URL** to `https://kapncut.vercel.app` and add `https://kapncut.vercel.app/auth/callback` to **Redirect URLs**.
-2. **Add Your Bank / Receiving UPI ID in KapnCut Admin (`/admin`):**
-   - Sign in as `kapncut@gmail.com` -> open **`https://kapncut.vercel.app/admin`**.
-   - Under **Settlement Bank & Receiving UPI Accounts**, enter:
-     - **Bank Name** (e.g. HDFC Bank, SBI, ICICI)
-     - **Receiving UPI ID / VPA** (e.g. `yourname@okicici`, `yourbusiness@ybl`) — **this is the exact bank account receiving the funds**
-     - **Payee Display Name**, optional **Last 4 digits**, and optional **IFSC**
-   - Check **"Set as Active Receiving UPI Account right now"** and click **Add Receiving Bank / UPI**.
-3. **Live Payment Flow:**
-   - Customer picks a plan (`₹15`, `₹69`, `₹299`, `₹469`, `₹969`, or `₹49`) -> KapnCut generates an official NPCI UPI QR & `upi://pay?...` mobile app button at `/app/billing/pay/<orderId>`.
-   - Customer scans & pays straight to your UPI VPA and submits their **12-digit UPI UTR**.
-   - You open **`https://kapncut.vercel.app/admin`**, confirm credit inside your own bank / UPI app using that UTR, and click **Verify & Activate** (unlocking the plan & GST invoice instantly).
+   - `SUPABASE_SECRET_KEY=<service_role secret from Supabase>`
+   - `BANK_ALERT_WEBHOOK_SECRET=<generate 64 random hex chars>`
+2. Add your receiving bank's **UPI ID** in **`https://kapncut.vercel.app/admin` -> Settlement Bank & Receiving UPI Accounts**.
+3. Forward your real bank credit alert notifications (`Rs 15.00 credited...`) to KapnCut:
+   - **Endpoint:** `POST https://kapncut.vercel.app/api/billing/bank-alert`
+   - **Headers:** `Content-Type: application/json` and `x-bank-alert-secret: <BANK_ALERT_WEBHOOK_SECRET>`
+   - **Body:** `{"message": "<SMS or Gmail alert body text>"}`
+   - You can use any trusted Android SMS Forwarder app (e.g. MacroDroid / Tasker / HTTP SMS Forwarder on the phone holding your bank SIM) **or** a Google Apps Script trigger reading incoming HDFC/SBI/ICICI bank credit emails in Gmail every 1 minute.
+4. KapnCut verifies the secret, rejects debits (`debited`/`spent`), strips balance amounts (`Avl Bal`), extracts `amountPaise` + 12-digit UTR, matches your active 5-minute pending checkout order, unlocks the user's plan + GST invoice in Supabase, and the customer's checkout window automatically flips to **Payment Received & Plan Unlocked** within ~2.5 seconds!
 
 ---
 
-## Mode 2 (Optional): Self-Hosted External YouPI-PG Server for Automated Android/Gmail Alerts
+## Option B: Full Self-Hosted YouPI-PG Server (`youpi-pg/YouPI-PG`)
 
-If you want automated Android SMS / Gmail credit observers (`https://github.com/youpi-pg/YouPI-PG.git`):
-
-1. Host YouPI-PG (`Node >= 22.13`) on a persistent VPS/server behind HTTPS (e.g. `https://pay.yourdomain.com`).
-2. In `youpi-pg/.env`, configure:
-   ```env
-   YOUPI_ALLOWED_ORIGINS=https://kapncut.vercel.app
-   YOUPI_ALLOWED_RETURN_ORIGINS=https://kapncut.vercel.app
-   CHECKOUT_FRAME_ANCESTORS=https://kapncut.vercel.app
-   ```
-   *(For local localhost webhook testing only, also set `YOUPI_ALLOW_PRIVATE_WEBHOOKS=true`.)*
-3. In YouPI-PG Merchant Admin (`:6001`), add your receiving UPI VPA, copy your Merchant ID, API Key, & Webhook Secret, and point Webhook URL to `https://kapncut.vercel.app/api/billing/webhook`.
-4. Add to Vercel & `.env.local`:
+If you host YouPI-PG (`Node >= 22.13`) on a dedicated VPS:
+1. Configure your YouPI-PG Android Observer APK (`http://localhost:6001` pairing QR) or Gmail OAuth2 (`:6003`).
+2. Point Merchant Webhook URL in YouPI-PG to `https://kapncut.vercel.app/api/billing/webhook`.
+3. Set in KapnCut Vercel Env / `.env.local`:
    ```env
    YOUPI_API_URL=https://pay.yourdomain.com
-   YOUPI_MERCHANT_ID=<uuid>
-   YOUPI_MERCHANT_API_KEY=<secret>
-   YOUPI_WEBHOOK_SECRET=<whsec_...>
+   YOUPI_MERCHANT_ID=<uuid from YouPI Merchant Admin>
+   YOUPI_MERCHANT_API_KEY=<mk_live_... rotated key>
+   YOUPI_WEBHOOK_SECRET=<whsec_... secret>
    YOUPI_PAYMENT_METHOD=UPI
-   YOUPI_AUTO_ACTIVATE_ON_OBSERVED=false
+   YOUPI_AUTO_ACTIVATE_ON_OBSERVED=true
    ```
-
-> [!IMPORTANT]
-> YouPI-PG is an experimental project (recommended <= 20 test attempts/day per receiving UPI account). Never mark UPI orders paid solely from client redirects; always rely on `/admin` bank statement verification or `RECONCILED` webhooks.
+   *(With `YOUPI_AUTO_ACTIVATE_ON_OBSERVED=true`, bank SMS/Gmail alerts detected by YouPI-PG automatically unlock the customer's plan with zero manual approval.)*

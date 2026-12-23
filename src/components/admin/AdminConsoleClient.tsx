@@ -357,6 +357,18 @@ export function AdminConsoleClient(props: {
           </div>
         )}
 
+        <div className="rounded-2xl border border-[#0568fd]/25 bg-[#dfeaff]/45 p-4 text-[12.5px] text-[#0b0b0b]">
+          <p className="font-semibold">
+            Automatic Zero-Click Verification (Like Razorpay):
+          </p>
+          <p className="mt-1 text-black/75">
+            For instant automatic plan activation without manual UTR typing, either connect an external{" "}
+            <strong className="font-semibold">YouPI-PG Android/Gmail Observer</strong> (<code className="font-mono">/api/billing/webhook</code>) or forward your bank credit SMS / email alerts straight to{" "}
+            <code className="font-mono">POST /api/billing/bank-alert</code> with header{" "}
+            <code className="font-mono">x-bank-alert-secret: $BANK_ALERT_WEBHOOK_SECRET</code>.
+          </p>
+        </div>
+
         <form
           onSubmit={handleAddReceivingAccount}
           className="grid gap-3 rounded-2xl border border-[var(--color-line)] bg-[var(--color-bg)] p-4 sm:grid-cols-2 lg:grid-cols-3"

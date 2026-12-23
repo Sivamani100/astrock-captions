@@ -1,13 +1,15 @@
 import crypto from "node:crypto";
 import { describe, expect, it } from "vitest";
+import { resolvePlanCheckout } from "@/config/plans";
+import { parseBankCreditAlert } from "@/lib/billing/bankSmsParser";
 import {
   buildUpiPayUri,
   formatPaiseToRupees,
+  generateUpiQrDataUrl,
   generateUpiQrSvg,
   isValidVpa,
   verifyYoupiWebhookSignature,
 } from "@/lib/youpi";
-import { resolvePlanCheckout } from "@/config/plans";
 
 describe("YouPI-PG checkout catalog & webhook HMAC verification", () => {
   it("resolves exact INR paise prices for all plans and top-ups", () => {
@@ -137,12 +139,38 @@ describe("YouPI-PG checkout catalog & webhook HMAC verification", () => {
     });
 
     expect(uri.startsWith("upi://pay?")).toBe(true);
-    expect(uri).toContain("pa=arkiolabs%40okicici");
+    expect(uri).toContain("pa=arkiolabs@okicici");
     expect(uri).toContain("am=15.00");
     expect(uri).toContain("cu=INR");
+    expect(uri).not.toContain("tr=");
+    expect(uri).not.toContain("+");
+
+    const dataUrl = await generateUpiQrDataUrl(uri);
+    expect(dataUrl.startsWith("data:image/png;base64,")).toBe(true);
 
     const svg = await generateUpiQrSvg(uri);
     expect(svg).toContain("<svg");
     expect(svg).toContain("</svg>");
+  });
+
+  it("parses Indian bank credit SMS alerts accurately while rejecting debits and ignoring balance", () => {
+    const hdfcCredit = parseBankCreditAlert(
+      "Amt Sent? No: Rs 15.00 credited to HDFC Bank A/c xx1234 via UPI/435812345678 from SIVA. Avl Bal Rs 54,320.00"
+    );
+    expect(hdfcCredit).not.toBeNull();
+    expect(hdfcCredit?.amountPaise).toBe(1500);
+    expect(hdfcCredit?.utr).toBe("435812345678");
+
+    const sbiCredit = parseBankCreditAlert(
+      "Your A/c XXXXX6789 is credited with INR 299.00 on 23-12-26 by UPI Ref No 600122334455. Clear Bal Rs 12000.50"
+    );
+    expect(sbiCredit).not.toBeNull();
+    expect(sbiCredit?.amountPaise).toBe(29900);
+    expect(sbiCredit?.utr).toBe("600122334455");
+
+    const debitSms = parseBankCreditAlert(
+      "Rs 469.00 debited from A/c xx4321 via UPI Ref No 998877665544. Avl Bal Rs 1000.00"
+    );
+    expect(debitSms).toBeNull();
   });
 });

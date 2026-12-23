@@ -5,6 +5,8 @@ import { getYoupiEnvConfig, getYoupiPaymentStatus } from "@/lib/youpi";
 
 export const runtime = "nodejs";
 
+const DIRECT_UPI_TTL_MS = 5 * 60 * 1000;
+
 export async function GET(request: Request) {
   const claims = await getVerifiedUserClaims();
   if (!claims?.sub) {
@@ -35,7 +37,26 @@ export async function GET(request: Request) {
     );
   }
 
-  // Server-to-server status sync if payment is still pending/observed and has a YouPI paymentId
+  // Expire abandoned Direct UPI sessions strictly after 5 minutes if money has not arrived
+  const createdMs = new Date(payment.created_at).getTime();
+  const expiresAtMs = createdMs + DIRECT_UPI_TTL_MS;
+  if (
+    payment.gateway === "youpi_direct_upi" &&
+    payment.status === "pending" &&
+    Date.now() > expiresAtMs
+  ) {
+    await supabase
+      .from("payments")
+      .update({
+        status: "expired",
+        verification_note: "Checkout timed out after 5 minutes without payment receipt",
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", payment.id)
+      .eq("status", "pending");
+  }
+
+  // Server-to-server status sync for external YouPI-PG sessions
   if (
     payment.gateway_payment_id &&
     !["paid", "captured", "failed", "expired", "cancelled", "rejected"].includes(
@@ -68,31 +89,23 @@ export async function GET(request: Request) {
             note: "Verified via YouPI-PG OBSERVED_SUCCESS bank alert",
           });
         } else if (
-          gwStatus === "MANUAL_REVIEW" &&
-          payment.status !== "manual_review"
+          gwStatus === "OBSERVED_SUCCESS" &&
+          payment.status !== "observed"
         ) {
-          await supabase
-            .from("payments")
-            .update({
-              status: "manual_review",
-              utr: gatewayDetails.utr ?? payment.utr,
-              verification_note: "Customer submitted UTR; awaiting admin bank verification",
-              updated_at: new Date().toISOString(),
-            })
-            .eq("id", payment.id);
-        } else if (gwStatus === "OBSERVED_SUCCESS" && payment.status !== "observed") {
           await supabase
             .from("payments")
             .update({
               status: "observed",
               utr: gatewayDetails.utr ?? payment.utr,
               verification_note:
-                "Bank alert observed by YouPI-PG; awaiting statement reconciliation or admin confirm",
+                "Bank alert detected; finalizing plan confirmation",
               updated_at: new Date().toISOString(),
             })
             .eq("id", payment.id);
         } else if (
-          (gwStatus === "FAILED" || gwStatus === "EXPIRED" || gwStatus === "CANCELLED") &&
+          (gwStatus === "FAILED" ||
+            gwStatus === "EXPIRED" ||
+            gwStatus === "CANCELLED") &&
           payment.status === "pending"
         ) {
           await supabase
@@ -115,6 +128,7 @@ export async function GET(request: Request) {
 
   return NextResponse.json({
     ok: true,
+    expiresAt: new Date(expiresAtMs).toISOString(),
     payment: latest ?? payment,
   });
 }

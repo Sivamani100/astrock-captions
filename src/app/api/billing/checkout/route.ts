@@ -140,6 +140,47 @@ export async function POST(request: Request) {
     }
   }
 
+  const siteOrigin = resolveSiteOrigin(request);
+
+  if (!youpi.configured && activeUpi) {
+    // Expire user's own stale (>5 min) pending Direct UPI attempts and reuse fresh (<5 min) same-plan checkout
+    const fiveMinAgoIso = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+    await supabase
+      .from("payments")
+      .update({
+        status: "expired",
+        verification_note: "Checkout timed out before bank receipt",
+        updated_at: new Date().toISOString(),
+      })
+      .eq("user_id", claims.sub)
+      .eq("gateway", "youpi_direct_upi")
+      .eq("status", "pending")
+      .lt("created_at", fiveMinAgoIso);
+
+    const { data: reusable } = await supabase
+      .from("payments")
+      .select("order_id")
+      .eq("user_id", claims.sub)
+      .eq("gateway", "youpi_direct_upi")
+      .eq("plan_id", checkoutItem.plan.id)
+      .eq("amount", checkoutItem.amountPaise)
+      .eq("status", "pending")
+      .gte("created_at", fiveMinAgoIso)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (reusable?.order_id) {
+      return NextResponse.json({
+        ok: true,
+        orderId: reusable.order_id,
+        mode: "direct_upi",
+        checkoutUrl: `${siteOrigin}/app/billing/pay/${encodeURIComponent(reusable.order_id)}`,
+        status: "pending",
+      });
+    }
+  }
+
   const { data: profile } = await supabase
     .from("profiles")
     .select("display_name, email")
@@ -187,8 +228,6 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
-
-  const siteOrigin = resolveSiteOrigin(request);
 
   // Built-in KapnCut Direct UPI QR checkout when external YouPI-PG server URL is not configured
   if (!youpi.configured && activeUpi) {

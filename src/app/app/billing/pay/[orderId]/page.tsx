@@ -4,12 +4,14 @@ import { redirect } from "next/navigation";
 import { AppWorkspaceShell } from "@/components/app/AppWorkspaceShell";
 import { DirectUpiPayClient } from "@/components/billing/DirectUpiPayClient";
 import { createClient, getVerifiedUserClaims } from "@/lib/supabase/server";
-import { buildUpiPayUri, formatPaiseToRupees, generateUpiQrSvg } from "@/lib/youpi";
+import { buildUpiPayUri, formatPaiseToRupees, generateUpiQrDataUrl } from "@/lib/youpi";
 
 export const metadata: Metadata = {
   title: "Pay via Direct UPI | KapnCut",
   robots: { index: false, follow: false },
 };
+
+const DIRECT_UPI_TTL_MS = 5 * 60 * 1000;
 
 export default async function DirectUpiPayPage({
   params,
@@ -39,7 +41,7 @@ export default async function DirectUpiPayPage({
       >
         <div className="max-w-lg rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6">
           <p className="text-sm text-[var(--color-fg-muted)]">
-            No pending payment order matched ID <code className="font-mono">{orderId}</code> under your account.
+            No payment order matched ID <code className="font-mono">{orderId}</code> under your account.
           </p>
           <Link href="/pricing" className="mt-4 inline-block text-sm text-[#0568fd] underline">
             Return to Pricing
@@ -47,10 +49,6 @@ export default async function DirectUpiPayPage({
         </div>
       </AppWorkspaceShell>
     );
-  }
-
-  if (["paid", "captured", "manual_review", "observed"].includes(payment.status)) {
-    redirect(`/app/billing/success?orderId=${encodeURIComponent(orderId)}`);
   }
 
   const meta = (payment.metadata ?? {}) as Record<string, unknown>;
@@ -93,13 +91,16 @@ export default async function DirectUpiPayPage({
     orderId,
     note: `KapnCut ${planName}`,
   });
-  const qrSvgMarkup = await generateUpiQrSvg(upiUri);
+  const qrDataUrl = await generateUpiQrDataUrl(upiUri);
+  const expiresAtIso = new Date(
+    new Date(payment.created_at).getTime() + DIRECT_UPI_TTL_MS
+  ).toISOString();
 
   return (
     <AppWorkspaceShell
       eyebrow="Direct UPI Checkout"
-      title="Scan & Pay Directly to Verified Bank UPI"
-      description="Zero aggregator fee. Money settles straight via NPCI UPI to KapnCut's verified receiving bank account."
+      title="Scan & Pay via Verified UPI"
+      description="Live bank status verification — access unlocks automatically once payment clears."
       activeTab="billing"
     >
       <DirectUpiPayClient
@@ -110,7 +111,9 @@ export default async function DirectUpiPayPage({
         payeeName={payeeName}
         bankName={bankName}
         upiUri={upiUri}
-        qrSvgMarkup={qrSvgMarkup}
+        qrDataUrl={qrDataUrl}
+        initialStatus={payment.status}
+        expiresAtIso={expiresAtIso}
       />
     </AppWorkspaceShell>
   );
