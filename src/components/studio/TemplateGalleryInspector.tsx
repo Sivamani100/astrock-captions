@@ -45,7 +45,14 @@ const ACCENT_COLOR_SWATCHES = [
   "#EF4444",
 ] as const;
 
-const WEIGHT_OPTIONS = [400, 500, 600, 700, 800, 900] as const;
+const WEIGHT_OPTIONS = [
+  { value: 400, label: "Normal" },
+  { value: 500, label: "Medium" },
+  { value: 600, label: "Semi" },
+  { value: 700, label: "Bold" },
+  { value: 800, label: "Heavy" },
+  { value: 900, label: "Black" },
+] as const;
 
 const ANIMATION_OVERRIDE_OPTIONS = [
   "Auto",
@@ -71,8 +78,8 @@ type SavedCustomPreset = {
   style: CaptionStyleConfig;
 };
 
-const FAVORITES_STORAGE_KEY = "kapncut_template_favs_v1";
-const CUSTOM_PRESETS_STORAGE_KEY = "kapncut_custom_look_presets_v1";
+const FAVORITES_STORAGE_KEY = "kaptions_template_favs_v1";
+const CUSTOM_PRESETS_STORAGE_KEY = "kaptions_custom_look_presets_v1";
 
 function toHexColor(color: string | undefined, fallback = "#FFFFFF"): string {
   if (!color) return fallback;
@@ -225,23 +232,25 @@ export function TemplateGalleryInspector({
       data-testid="template-gallery-inspector"
       className={`flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border ${
         isDark
-          ? "border-white/10 bg-[#121417] text-zinc-100"
-          : "border-black/10 bg-[#f3f2ed] text-[#0b0b0b]"
+          ? "border-white/[0.08] bg-[#11141a] text-zinc-100"
+          : "border-black/[0.07] bg-white text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
       }`}
     >
       {/* Top Tabs: Templates | Text Style */}
       <div
-        className={`grid shrink-0 grid-cols-2 border-b text-[12.5px] font-medium ${
-          isDark ? "border-white/10" : "border-black/10"
+        className={`grid h-11 shrink-0 grid-cols-2 border-b text-[12.5px] font-medium ${
+          isDark ? "border-white/[0.08]" : "border-slate-100"
         }`}
       >
         <button
           type="button"
           onClick={() => setTab("templates")}
-          className={`flex items-center justify-center gap-1.5 border-b-2 py-2.5 transition-colors ${
+          className={`flex h-full items-center justify-center gap-1.5 border-b-2 transition-colors ${
             tab === "templates"
-              ? "border-[#0568fd] text-[#0568fd]"
-              : "border-transparent opacity-60 hover:opacity-100"
+              ? "border-[#0568fd] font-semibold text-[#0568fd]"
+              : isDark
+                ? "border-transparent text-zinc-400 hover:text-zinc-200"
+                : "border-transparent text-slate-500 hover:text-slate-800"
           }`}
         >
           <span>Templates</span>
@@ -249,10 +258,10 @@ export function TemplateGalleryInspector({
             data-testid="template-count-badge"
             className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${
               tab === "templates"
-                ? "bg-[#dfeaff] text-[#0568fd]"
+                ? "bg-[#0568fd]/10 text-[#0568fd]"
                 : isDark
-                  ? "bg-white/10 text-zinc-400"
-                  : "bg-black/8 text-black/60"
+                  ? "bg-white/[0.07] text-zinc-400"
+                  : "bg-slate-100 text-slate-500"
             }`}
           >
             {CAPTION_TEMPLATES.length}
@@ -262,10 +271,12 @@ export function TemplateGalleryInspector({
           type="button"
           onClick={() => setTab("text")}
           data-testid="text-style-tab-button"
-          className={`border-b-2 py-2.5 transition-colors ${
+          className={`flex h-full items-center justify-center border-b-2 transition-colors ${
             tab === "text"
-              ? "border-[#0568fd] text-[#0568fd]"
-              : "border-transparent opacity-60 hover:opacity-100"
+              ? "border-[#0568fd] font-semibold text-[#0568fd]"
+              : isDark
+                ? "border-transparent text-zinc-400 hover:text-zinc-200"
+                : "border-transparent text-slate-500 hover:text-slate-800"
           }`}
         >
           Text Style
@@ -273,39 +284,81 @@ export function TemplateGalleryInspector({
       </div>
 
       {tab === "templates" ? (
-        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden p-3">
-          {/* Top Utility Bar: Presets Drawer + Favorites */}
-          <div className="flex shrink-0 items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => setPresetsOpen((o) => !o)}
-              data-testid="custom-presets-toggle"
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                presetsOpen
-                  ? "border-[#0568fd] bg-[#0568fd]/15 text-[#0568fd]"
-                  : isDark
-                    ? "border-white/10 bg-white/[0.04] text-zinc-300 hover:bg-white/[0.08]"
-                    : "border-black/10 bg-white text-black/75 hover:text-black"
+        <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden p-3">
+          {/* Top Search Input */}
+          <label className="relative shrink-0">
+            <Search
+              className={`pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 ${
+                isDark ? "text-zinc-500" : "text-slate-400"
+              }`}
+            />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={`Search ${CAPTION_TEMPLATES.length} caption styles...`}
+              className={`h-8 w-full rounded-xl border pl-8 pr-3 text-[12px] outline-none transition-colors ${
+                isDark
+                  ? "border-white/[0.08] bg-[#0a0c10] text-white placeholder:text-zinc-500 focus:border-[#0568fd]"
+                  : "border-slate-200/90 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:border-[#0568fd] focus:bg-white"
+              }`}
+            />
+          </label>
+
+          {/* Clean Filter Row: Category Select + Favs + Saved Looks */}
+          <div className="flex shrink-0 items-center gap-1.5">
+            <select
+              aria-label="Filter template category"
+              value={selectedCategory}
+              onChange={(e) =>
+                setSelectedCategory(e.target.value as "All" | CaptionTemplateCategory)
+              }
+              className={`h-8 min-w-0 flex-1 rounded-xl border px-2.5 text-[11.5px] font-medium outline-none transition-colors ${
+                isDark
+                  ? "border-white/[0.08] bg-white/[0.04] text-zinc-200 focus:border-[#0568fd]"
+                  : "border-slate-200/90 bg-slate-50 text-slate-700 focus:border-[#0568fd]"
               }`}
             >
-              <Bookmark className="h-3 w-3" />
-              <span>Saved Looks ({customPresets.length})</span>
-            </button>
+              <option value="All">All Styles ({CAPTION_TEMPLATES.length})</option>
+              {CAPTION_TEMPLATE_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
 
             <button
               type="button"
               onClick={() => setFavoritesOnly((f) => !f)}
-              title="Show favorite templates only"
-              className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+              title="Favorite styles"
+              aria-label="Show favorite styles"
+              className={`inline-flex h-8 shrink-0 items-center justify-center gap-1 rounded-xl border px-2.5 text-[11px] font-medium transition-colors ${
                 favoritesOnly
-                  ? "border-rose-500/50 bg-rose-500/15 text-rose-500"
+                  ? "border-rose-500/40 bg-rose-500/12 text-rose-500"
                   : isDark
-                    ? "border-white/10 bg-white/[0.04] text-zinc-300 hover:bg-white/[0.08]"
-                    : "border-black/10 bg-white text-black/75"
+                    ? "border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:bg-white/[0.08]"
+                    : "border-slate-200/90 bg-slate-50 text-slate-600 hover:bg-slate-100"
               }`}
             >
-              <Heart className={`h-3 w-3 ${favoritesOnly ? "fill-rose-500" : ""}`} />
-              <span>Favs</span>
+              <Heart className={`h-3.5 w-3.5 ${favoritesOnly ? "fill-rose-500" : ""}`} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setPresetsOpen((o) => !o)}
+              data-testid="custom-presets-toggle"
+              title={`Saved Looks (${customPresets.length})`}
+              aria-label={`Saved Looks (${customPresets.length})`}
+              className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-xl border px-2.5 text-[11px] font-medium transition-colors ${
+                presetsOpen
+                  ? "border-[#0568fd]/40 bg-[#0568fd]/10 text-[#0568fd]"
+                  : isDark
+                    ? "border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:bg-white/[0.08]"
+                    : "border-slate-200/90 bg-slate-50 text-slate-600 hover:bg-slate-100"
+              }`}
+            >
+              <Bookmark className="h-3.5 w-3.5" />
+              <span className="font-mono text-[10px]">{customPresets.length}</span>
             </button>
           </div>
 
@@ -313,8 +366,8 @@ export function TemplateGalleryInspector({
             <div
               className={`shrink-0 space-y-2 rounded-xl border p-2.5 text-[11px] ${
                 isDark
-                  ? "border-white/10 bg-black/35"
-                  : "border-black/10 bg-white"
+                  ? "border-white/[0.08] bg-[#0a0c10]"
+                  : "border-slate-200 bg-slate-50"
               }`}
             >
               <form onSubmit={handleSaveCustomPreset} className="flex gap-1.5">
@@ -323,11 +376,11 @@ export function TemplateGalleryInspector({
                   maxLength={32}
                   value={newPresetName}
                   onChange={(e) => setNewPresetName(e.target.value)}
-                  placeholder="Save current look (e.g. Reels Gold)"
+                  placeholder="Save look name..."
                   className={`h-7 min-w-0 flex-1 rounded-lg border px-2 text-[11px] outline-none ${
                     isDark
                       ? "border-white/15 bg-black/40 text-white"
-                      : "border-black/15 bg-white text-zinc-900"
+                      : "border-slate-200 bg-white text-slate-900"
                   }`}
                 />
                 <button
@@ -344,7 +397,7 @@ export function TemplateGalleryInspector({
                       key={p.id}
                       type="button"
                       onClick={() => setStyle(p.style)}
-                      className="rounded-md bg-[#0568fd]/15 px-2 py-0.5 font-medium text-[#0568fd] hover:bg-[#0568fd]/25"
+                      className="rounded-md bg-[#0568fd]/12 px-2 py-0.5 font-medium text-[#0568fd] hover:bg-[#0568fd]/20"
                     >
                       {p.name}
                     </button>
@@ -354,47 +407,10 @@ export function TemplateGalleryInspector({
             </div>
           )}
 
-          {/* Horizontal Scrollable Category Filter Strip */}
-          <div
-            className={`studio-scroll flex shrink-0 items-center gap-1 overflow-x-auto pb-1 ${
-              isDark ? "studio-scroll-dark" : ""
-            }`}
-          >
-            <button
-              type="button"
-              onClick={() => setSelectedCategory("All")}
-              className={`shrink-0 rounded-lg px-2.5 py-1 text-[10.5px] font-medium whitespace-nowrap transition-colors ${
-                selectedCategory === "All"
-                  ? "bg-[#0568fd] text-white"
-                  : isDark
-                    ? "bg-white/[0.06] text-zinc-300 hover:bg-white/[0.1]"
-                    : "bg-white text-black/70 ring-1 ring-black/8 hover:text-[#0b0b0b]"
-              }`}
-            >
-              All ({CAPTION_TEMPLATES.length})
-            </button>
-            {CAPTION_TEMPLATE_CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={`shrink-0 rounded-lg px-2.5 py-1 text-[10.5px] font-medium whitespace-nowrap transition-colors ${
-                  selectedCategory === cat
-                    ? "bg-[#0568fd] text-white"
-                    : isDark
-                      ? "bg-white/[0.06] text-zinc-300 hover:bg-white/[0.1]"
-                      : "bg-white text-black/70 ring-1 ring-black/8 hover:text-[#0b0b0b]"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-
           {/* 2-Column Scrollable Visual Template Specimen Grid */}
           <div
             data-testid="template-cards-grid"
-            className={`studio-scroll grid min-h-0 flex-1 grid-cols-2 content-start gap-2 overflow-y-auto overflow-x-hidden pr-0.5 ${
+            className={`studio-scroll grid min-h-0 flex-1 grid-cols-2 content-start gap-2.5 overflow-y-auto overflow-x-hidden pr-0.5 ${
               isDark ? "studio-scroll-dark" : ""
             }`}
           >
@@ -419,9 +435,14 @@ export function TemplateGalleryInspector({
                         capitalize: Boolean(tpl.capitalize),
                         textColor: tpl.textColor,
                         highlightColor: tpl.highlightColor,
+                        lineSpacing: undefined,
+                        wordSpacingPx: undefined,
+                        letterSpacingEm: undefined,
                         dropShadow: undefined,
                         glow: undefined,
                         stroke: undefined,
+                        strokeWidthRatio: undefined,
+                        strokeColor: undefined,
                         shine: undefined,
                       })
                     }
@@ -433,81 +454,66 @@ export function TemplateGalleryInspector({
                     }}
                     data-testid={`preset-${tpl.id}`}
                     style={{ background: getTemplateBackdropCss(tpl) }}
-                    className={`relative flex aspect-[16/11] w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl border px-2 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-all duration-150 ${
+                    className={`relative flex aspect-[16/10] w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl border text-center transition-all duration-150 ${
                       active
-                        ? "border-[#0568fd] ring-2 ring-[#0568fd]/45"
-                        : "border-white/10 hover:-translate-y-px hover:border-[#0568fd]/65"
+                        ? "border-[#0568fd] ring-2 ring-[#0568fd]/40"
+                        : isDark
+                          ? "border-white/10 hover:-translate-y-0.5 hover:border-white/30"
+                          : "border-black/10 hover:-translate-y-0.5 hover:border-[#0568fd]/50"
                     }`}
                   >
                     <CaptionTemplateThumb template={tpl} size="compact" />
 
-                    {/* Top-right favorite star/heart */}
+                    {/* Hover Favorite Button */}
                     <button
                       type="button"
                       onClick={(e) => toggleFavorite(e, tpl.id)}
                       aria-label={`Favorite ${tpl.name}`}
-                      className={`absolute top-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/55 text-white transition-opacity ${
-                        isFav ? "opacity-100" : "opacity-0 group-hover:opacity-90"
+                      className={`absolute top-1.5 left-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-black/55 text-white transition-opacity ${
+                        isFav ? "opacity-100" : "opacity-0 group-hover:opacity-95"
                       }`}
                     >
                       <Heart
                         className={`h-2.5 w-2.5 ${
-                          isFav ? "fill-rose-500 text-rose-500" : "text-white/80"
+                          isFav ? "fill-rose-500 text-rose-500" : "text-white/85"
                         }`}
                       />
                     </button>
 
                     {active && (
-                      <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#0568fd] text-white shadow">
+                      <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#0568fd] text-white shadow">
                         <Check className="h-2.5 w-2.5 stroke-[3]" />
                       </span>
                     )}
                   </div>
 
-                  <div className="mt-1 flex items-center justify-between gap-1 px-0.5">
-                    <span
-                      className={`truncate text-[10.5px] font-medium ${
-                        active ? "text-[#0568fd]" : ""
-                      }`}
-                    >
-                      {tpl.name}
-                    </span>
-                    {tpl.badge ? (
-                      <span
-                        className={`shrink-0 rounded px-1 py-0.2 text-[8.5px] font-semibold uppercase ${
-                          tpl.badge === "Viral"
-                            ? "bg-amber-500/20 text-amber-500"
-                            : tpl.badge === "Popular"
-                              ? "bg-[#0568fd]/15 text-[#0568fd]"
-                              : tpl.badge === "New"
-                                ? "bg-emerald-500/15 text-emerald-500"
-                                : "bg-zinc-500/15 text-zinc-400"
-                        }`}
-                      >
-                        {tpl.badge}
-                      </span>
-                    ) : (
-                      <span className="shrink-0 font-mono text-[9px] opacity-40">
-                        {tpl.fontWeight}
-                      </span>
-                    )}
-                  </div>
+                  <span
+                    className={`mt-1.5 truncate px-0.5 text-[11px] font-medium ${
+                      active
+                        ? "text-[#0568fd]"
+                        : isDark
+                          ? "text-zinc-300"
+                          : "text-slate-700"
+                    }`}
+                  >
+                    {tpl.name}
+                  </span>
 
-                  {/* Inline animation variant selector (FluxoCut-style) when template has variants */}
+                  {/* Animation variant selector when template offers choices */}
                   {active && tpl.animationVariants && tpl.animationVariants.length > 0 && (
                     <select
                       aria-label={`${tpl.name} animation variant`}
                       value={style.animationOverride ?? tpl.defaultAnimationVariant ?? tpl.animationVariants[0]}
                       onChange={(e) => setStyle({ animationOverride: e.target.value })}
-                      className={`mt-1 h-6 w-full rounded-md border px-1.5 text-[10px] outline-none ${
+                      className={`mt-1 h-6 w-full rounded-lg border px-1.5 text-[10px] outline-none ${
                         isDark
                           ? "border-white/15 bg-black/50 text-zinc-200"
-                          : "border-black/15 bg-white text-zinc-900"
+                          : "border-slate-200 bg-slate-50 text-slate-800"
                       }`}
                     >
                       {tpl.animationVariants.map((v) => (
                         <option key={v} value={v}>
-                          Anim: {v}
+                          {v}
                         </option>
                       ))}
                     </select>
@@ -516,22 +522,6 @@ export function TemplateGalleryInspector({
               );
             })}
           </div>
-
-          {/* Bottom Search Input */}
-          <label className="relative shrink-0">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 opacity-50" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={`Search ${CAPTION_TEMPLATES.length} styles (mrbeast, script, stairs)...`}
-              className={`w-full rounded-xl border py-2 pl-8 pr-3 text-[11.5px] outline-none ${
-                isDark
-                  ? "border-white/10 bg-[#0b0d0f] text-white placeholder:text-zinc-500 focus:border-[#0568fd]"
-                  : "border-black/10 bg-white text-zinc-900 placeholder:text-zinc-400 focus:border-[#0568fd]"
-              }`}
-            />
-          </label>
         </div>
       ) : (
         <div
@@ -564,6 +554,8 @@ export function TemplateGalleryInspector({
                   dropShadow: undefined,
                   glow: undefined,
                   stroke: undefined,
+                  strokeWidthRatio: undefined,
+                  strokeColor: undefined,
                   shine: undefined,
                 })
               }
@@ -587,10 +579,10 @@ export function TemplateGalleryInspector({
               value={fontSearch}
               onChange={(e) => setFontSearch(e.target.value)}
               placeholder="Filter fonts (Luckiest, Script, Serif...)"
-              className={`h-7 w-full rounded-lg border px-2.5 text-[11px] outline-none ${
+              className={`h-8 w-full rounded-xl border px-2.5 text-[11.5px] outline-none ${
                 isDark
-                  ? "border-white/10 bg-black/30 text-white"
-                  : "border-black/10 bg-white text-zinc-900"
+                  ? "border-white/[0.08] bg-[#0a0c10] text-white"
+                  : "border-slate-200 bg-slate-50 text-slate-900 focus:border-[#0568fd] focus:bg-white"
               }`}
             />
             <select
@@ -600,8 +592,8 @@ export function TemplateGalleryInspector({
               onChange={(e) => setStyle({ fontKey: e.target.value })}
               className={`h-8 w-full rounded-xl border px-2.5 text-[12px] outline-none ${
                 isDark
-                  ? "border-white/12 bg-black/35 text-white"
-                  : "border-black/12 bg-white text-zinc-900"
+                  ? "border-white/[0.08] bg-white/[0.04] text-white"
+                  : "border-slate-200 bg-slate-50 text-slate-900"
               }`}
             >
               {filteredFonts.map((f) => (
@@ -630,10 +622,7 @@ export function TemplateGalleryInspector({
           <div className="grid grid-cols-2 gap-2.5">
             <div>
               <div className="flex justify-between text-[11px]">
-                <span className="opacity-80">Y Pos</span>
-                <span className="font-mono font-semibold text-[#0568fd]">
-                  {style.verticalPositionPercent}%
-                </span>
+                <span className="opacity-80">Vertical position</span>
               </div>
               <input
                 type="range"
@@ -651,10 +640,7 @@ export function TemplateGalleryInspector({
 
             <div>
               <div className="flex justify-between text-[11px]">
-                <span className="opacity-80">X Offset</span>
-                <span className="font-mono font-semibold text-[#0568fd]">
-                  {style.horizontalOffsetPercent ?? 0}%
-                </span>
+                <span className="opacity-80">Horizontal shift</span>
               </div>
               <input
                 type="range"
@@ -672,10 +658,7 @@ export function TemplateGalleryInspector({
 
           <div>
             <div className="flex justify-between text-[11px]">
-              <span className="font-medium opacity-80">Font scale</span>
-              <span className="font-mono font-semibold text-[#0568fd]">
-                {style.fontSizePercent.toFixed(1)}%
-              </span>
+              <span className="font-medium opacity-80">Text size</span>
             </div>
             <input
               type="range"
@@ -694,9 +677,7 @@ export function TemplateGalleryInspector({
           {/* Spacing Controls: Line / Word / Letter */}
           <div className="grid grid-cols-3 gap-2 text-[10.5px]">
             <div>
-              <span className="block opacity-75">
-                Line {(style.lineSpacing ?? activeTemplate?.lineSpacing ?? 1.28).toFixed(2)}
-              </span>
+              <span className="block opacity-75">Line gap</span>
               <input
                 type="range"
                 min={0.85}
@@ -708,9 +689,7 @@ export function TemplateGalleryInspector({
               />
             </div>
             <div>
-              <span className="block opacity-75">
-                Word +{style.wordSpacingPx ?? 0}px
-              </span>
+              <span className="block opacity-75">Word gap</span>
               <input
                 type="range"
                 min={0}
@@ -722,9 +701,7 @@ export function TemplateGalleryInspector({
               />
             </div>
             <div>
-              <span className="block opacity-75">
-                Track {(style.letterSpacingEm ?? activeTemplate?.letterSpacingEm ?? 0).toFixed(2)}em
-              </span>
+              <span className="block opacity-75">Letter gap</span>
               <input
                 type="range"
                 min={-0.06}
@@ -740,26 +717,25 @@ export function TemplateGalleryInspector({
           {/* Weight */}
           <div>
             <div className="mb-1 flex justify-between text-[11px]">
-              <span className="font-medium opacity-80">Weight</span>
-              <span className="font-mono text-[#0568fd]">{currentWeight}</span>
+              <span className="font-medium opacity-80">Text thickness</span>
             </div>
             <div
-              className={`grid grid-cols-6 gap-1 rounded-xl border p-1 font-mono text-[10.5px] ${
-                isDark ? "border-white/10 bg-black/25" : "border-black/10 bg-white"
+              className={`grid grid-cols-3 gap-1 rounded-xl border p-1 text-[10.5px] ${
+                isDark ? "border-white/[0.08] bg-black/25" : "border-slate-200/80 bg-slate-100/80"
               }`}
             >
               {WEIGHT_OPTIONS.map((w) => (
                 <button
-                  key={w}
+                  key={w.value}
                   type="button"
-                  onClick={() => setStyle({ fontWeight: w })}
+                  onClick={() => setStyle({ fontWeight: w.value })}
                   className={`rounded-lg py-1 font-medium transition-colors ${
-                    currentWeight === w
+                    currentWeight === w.value
                       ? "bg-[#0568fd] text-white"
                       : "opacity-65 hover:opacity-100"
                   }`}
                 >
-                  {w}
+                  {w.label}
                 </button>
               ))}
             </div>
@@ -776,8 +752,8 @@ export function TemplateGalleryInspector({
               onChange={(e) => setStyle({ animationOverride: e.target.value })}
               className={`h-8 w-full rounded-xl border px-2.5 text-[12px] outline-none ${
                 isDark
-                  ? "border-white/12 bg-black/35 text-white"
-                  : "border-black/12 bg-white text-zinc-900"
+                  ? "border-white/[0.08] bg-white/[0.04] text-white"
+                  : "border-slate-200 bg-slate-50 text-slate-900"
               }`}
             >
               {ANIMATION_OVERRIDE_OPTIONS.map((opt) => (
@@ -905,10 +881,10 @@ export function TemplateGalleryInspector({
                 onClick={item.onClick}
                 className={`flex items-center justify-between rounded-xl border px-2.5 py-1.5 font-medium transition-colors ${
                   item.checked
-                    ? "border-[#0568fd]/60 bg-[#0568fd]/12 text-[#0568fd]"
+                    ? "border-[#0568fd]/40 bg-[#0568fd]/10 text-[#0568fd]"
                     : isDark
-                      ? "border-white/10 bg-black/20 text-zinc-300"
-                      : "border-black/10 bg-white text-zinc-700"
+                      ? "border-white/[0.08] bg-white/[0.03] text-zinc-300"
+                      : "border-slate-200/80 bg-slate-50 text-slate-700 hover:bg-slate-100"
                 }`}
               >
                 <span className="inline-flex items-center gap-1 truncate">

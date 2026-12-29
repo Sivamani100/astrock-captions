@@ -74,47 +74,6 @@ export function checkRateLimit(options: {
   };
 }
 
-let dailySpendState = {
-  dayKey: new Date().toISOString().slice(0, 10),
-  totalSeconds: 0,
-};
-
-export function checkAndConsumeDailyBudget(
-  secondsToAdd: number,
-  dailyLimitSeconds = Number.parseInt(
-    process.env.DAILY_STT_LIMIT_SECONDS ?? "86400",
-    10
-  )
-): { allowed: boolean; usedSeconds: number; limitSeconds: number } {
-  const today = new Date().toISOString().slice(0, 10);
-  if (dailySpendState.dayKey !== today) {
-    dailySpendState = { dayKey: today, totalSeconds: 0 };
-  }
-  const safeLimit =
-    Number.isFinite(dailyLimitSeconds) && dailyLimitSeconds > 0
-      ? dailyLimitSeconds
-      : 86400;
-
-  if (dailySpendState.totalSeconds + secondsToAdd > safeLimit) {
-    return {
-      allowed: false,
-      usedSeconds: dailySpendState.totalSeconds,
-      limitSeconds: safeLimit,
-    };
-  }
-
-  dailySpendState.totalSeconds += Math.max(0, secondsToAdd);
-  return {
-    allowed: true,
-    usedSeconds: dailySpendState.totalSeconds,
-    limitSeconds: safeLimit,
-  };
-}
-
 export function __resetSecurityCountersForTests(): void {
   rateBuckets.clear();
-  dailySpendState = {
-    dayKey: new Date().toISOString().slice(0, 10),
-    totalSeconds: 0,
-  };
 }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PublicPageShell } from "@/components/site/PublicPageShell";
-import { SITE_CONFIG } from "@/config/site";
+import { buildPageMetadata, SITE_CONFIG } from "@/config/site";
 import { BLOG_AUTHORS, BLOG_POSTS, findAuthorBySlug } from "@/content/blog";
 
 export function generateStaticParams() {
@@ -17,10 +17,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const author = findAuthorBySlug(slug);
   if (!author) return { title: `Author | ${SITE_CONFIG.productName}` };
-  return {
+  return buildPageMetadata({
     title: `${author.name} · Author | ${SITE_CONFIG.productName}`,
     description: author.bio,
-  };
+    path: `/blog/author/${author.slug}`,
+  });
 }
 
 export default async function BlogAuthorPage({

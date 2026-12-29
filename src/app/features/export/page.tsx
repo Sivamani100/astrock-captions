@@ -6,20 +6,21 @@ import { HeroToolsVisual } from "@/components/site/VisualShowcaseBlocks";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: `Export 1080p Captioned MP4, SRT & WebVTT | ${SITE_CONFIG.productName}`,
+  title: `Export Captioned MP4, SRT & WebVTT | ${SITE_CONFIG.productName}`,
   description:
-    "Render and download 1080p H.264 MP4 videos with burned-in animated captions plus watermark-free UTF-8 .srt and WebVTT (.vtt) subtitle files.",
+    "Download captioned HD MP4 videos alongside watermark-free .srt, .vtt, and .txt files completely free.",
+  alternates: { canonical: "/features/export" },
 };
 
 export default function ExportFeaturePage() {
   return (
     <PublicPageShell
       eyebrow="Feature · Exports"
-      title="1080p Captioned MP4, SRT & WebVTT Downloads."
-      description="Export 1080p HD MP4 videos with burned-in word-timed captions right in your browser alongside clean UTF-8 .srt and .vtt subtitle files."
+      title="Free MP4 Video, SRT & WebVTT Downloads."
+      description="Export HD MP4 videos with captions burned in, or download clean subtitle files right in your browser — always watermark-free."
       heroImage="/asserts/card-emerald.jpg"
       heroSideVisual={<HeroToolsVisual />}
-      primaryCta={{ label: "Open App", href: "/app" }}
+      primaryCta={{ label: "Open Studio", href: "/app" }}
     >
       <JsonLd
         data={buildBreadcrumbJsonLd([
@@ -31,12 +32,11 @@ export default function ExportFeaturePage() {
       <div className="grid gap-4 md:grid-cols-2">
         <section className="rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6">
           <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-600">
-            Works Today
+            Free · No Watermark
           </span>
-          <h2 className="heading mt-3 text-[21px] text-[var(--color-fg)]">SRT &amp; WebVTT Files</h2>
+          <h2 className="heading mt-3 text-[21px] text-[var(--color-fg)]">SRT, WebVTT &amp; Text Files</h2>
           <p className="mt-2 text-[15px] text-[var(--color-fg-muted)]">
-            Millisecond formatting prevents invalid `1000 ms` rollovers even past 1 hour,
-            preserving Telugu, Hindi, and Tamil UTF-8 scripts cleanly.
+            Download clean subtitles ready for Premiere Pro, DaVinci Resolve, YouTube Studio, and HTML5 web players in Telugu, Hindi, Tamil, and English.
           </p>
           <div className="mt-4 flex flex-wrap gap-3 text-[13px] text-[var(--color-accent)]">
             <Link href="/tools/srt-to-vtt" className="underline">SRT to VTT</Link>
@@ -47,13 +47,11 @@ export default function ExportFeaturePage() {
 
         <section className="rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6">
           <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-600">
-            Works Today · 1080p HD
+            Free · Full HD
           </span>
-          <h2 className="heading mt-3 text-[21px] text-[var(--color-fg)]">Burned-In 1080p MP4 Render</h2>
+          <h2 className="heading mt-3 text-[21px] text-[var(--color-fg)]">Captioned MP4 Video Export</h2>
           <p className="mt-2 text-[15px] text-[var(--color-fg-muted)]">
-            Reuses our exact <code className="font-mono">renderCaption()</code> canvas
-            pipeline inside Studio to composite 1080p frames with your active template,
-            animations, and AAC audio straight in your browser.
+            Render 1080p or 720p MP4 videos with your chosen caption template, fonts, and animations burned straight into the video inside your browser.
           </p>
         </section>
       </div>

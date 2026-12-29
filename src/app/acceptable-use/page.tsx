@@ -5,53 +5,45 @@ import { PublicPageShell } from "@/components/site/PublicPageShell";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: `Acceptable Use Policy (Draft) | ${SITE_CONFIG.productName}`,
+  title: `Acceptable Use | ${SITE_CONFIG.productName}`,
   description:
-    "Rules prohibiting unlawful content, automated abuse, and circumvention of upload limits.",
+    "Guidelines for responsible and lawful use of Kaptions.in.",
+  alternates: { canonical: "/acceptable-use" },
 };
 
 export default function AcceptableUsePage() {
   return (
     <PublicPageShell
-      eyebrow="Legal (Draft)"
+      eyebrow="Policy"
       title="Acceptable Use Policy"
-      description={`Standards governing lawful use of ${SITE_CONFIG.productName}.`}
+      description={`Guidelines for using ${SITE_CONFIG.productName} (${SITE_CONFIG.domain}).`}
     >
       <DraftLegalBanner />
 
       <article className="space-y-6 rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 text-[15px] leading-relaxed text-[var(--color-fg-muted)] sm:p-10">
         <section className="space-y-2">
           <h2 className="heading text-[22px] text-[var(--color-fg)]">
-            1. Prohibited Content &amp; Activity
+            1. Responsible Use
           </h2>
           <ul className="list-disc space-y-2 pl-5">
-            <li>Child sexual exploitation or non-consensual intimate media.</li>
-            <li>
-              Audio/video uploaded without rights or speaker authorization where
-              required by law.
-            </li>
-            <li>
-              Automated scraping, flood requests against{" "}
-              <code className="font-mono">/api/transcribe</code>, or attempts to
-              bypass size/duration limits.
-            </li>
-            <li>Malware distribution, phishing payloads, or credential stuffing.</li>
+            <li>Do not process unlawful or non-consensual media.</li>
+            <li>Only caption recordings for which you hold rights or speaker permission.</li>
+            <li>Do not run automated scripts or abusive traffic against the website.</li>
           </ul>
         </section>
 
         <section className="space-y-2">
           <h2 className="heading text-[22px] text-[var(--color-fg)]">
-            2. Enforcement &amp; Reporting Abuse
+            2. Reporting Issues
           </h2>
           <p>
-            Violations may lead to rate limiting or access blocks once accounts
-            are active. Report suspected abuse via{" "}
+            You can report concerns anytime via{" "}
             <Link href="/contact" className="text-[var(--color-accent)] underline">
-              Contact Support
+              Contact
             </Link>{" "}
             or our{" "}
             <Link href="/grievance" className="text-[var(--color-accent)] underline">
-              Grievance Officer
+              Grievance Contact
             </Link>
             .
           </p>

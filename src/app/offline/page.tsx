@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Offline | KapnCut",
+  title: `Offline | ${SITE_CONFIG.productName}`,
   robots: { index: false, follow: false },
 };
 
 export default function OfflinePage() {
   return (
     <PublicPageShell
-      eyebrow="Network Offline"
+      eyebrow="Offline"
       title="Internet Connection Lost."
-      description="Speech-to-text transcription needs an active connection to /api/transcribe, though existing local subtitle tools work offline."
+      description="Speech recognition requires an active internet connection, while all subtitle tools continue working right in your browser."
     >
       <div className="flex flex-wrap gap-3">
         <Link
@@ -25,7 +26,7 @@ export default function OfflinePage() {
           href="/app"
           className="rounded-[14px] border border-[var(--color-line-strong)] bg-[var(--color-card)] px-5 py-3 text-[15px] font-medium text-[var(--color-fg)]"
         >
-          Open KapnCut App
+          Open Kaptions Studio
         </Link>
       </div>
     </PublicPageShell>

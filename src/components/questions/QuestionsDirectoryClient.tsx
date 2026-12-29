@@ -8,12 +8,12 @@ import { AEO_QUESTIONS, type QuestionGroup } from "@/content/questions";
 const GROUPS: readonly ("All" | QuestionGroup)[] = [
   "All",
   "How-To",
-  "Best Tool & Comparison",
-  "Pricing & Limits",
+  "Comparison",
+  "Free & Browser-Only",
   "Languages & Scripts",
   "Platforms",
   "Subtitle Formats",
-  "Privacy & Compliance",
+  "Privacy",
   "Troubleshooting",
 ];
 
@@ -43,7 +43,7 @@ export function QuestionsDirectoryClient() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter 100 questions (e.g. DPDP, Telugu, 500 MB, SRT, YouPI-PG)..."
+            placeholder="Filter questions (e.g. Telugu, SRT, MP4, privacy, free)..."
             data-testid="aeo-search-input"
             className="w-full rounded-[14px] border border-[var(--color-line-strong)] bg-[var(--color-bg)] py-3 pl-11 pr-4 text-[14px] text-[var(--color-fg)]"
           />

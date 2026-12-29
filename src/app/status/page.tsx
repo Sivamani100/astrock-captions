@@ -6,15 +6,16 @@ import { SITE_CONFIG } from "@/config/site";
 export const metadata: Metadata = {
   title: `System Status | ${SITE_CONFIG.productName}`,
   description:
-    "Live runtime probe of Captio health, speech-to-text configuration, and billing environment.",
+    "Live status check for Kaptions.in browser studio and caption generation.",
+  alternates: { canonical: "/status" },
 };
 
 export default function StatusPage() {
   return (
     <PublicPageShell
-      eyebrow="Runtime Health"
+      eyebrow="System Health"
       title="System Status"
-      description="Live check of /api/health, Sarvam Saaras v4 key configuration, and payment readiness."
+      description="Live status of Kaptions.in browser studio and speech recognition."
     >
       <StatusLiveCheck />
     </PublicPageShell>

@@ -132,6 +132,8 @@ type CaptionState = {
   ) => { ok: boolean; reason?: string };
   splitCaptionAtWord: (wordId: string) => void;
   mergeCaptionWithNext: (captionIndex: number) => void;
+  replaceWordMatches: (findText: string, replaceWith: string) => number;
+  shiftAllTimings: (deltaSeconds: number) => void;
   hasManualGroupingEdits: () => boolean;
   updateGroupingConfig: (
     patch: Partial<GroupingConfig>,
@@ -731,6 +733,59 @@ export const useCaptionStore = create<CaptionState>((set, get) => ({
           state.grouping,
           nextSplits,
           nextJoins
+        ),
+      };
+    }),
+
+  replaceWordMatches: (findText, replaceWith) => {
+    const query = findText.trim();
+    if (!query) return 0;
+    const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(escaped, "gi");
+    const replacement = replaceWith;
+
+    let count = 0;
+    const state = get();
+    const nextWords = state.words.map((w) => {
+      if (!regex.test(w.text)) return w;
+      regex.lastIndex = 0;
+      const updated = w.text.replace(regex, replacement).trim();
+      count += 1;
+      return updated ? { ...w, text: updated } : w;
+    });
+
+    if (count > 0) {
+      set({
+        words: nextWords,
+        captions: deriveCaptions(
+          nextWords,
+          state.grouping,
+          state.forcedSplits,
+          state.forcedJoins
+        ),
+      });
+    }
+    return count;
+  },
+
+  shiftAllTimings: (deltaSeconds) =>
+    set((state) => {
+      if (!Number.isFinite(deltaSeconds) || deltaSeconds === 0) return state;
+      const nextWords = state.words.map((w) => {
+        const start = Math.max(0, Number((w.start + deltaSeconds).toFixed(3)));
+        const end = Math.max(
+          start + 0.01,
+          Number((w.end + deltaSeconds).toFixed(3))
+        );
+        return { ...w, start, end };
+      });
+      return {
+        words: nextWords,
+        captions: deriveCaptions(
+          nextWords,
+          state.grouping,
+          state.forcedSplits,
+          state.forcedJoins
         ),
       };
     }),

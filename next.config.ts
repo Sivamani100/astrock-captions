@@ -4,14 +4,13 @@ const isDev = process.env.NODE_ENV !== "production";
 
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${isDev ? "'unsafe-eval'" : "'wasm-unsafe-eval'"} https://checkout.razorpay.com blob:`,
+  `script-src 'self' 'unsafe-inline' ${isDev ? "'unsafe-eval'" : "'wasm-unsafe-eval'"} blob:`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://lh3.googleusercontent.com https://*.supabase.co",
+  "img-src 'self' data: blob:",
   "font-src 'self' data:",
   "media-src 'self' blob: data:",
   "worker-src 'self' blob:",
-  "connect-src 'self' blob: https://*.supabase.co wss://*.supabase.co https://api.sarvam.ai https://checkout.razorpay.com",
-  "frame-src https://api.razorpay.com https://checkout.razorpay.com",
+  "connect-src 'self' blob: https://api.sarvam.ai",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

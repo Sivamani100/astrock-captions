@@ -7,73 +7,43 @@ import {
   MAX_KEYTERMS,
 } from "@/config/limits";
 import {
-  checkAndConsumeDailyBudget,
   checkRateLimit,
   getClientIp,
   isValidRiffWave,
 } from "@/lib/security";
-import { getEffectiveAccountQuota } from "@/lib/billing/fulfill";
-import { createClient, getVerifiedUserClaims } from "@/lib/supabase/server";
 import type { LanguageCode, TranscriptionMode } from "@/types/caption";
-
-async function checkUserQuota(userId: string): Promise<{ allowed: boolean; remainingSeconds: number }> {
-  try {
-    const supabase = await createClient();
-    const quota = await getEffectiveAccountQuota(supabase, userId);
-    return { allowed: quota.remainingSeconds > 0, remainingSeconds: quota.remainingSeconds };
-  } catch {
-    return { allowed: true, remainingSeconds: 120 };
-  }
-}
-
-async function recordTranscriptionUsage(params: {
-  userId: string;
-  chunkIndex: number;
-  audioSeconds: number;
-  languageCode: string;
-  mode: string;
-  isMock: boolean;
-  status: "succeeded" | "failed";
-  latencyMs?: number;
-  errorMessage?: string;
-}) {
-  try {
-    const supabase = await createClient();
-    const { data: job } = await supabase
-      .from("transcription_jobs")
-      .insert({
-        user_id: params.userId,
-        chunk_index: params.chunkIndex,
-        audio_seconds: Number(params.audioSeconds.toFixed(3)),
-        language_code: params.languageCode,
-        mode: params.mode,
-        is_mock: params.isMock,
-        status: params.status,
-        latency_ms: params.latencyMs ?? null,
-        error_message: params.errorMessage ?? null,
-      })
-      .select("id")
-      .maybeSingle();
-
-    if (params.status === "succeeded" && !params.isMock) {
-      await supabase.from("usage_ledger").insert({
-        user_id: params.userId,
-        job_id: job?.id ?? null,
-        delta_seconds: Math.max(1, Math.round(params.audioSeconds)),
-        reason: "transcribe_chunk",
-      });
-    }
-  } catch {
-    // Non-blocking telemetry
-  }
-}
 
 export const runtime = "nodejs";
 
 const SARVAM_STT_URL = "https://api.sarvam.ai/speech-to-text";
 
 const ModeSchema = z.enum(["translit", "codemix", "transcribe"]);
-const LanguageSchema = z.enum(["unknown", "te-IN", "hi-IN", "ta-IN", "en-IN"]);
+const LanguageSchema = z.enum([
+  "unknown",
+  "te-IN",
+  "hi-IN",
+  "ta-IN",
+  "en-IN",
+  "kn-IN",
+  "ml-IN",
+  "mr-IN",
+  "bn-IN",
+  "gu-IN",
+  "pa-IN",
+  "od-IN",
+  "as-IN",
+  "ur-IN",
+  "ne-IN",
+  "kok-IN",
+  "ks-IN",
+  "sd-IN",
+  "sa-IN",
+  "sat-IN",
+  "mni-IN",
+  "brx-IN",
+  "mai-IN",
+  "doi-IN",
+]);
 const KeytermsArraySchema = z
   .array(
     z
@@ -147,7 +117,7 @@ function readWavDurationSeconds(bytes: Uint8Array): number | null {
 
 const MOCK_SENTENCES: Record<
   TranscriptionMode,
-  Record<LanguageCode, string[][]>
+  Partial<Record<LanguageCode, string[][]>>
 > = {
   translit: {
     unknown: [
@@ -169,6 +139,46 @@ const MOCK_SENTENCES: Record<
     "en-IN": [
       ["Welcome", "to", "the", "video", "caption", "engine", "demo", "in", "Indian", "English."],
       ["Every", "word", "appears", "in", "sync", "with", "the", "spoken", "audio", "track."],
+    ],
+    "kn-IN": [
+      ["Namaskara,", "ee", "video", "dalli", "Kannada", "captions", "sync", "naavu", "nodona."],
+      ["Prati", "pada", "correct", "samayakke", "highlight", "aaguttade."],
+    ],
+    "ml-IN": [
+      ["Namaskaram,", "ee", "videoyil", "Malayalam", "captions", "sync", "nokkam."],
+      ["Ella", "vakkukalum", "krithya", "samayathu", "highlight", "aakum."],
+    ],
+    "mr-IN": [
+      ["Namaskar,", "ya", "video", "madhe", "Marathi", "captions", "sync", "kase", "kaam", "kartaat", "pahuya."],
+      ["Pratyek", "shabd", "barobar", "velavar", "highlight", "hoto."],
+    ],
+    "bn-IN": [
+      ["Nomoshkar,", "ei", "video", "te", "Bangla", "captions", "kivabe", "sync", "hoy", "dekhun."],
+      ["Protiti", "shobdo", "ekdom", "sothik", "somoye", "highlight", "hobe."],
+    ],
+    "gu-IN": [
+      ["Namaste,", "aa", "video", "ma", "Gujarati", "captions", "kevi", "rite", "sync", "thay", "che", "joiye."],
+      ["Darek", "shabd", "ekdam", "sacha", "samaye", "highlight", "thashe."],
+    ],
+    "pa-IN": [
+      ["Sat", "Sri", "Akal,", "es", "video", "vich", "Punjabi", "captions", "sync", "dekho."],
+      ["Har", "lafz", "bilkul", "sahi", "samay", "te", "highlight", "hovega."],
+    ],
+    "od-IN": [
+      ["Namaskar,", "ei", "video", "re", "Odia", "captions", "sync", "dekhiba."],
+      ["Prati", "shabda", "sathik", "samayare", "highlight", "haba."],
+    ],
+    "as-IN": [
+      ["Nomoskar,", "ei", "video", "tut", "Axomiya", "captions", "sync", "saok."],
+      ["Proti", "xobdo", "thik", "xomoyot", "highlight", "hobo."],
+    ],
+    "ur-IN": [
+      ["Assalamu", "Alaikum,", "is", "video", "mein", "Urdu", "captions", "sync", "dekhein."],
+      ["Har", "lafz", "bilkul", "durust", "waqt", "par", "highlight", "hoga."],
+    ],
+    "ne-IN": [
+      ["Namaste,", "yo", "video", "ma", "Nepali", "captions", "sync", "herau."],
+      ["Pratyek", "shabd", "thik", "samayama", "highlight", "hunchha."],
     ],
   },
   codemix: {
@@ -192,6 +202,42 @@ const MOCK_SENTENCES: Record<
       ["Welcome", "to", "the", "video", "caption", "engine", "demo", "in", "Indian", "English."],
       ["Every", "word", "appears", "in", "sync", "with", "the", "spoken", "audio", "track."],
     ],
+    "kn-IN": [
+      ["ಈ", "video", "ದಲ್ಲಿ", "Kannada", "ಮತ್ತು", "English", "captions", "perfect", "sync", "ನೋಡೋಣ."],
+      ["ಪ್ರತಿ", "word", "ಸರಿಯಾದ", "time", "ನಲ್ಲಿ", "highlight", "ಆಗುತ್ತದೆ."],
+    ],
+    "ml-IN": [
+      ["ഈ", "video", "യിൽ", "Malayalam", "ആൻഡ്", "English", "captions", "clean", "sync", "കാണാം."],
+      ["എല്ലാ", "word", "ഉം", "exact", "timing", "ൽ", "വരും."],
+    ],
+    "mr-IN": [
+      ["या", "video", "मध्ये", "Marathi", "आणि", "English", "captions", "perfect", "sync", "बघूया."],
+      ["प्रत्येक", "word", "अचूक", "time", "वर", "highlight", "होतो."],
+    ],
+    "bn-IN": [
+      ["এই", "video", "তে", "Bangla", "এবং", "English", "captions", "perfect", "sync", "হবে।"],
+      ["প্রতিটি", "word", "সঠিক", "time", "এ", "highlight", "হবে।"],
+    ],
+    "gu-IN": [
+      ["આ", "video", "માં", "Gujarati", "અને", "English", "captions", "perfect", "sync", "જુઓ."],
+      ["દરેક", "word", "સાચા", "time", "પર", "highlight", "થશે."],
+    ],
+    "pa-IN": [
+      ["ਇਸ", "video", "ਵਿੱਚ", "Punjabi", "ਅਤੇ", "English", "captions", "sync", "ਵੇਖੋ।"],
+      ["ਹਰ", "word", "ਸਹੀ", "time", "ਤੇ", "highlight", "ਹੋਵੇਗਾ।"],
+    ],
+    "od-IN": [
+      ["ଏହି", "video", "ରେ", "Odia", "ଏବଂ", "English", "captions", "clean", "sync", "ଦେଖନ୍ତୁ।"],
+      ["ପ୍ରତି", "word", "ସଠିକ୍", "time", "ରେ", "ଆସିବ।"],
+    ],
+    "as-IN": [
+      ["এই", "video", "টোত", "Assamese", "আৰু", "English", "captions", "clean", "sync", "চাওক।"],
+      ["প্ৰতিটো", "word", "সঠিক", "time", "ত", "আহিব।"],
+    ],
+    "ur-IN": [
+      ["اس", "video", "میں", "Urdu", "اور", "English", "captions", "perfect", "sync", "دیکھیں۔"],
+      ["ہر", "word", "صحیح", "time", "پر", "highlight", "ہوگا۔"],
+    ],
   },
   transcribe: {
     unknown: [
@@ -214,6 +260,42 @@ const MOCK_SENTENCES: Record<
       ["Welcome", "to", "the", "video", "caption", "engine", "demo", "in", "Indian", "English."],
       ["Every", "word", "appears", "in", "sync", "with", "the", "spoken", "audio", "track."],
     ],
+    "kn-IN": [
+      ["ನಮಸ್ಕಾರ,", "ಈ", "ವೀಡಿಯೊದಲ್ಲಿ", "ಕನ್ನಡ", "ಶೀರ್ಷಿಕೆಗಳು", "ಹೇಗೆ", "ಕೆಲಸ", "ಮಾಡುತ್ತವೆ", "ನೋಡೋಣ."],
+      ["ಪ್ರತಿ", "ಪದವು", "ಸರಿಯಾದ", "ಸಮಯಕ್ಕೆ", "ಹೈಲೈಟ್", "ಆಗುತ್ತದೆ."],
+    ],
+    "ml-IN": [
+      ["നമസ്കാരം,", "ഈ", "വീഡിയോയിൽ", "മലയാളം", "അടിക്കുറിപ്പുകൾ", "കൃത്യമായി", "കാണാം."],
+      ["ഓരോ", "വാക്കും", "കൃത്യസമയത്ത്", "സ്ക്രീനിൽ", "തെളിയും."],
+    ],
+    "mr-IN": [
+      ["नमस्कार,", "या", "व्हिडिओमध्ये", "मराठी", "कॅप्शन", "कसे", "दिसतात", "ते", "पाहूया."],
+      ["प्रत्येक", "शब्द", "अचूक", "वेळेवर", "दिसतो."],
+    ],
+    "bn-IN": [
+      ["নমস্কার,", "এই", "ভিডিওতে", "বাংলা", "ক্যাপশন", "কীভাবে", "কাজ", "করে", "দেখুন।"],
+      ["প্রতিটি", "শব্দ", "সঠিক", "সময়ে", "হাইলাইট", "হবে।"],
+    ],
+    "gu-IN": [
+      ["નમસ્તે,", "આ", "વીડિયોમાં", "ગુજરાતી", "કૅપ્શન", "કેવી", "રીતે", "ચાલે", "છે", "તે", "જુઓ."],
+      ["દરેક", "શબ્દ", "સાચા", "સમયે", "દેખાશે."],
+    ],
+    "pa-IN": [
+      ["ਸਤ", "ਸ੍ਰੀ", "ਅਕਾਲ,", "ਇਸ", "ਵੀਡੀਓ", "ਵਿੱਚ", "ਪੰਜਾਬੀ", "ਕੈਪਸ਼ਨ", "ਵੇਖੋ।"],
+      ["ਹਰ", "ਸ਼ਬਦ", "ਸਹੀ", "ਸਮੇਂ", "ਤੇ", "ਦਿਖਾਈ", "ਦੇਵੇਗਾ।"],
+    ],
+    "od-IN": [
+      ["ନମସ୍କାର,", "ଏହି", "ଭିଡିଓରେ", "ଓଡ଼ିଆ", "କ୍ୟାପସନ୍", "କିପରି", "କାମ", "କରେ", "ଦେଖନ୍ତୁ।"],
+      ["ପ୍ରତିଟି", "ଶବ୍ଦ", "ସଠିକ୍", "ସମୟରେ", "ଦେଖାଯିବ।"],
+    ],
+    "as-IN": [
+      ["নমস্কাৰ,", "এই", "ভিডিঅ’টোত", "অসমীয়া", "কেপচন", "কেনেকৈ", "কাম", "কৰে", "চাওক।"],
+      ["প্ৰতিটো", "শব্দ", "সঠিক", "সময়ত", "দেখা", "যাব।"],
+    ],
+    "ur-IN": [
+      ["السلام", "علیکم،", "اس", "ویڈیو", "میں", "اردو", "کیپشنز", "ملاحظہ", "کریں۔"],
+      ["ہر", "لفظ", "بالکل", "صحیح", "وقت", "پر", "نمایاں", "ہوگا۔"],
+    ],
   },
 };
 
@@ -225,7 +307,8 @@ function buildMockTranscription(options: {
   keyterms: string[];
 }) {
   const { chunkIndex, durationSeconds, mode, languageCode, keyterms } = options;
-  const banks = MOCK_SENTENCES[mode][languageCode];
+  const modeBanks = MOCK_SENTENCES[mode];
+  const banks = modeBanks[languageCode] ?? modeBanks.unknown ?? [["Caption", "sync", "test."]];
   const baseWords = [...(banks[chunkIndex % banks.length] ?? banks[0] ?? [])];
   if (keyterms.length > 0 && chunkIndex === 0) {
     const firstTerm = keyterms[0];
@@ -396,7 +479,7 @@ export async function POST(request: Request) {
         error: {
           code: "invalid_request_error",
           message:
-            "Invalid language_code. Allowed values: unknown, te-IN, hi-IN, ta-IN, en-IN.",
+            "Unsupported language_code. Please pick Auto or one of the 23 supported Sarvam languages.",
           retryable: false,
         },
       },
@@ -491,20 +574,9 @@ export async function POST(request: Request) {
       ? Number.parseInt(chunkIndexRaw, 10)
       : 0;
 
-  let authenticatedUserId: string | null = null;
-  try {
-    const claims = await getVerifiedUserClaims();
-    authenticatedUserId = claims?.sub ?? null;
-  } catch {
-    authenticatedUserId = null;
-  }
-
-  const rateKey = authenticatedUserId
-    ? `stt:user:${authenticatedUserId}`
-    : `stt:ip:${getClientIp(request)}`;
   const rateCheck = checkRateLimit({
-    key: rateKey,
-    maxRequests: 60,
+    key: `stt:ip:${getClientIp(request)}`,
+    maxRequests: 300,
     windowMs: 60_000,
   });
   if (!rateCheck.allowed) {
@@ -512,7 +584,7 @@ export async function POST(request: Request) {
       {
         error: {
           code: "rate_limited",
-          message: "Too many transcription chunk requests. Please wait a moment and retry.",
+          message: "Too many transcription requests at once. Please wait a moment and retry.",
           retryable: true,
         },
       },
@@ -523,61 +595,12 @@ export async function POST(request: Request) {
     );
   }
 
-  if (authenticatedUserId && process.env.MOCK_STT !== "true") {
-    const quota = await checkUserQuota(authenticatedUserId);
-    if (!quota.allowed) {
-      return NextResponse.json(
-        {
-          error: {
-            code: "quota_exhausted",
-            message:
-              "Monthly caption minute limit reached on your current plan. Check /app/usage or /pricing.",
-            retryable: false,
-          },
-        },
-        { status: 402 }
-      );
-    }
-  }
-
-  if (process.env.MOCK_STT !== "true") {
-    const budget = checkAndConsumeDailyBudget(wavDuration);
-    if (!budget.allowed) {
-      return NextResponse.json(
-        {
-          error: {
-            code: "daily_budget_exceeded",
-            message:
-              "Daily speech-to-text safety cap reached. Please retry tomorrow or contact support.",
-            retryable: false,
-          },
-        },
-        { status: 429 }
-      );
-    }
-  }
-
-  const startedAt = Date.now();
-
   if (process.env.MOCK_STT === "true") {
     const durationHintRaw = formData.get("chunk_duration");
     const parsedHint =
       typeof durationHintRaw === "string" ? Number.parseFloat(durationHintRaw) : NaN;
     const durationSeconds =
       wavDuration ?? (Number.isFinite(parsedHint) && parsedHint > 0 ? parsedHint : 6);
-
-    if (authenticatedUserId) {
-      void recordTranscriptionUsage({
-        userId: authenticatedUserId,
-        chunkIndex,
-        audioSeconds: durationSeconds,
-        languageCode: langResult.data,
-        mode: modeResult.data,
-        isMock: true,
-        status: "succeeded",
-        latencyMs: Date.now() - startedAt,
-      });
-    }
 
     return NextResponse.json(
       buildMockTranscription({
@@ -714,19 +737,6 @@ export async function POST(request: Request) {
       },
       { status: 502 }
     );
-  }
-
-  if (authenticatedUserId) {
-    void recordTranscriptionUsage({
-      userId: authenticatedUserId,
-      chunkIndex,
-      audioSeconds: wavDuration ?? 10,
-      languageCode: langResult.data,
-      mode: modeResult.data,
-      isMock: false,
-      status: "succeeded",
-      latencyMs: Date.now() - startedAt,
-    });
   }
 
   return NextResponse.json({

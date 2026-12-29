@@ -2,11 +2,11 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, Volume2 } from "lucide-react";
+import { formatDuration } from "@/engine/validate";
 import { useCaptionStore } from "@/store/captionStore";
 
 export function ChunkList({ isDark = false }: { isDark?: boolean } = {}) {
   const chunks = useCaptionStore((s) => s.chunks);
-  const audioOffsetSeconds = useCaptionStore((s) => s.audioOffsetSeconds);
   const [expanded, setExpanded] = useState(false);
 
   const chunkUrls = useMemo(() => {
@@ -44,17 +44,7 @@ export function ChunkList({ isDark = false }: { isDark?: boolean } = {}) {
       >
         <span className="flex items-center gap-2">
           <Volume2 className="h-4 w-4 text-[#0568fd]" />
-          Audio Chunks ({chunks.length})
-          {Math.abs(audioOffsetSeconds) > 0.01 && (
-            <span
-              className={`rounded px-1.5 py-0.5 text-[11px] ${
-                isDark ? "bg-zinc-800 text-zinc-400" : "bg-black/10 text-black/65"
-              }`}
-            >
-              Audio offset: {audioOffsetSeconds > 0 ? "+" : ""}
-              {audioOffsetSeconds.toFixed(3)}s aligned
-            </span>
-          )}
+          Audio Segments ({chunks.length})
         </span>
         {expanded ? (
           <ChevronDown className="h-4 w-4 opacity-50" />
@@ -85,18 +75,9 @@ export function ChunkList({ isDark = false }: { isDark?: boolean } = {}) {
                 }`}
               >
                 <span className={`font-semibold ${isDark ? "text-zinc-100" : "text-[#0b0b0b]"}`}>
-                  Chunk #{chunk.index + 1}
+                  Part {chunk.index + 1}
                 </span>
-                <span>Offset: {chunk.offset.toFixed(3)}s</span>
-                <span>Duration: {chunk.duration.toFixed(3)}s</span>
-                {chunk.rmsDb !== undefined && (
-                  <span className="text-zinc-500">Split RMS: {chunk.rmsDb} dBFS</span>
-                )}
-                {chunk.silentFallback && (
-                  <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] text-amber-300">
-                    Loud-cut fallback
-                  </span>
-                )}
+                <span className="opacity-70">{formatDuration(chunk.duration)}</span>
               </div>
               <audio
                 controls

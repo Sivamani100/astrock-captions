@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: `Free SRT / VTT to Plain Transcript (.txt) | ${SITE_CONFIG.productName}`,
   description:
     "Extract clean readable text scripts or timestamped transcripts from SRT and WebVTT files in browser.",
+  alternates: { canonical: "/tools/srt-to-txt" },
 };
 
 export default function SrtToTxtPage() {

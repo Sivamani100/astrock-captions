@@ -18,6 +18,7 @@ export const metadata: Metadata = {
   title: `Use Cases | ${SITE_CONFIG.productName}`,
   description:
     "Workflows for YouTube Shorts, Instagram Reels, Podcasts, Courses, and Marketing Teams.",
+  alternates: { canonical: "/use-cases" },
 };
 
 export default function UseCasesPage() {

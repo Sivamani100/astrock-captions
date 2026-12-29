@@ -11,8 +11,10 @@ export function ClearLocalDataButton() {
   const handleClear = () => {
     clearAll();
     try {
-      window.localStorage.removeItem("captio_theme");
-      window.localStorage.removeItem("captio_cookie_consent_v1");
+      window.localStorage.removeItem("kaptions_theme");
+      window.localStorage.removeItem("kaptions_cookie_consent_v1");
+      window.localStorage.removeItem("kaptions_template_favs_v1");
+      window.localStorage.removeItem("kaptions_custom_look_presets_v1");
     } catch {
       // ignore storage errors
     }
@@ -28,12 +30,12 @@ export function ClearLocalDataButton() {
         className="inline-flex items-center gap-2 rounded-[12px] border border-red-500/40 bg-red-500/10 px-4 py-2 text-[14px] font-medium text-red-500 hover:bg-red-500/20"
       >
         <Trash2 className="h-4 w-4" />
-        Clear Saved Drafts &amp; Browser Preferences Now
+        Clear Saved Projects &amp; Browser Preferences
       </button>
       {cleared && (
         <span className="inline-flex items-center gap-1.5 text-[13px] text-emerald-600">
           <CheckCircle2 className="h-4 w-4" />
-          Browser drafts &amp; preferences cleared
+          All local browser data cleared
         </span>
       )}
     </div>

@@ -5,34 +5,26 @@ import { SITE_CONFIG } from "@/config/site";
 export const metadata: Metadata = {
   title: `Changelog | ${SITE_CONFIG.productName}`,
   description:
-    "Verified engineering releases for the Video Caption Engine, free subtitle tools, and SaaS pages.",
+    "Product updates for Kaptions (Kaptions.in).",
+  alternates: { canonical: "/changelog" },
 };
 
 const RELEASES = [
   {
+    date: "29 December 2026",
+    version: "Kaptions.in · 100% Free & Browser-Only",
+    notes: [
+      "Launched Kaptions on Kaptions.in with completely free, unrestricted access.",
+      "Removed sign-up walls, cloud storage, and pricing tiers — all videos and saved projects stay directly in your browser.",
+      "Simplified controls across Studio for effortless captioning, styling, and MP4/SRT/VTT exports.",
+    ],
+  },
+  {
     date: "22 December 2026",
-    version: "v1.2 · SaaS Experience & Free Subtitle Tools",
+    version: "Studio Styles, MP4 Export & Subtitle Tools",
     notes: [
-      "Added native WebVTT (.vtt) download and local browser draft saving (/app) directly in Studio.",
-      "Launched standalone browser subtitle utilities: /tools/srt-to-vtt and /tools/srt-time-shifter.",
-      "Expanded marketing pages, Help Centre live search, DPDP-aware legal drafts, and live /status check.",
-    ],
-  },
-  {
-    date: "21 December 2026",
-    version: "v1.1 · Concat-Inspired Landing Page & Multi-Script Typography",
-    notes: [
-      "Built the public landing page pairing Bricolage Grotesque display headlines with custom visual gradients.",
-      "Added interactive script previews showing Roman, Mixed, and Native Telugu/Hindi/Tamil examples.",
-    ],
-  },
-  {
-    date: "20 December 2026",
-    version: "v1.0 · Core Word-Timed Video Caption Engine",
-    notes: [
-      "Launched local WORKERFS ffmpeg.wasm extraction (16 kHz mono PCM WAV) inside a dedicated Web Worker.",
-      "Added RMS quiet-window chunking under 30 s, Sarvam saaras:v4 integration with retry caching, and pure canvas rendering with Clean, Highlight, and 120 ms Pop styles.",
-      "Shipped inline word editing, caption split/merge, UTF-8 SRT export, and 40+ unit tests.",
+      "Added over 80 caption templates with live canvas preview and free MP4 video export.",
+      "Launched six free browser subtitle tools: SRT to VTT, VTT to SRT, Time Shifter, SRT to TXT, SRT Editor, and Merger.",
     ],
   },
 ] as const;
@@ -40,9 +32,9 @@ const RELEASES = [
 export default function ChangelogPage() {
   return (
     <PublicPageShell
-      eyebrow="Releases"
+      eyebrow="Updates"
       title="Changelog"
-      description="Recorded engineering milestones that are live and tested in this repository."
+      description="Recent updates to Kaptions Studio and browser subtitle tools."
     >
       <div className="space-y-4">
         {RELEASES.map((rel) => (

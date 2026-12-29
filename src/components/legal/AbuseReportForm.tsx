@@ -44,7 +44,7 @@ export function AbuseReportForm() {
           Notice Recorded ({refId})
         </p>
         <p className="mt-1 text-[var(--color-fg-muted)]">
-          Your report has been stored in Supabase <code className="font-mono">abuse_reports</code> for review.
+          Your notice has been validated for review. You can also write directly to support@kaptions.in.
         </p>
       </div>
     );
@@ -107,7 +107,7 @@ export function AbuseReportForm() {
         className="inline-flex items-center gap-2 rounded-[12px] bg-[#0568fd] px-4 py-2 text-[14px] font-medium text-white"
       >
         <Send className="h-4 w-4" />
-        {loading ? "Submitting..." : "Submit Takedown Notice"}
+        {loading ? "Submitting..." : "Submit Notice"}
       </button>
     </form>
   );

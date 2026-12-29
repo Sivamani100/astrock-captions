@@ -12,8 +12,7 @@ const CATEGORIES = [
   "Uploading",
   "Editing",
   "Exporting",
-  "Billing",
-  "Account & Privacy",
+  "Browser Privacy",
 ] as const;
 
 export function HelpSearchClient() {
@@ -52,7 +51,7 @@ export function HelpSearchClient() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search help articles (e.g. SRT, VTT, keyterms, rotation, 500 MB)..."
+            placeholder="Search help guides (e.g. SRT, VTT, Telugu, MP4, styles)..."
             data-testid="help-search-input"
             className="w-full rounded-[14px] border border-[var(--color-line-strong)] bg-[var(--color-bg)] py-3 pl-11 pr-4 text-[15px] text-[var(--color-fg)] focus:border-[var(--color-accent)] focus:outline-none"
           />

@@ -5,81 +5,70 @@ import { HeroSecurityShieldVisual } from "@/components/site/VisualShowcaseBlocks
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: `Security & OWASP Controls | ${SITE_CONFIG.productName}`,
+  title: `Privacy & Browser Safety | ${SITE_CONFIG.productName}`,
   description:
-    "Architecture, OWASP Top 10 / ASVS L2 controls, upload validation, rate limits, CSP/HSTS headers, RLS boundaries, and RFC 9116 security contact.",
+    "How Kaptions.in keeps your videos and saved projects in your browser with zero cloud saving and zero accounts.",
+  alternates: { canonical: "/security" },
 };
 
 export default function SecurityPage() {
   return (
     <PublicPageShell
-      eyebrow="Security & OWASP ASVS L2"
-      title="Where Every Byte Goes & How We Defend It."
-      description="Browser-isolated extraction, strict WAV/container verification, Postgres Row-Level Security, rate limits, and responsible disclosure."
+      eyebrow="Browser Safety"
+      title="Your Videos Stay in Your Browser."
+      description="No cloud saving, no user accounts, and no server-side video storage on Kaptions.in."
       heroImage="/asserts/visual-security.jpg"
       heroSideVisual={<HeroSecurityShieldVisual />}
-      primaryCta={{ label: "Review Canonical Facts", href: "/facts" }}
+      primaryCta={{ label: "Product Overview", href: "/facts" }}
       secondaryCta={{ label: "Privacy Policy", href: "/privacy" }}
     >
       <div className="grid gap-4 md:grid-cols-2">
         <section className="rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:p-8">
           <h2 className="heading text-[21px] text-[var(--color-fg)]">
-            1. Local Video &amp; Disguised-Upload Checks
+            1. Video Processing in Your Browser
           </h2>
           <p className="mt-2 text-[15px] leading-relaxed text-[var(--color-fg-muted)]">
-            Raw videos stay in browser memory (`WORKERFS` single-file extraction—zero
-            remote playlist fetches). Client container validation sniffs ISOBMFF/WebM
-            bytes, and <code className="font-mono">POST /api/transcribe</code> strictly
-            verifies binary <code className="font-mono">RIFF....WAVE</code> headers,
-            rejecting disguised non-WAV payloads, empty chunks, and chunks &gt;= 30 s
-            or &gt; 4 MB.
+            Your MP4, MOV, or WebM video stays strictly inside your browser tab.
+            Kaptions extracts audio locally on your device so large video files
+            never get uploaded to remote video storage.
           </p>
         </section>
 
         <section className="rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:p-8">
           <h2 className="heading text-[21px] text-[var(--color-fg)]">
-            2. Multi-Tenant Isolation &amp; Private Storage
+            2. Local Browser Drafts Only
           </h2>
           <p className="mt-2 text-[15px] leading-relaxed text-[var(--color-fg-muted)]">
-            All Supabase <code className="font-mono">public</code> tables and private{" "}
-            <code className="font-mono">exports</code>/<code className="font-mono">avatars</code>{" "}
-            buckets enforce Row-Level Security matching <code className="font-mono">(select auth.uid())</code>.
-            Client requests cannot escalate plan IDs, and admin views verify{" "}
-            <code className="font-mono">app_metadata.role = &apos;admin&apos;</code>{" "}
-            with optional strict MFA (<code className="font-mono">aal2</code>).
+            There is no cloud saving and no login system. When you save a project
+            draft, your captions are saved only inside your browser&apos;s local
+            storage on this device.
           </p>
         </section>
 
         <section className="rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:p-8">
           <h2 className="heading text-[21px] text-[var(--color-fg)]">
-            3. Cost Abuse, Rate Limits &amp; Subtitle Escaping
+            3. Clean &amp; Safe Subtitle Exports
           </h2>
           <p className="mt-2 text-[15px] leading-relaxed text-[var(--color-fg-muted)]">
-            Endpoints enforce per-IP and per-account rate limits (HTTP 429 +{" "}
-            <code className="font-mono">Retry-After</code>), daily speech-to-text budget
-            guardrails, server-side key isolation, and delimiter escaping blocking
-            injected <code className="font-mono">--&gt;</code> cue markers in exported
-            SRT/WebVTT files.
+            Exported `.srt`, `.vtt`, `.txt`, and `.mp4` files are generated cleanly
+            inside your browser with safe text formatting and zero watermarks.
           </p>
         </section>
 
         <section className="rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:p-8">
           <h2 className="heading text-[21px] text-[var(--color-fg)]">
-            4. Web Headers &amp; Vulnerability Disclosure
+            4. Security Contact
           </h2>
           <p className="mt-2 text-[15px] leading-relaxed text-[var(--color-fg-muted)]">
-            All routes serve strict Content Security Policy, HSTS,{" "}
-            <code className="font-mono">X-Content-Type-Options: nosniff</code>, and{" "}
-            <code className="font-mono">X-Frame-Options: DENY</code>. Report security
-            issues via{" "}
+            Report any security concern via{" "}
             <a href="/.well-known/security.txt" className="text-[var(--color-accent)] underline">
               /.well-known/security.txt
             </a>{" "}
-            ({SITE_CONFIG.needsInput.securityContact}). Review{" "}
+            or email {SITE_CONFIG.securityContact}. Read our{" "}
             <Link href="/privacy" className="text-[var(--color-accent)] underline">
               Privacy Policy
             </Link>{" "}
-            for CERT-In 6h / DPDP 72h incident duties.
+            for full details.
           </p>
         </section>
       </div>

@@ -7,18 +7,19 @@ import { SITE_CONFIG } from "@/config/site";
 export const metadata: Metadata = {
   title: `Caption Style Gallery | ${SITE_CONFIG.productName}`,
   description:
-    "Interactive preview of Clean, Highlight, and 120 ms Pop canvas presets with vertical placement and Indian language script rendering.",
+    "Try 120 clean, modern animated caption styles live in your browser across Telugu, Hindi, Tamil, and English on Kaptions.in.",
+  alternates: { canonical: "/templates" },
 };
 
 export default function TemplatesPage() {
   return (
     <PublicPageShell
       eyebrow="Style Gallery"
-      title="Test Every Canvas Preset Live."
-      description="Try Clean outline, Highlight yellow tracking, and 120 ms Pop animation across Telugu, Hindi, Tamil, and English scripts."
+      title="Test Every Caption Style Live."
+      description="Preview 120 clean, modern, and kinetic caption looks across Telugu, Hindi, Tamil, and English."
       heroImage="/asserts/card-emerald.jpg"
       heroSideVisual={<HeroPipelineVisual />}
-      primaryCta={{ label: "Open KapnCut App", href: "/app" }}
+      primaryCta={{ label: "Open Kaptions Studio", href: "/app" }}
     >
       <StyleGalleryClient />
     </PublicPageShell>

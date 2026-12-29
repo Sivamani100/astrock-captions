@@ -26,7 +26,7 @@ function downloadFile(content: string, filename: string, mime = "text/plain;char
 const SAMPLE_VTT = `WEBVTT
 
 00:00:01.000 --> 00:00:03.400
-Welcome to KapnCut Browser Studio.
+Welcome to Kaptions Studio.
 
 00:00:03.600 --> 00:00:06.100
 Telugu, Hindi and English captions stay in sync.`;
@@ -107,7 +107,7 @@ export function SrtToTxtTool() {
             onChange={(e) => setWithTimestamps(e.target.checked)}
             className="h-4 w-4 accent-[#0568fd]"
           />
-          Include `[HH:MM:SS.mmm]` timestamps
+          Include timestamps
         </label>
         <button
           type="button"

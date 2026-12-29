@@ -8,15 +8,16 @@ import { SITE_CONFIG } from "@/config/site";
 export const metadata: Metadata = {
   title: `Contact | ${SITE_CONFIG.productName}`,
   description:
-    "Contact Arkio Labs for support, billing help, bug reports, or privacy requests.",
+    "Contact the Kaptions team for help, feature suggestions, bug reports, or privacy questions.",
+  alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {
   return (
     <PublicPageShell
       eyebrow="Contact & Support"
-      title="Talk Directly With the Team."
-      description="Reach us for video caption troubleshooting, bug reports, billing inquiries, or data deletion notices."
+      title="Get in Touch."
+      description="Reach out for help with captions, bug reports, feature requests, or privacy questions."
       heroImage="/asserts/visual-security.jpg"
       heroSideVisual={<HeroSecurityShieldVisual />}
     >
@@ -25,53 +26,31 @@ export default function ContactPage() {
 
         <aside className="space-y-4 rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:p-8">
           <h2 className="heading text-[20px] text-[var(--color-fg)]">
-            Business &amp; Support Details
+            {SITE_CONFIG.productName} Details
           </h2>
-          <p className="text-[14px] text-[var(--color-fg-muted)]">
-            Required details for customer support and merchant verification are listed
-            below. Placeholders mark pending business inputs:
-          </p>
           <dl className="space-y-3 text-[14px]">
             <div>
-              <dt className="font-medium text-[var(--color-fg)]">Organization</dt>
-              <dd className="text-[var(--color-fg-muted)]">
-                {SITE_CONFIG.companyName} ({SITE_CONFIG.needsInput.legalEntity})
-              </dd>
+              <dt className="font-medium text-[var(--color-fg)]">Website</dt>
+              <dd className="text-[var(--color-fg-muted)]">{SITE_CONFIG.domain}</dd>
             </div>
             <div>
               <dt className="font-medium text-[var(--color-fg)]">Support Email</dt>
-              <dd className="text-[var(--color-fg-muted)]">
-                {SITE_CONFIG.needsInput.supportEmail}
-              </dd>
+              <dd className="text-[var(--color-fg-muted)]">{SITE_CONFIG.supportEmail}</dd>
             </div>
             <div>
-              <dt className="font-medium text-[var(--color-fg)]">Phone</dt>
-              <dd className="text-[var(--color-fg-muted)]">
-                {SITE_CONFIG.needsInput.supportPhone}
-              </dd>
-            </div>
-            <div>
-              <dt className="font-medium text-[var(--color-fg)]">Address</dt>
-              <dd className="text-[var(--color-fg-muted)]">
-                {SITE_CONFIG.needsInput.registeredAddress}
-              </dd>
-            </div>
-            <div>
-              <dt className="font-medium text-[var(--color-fg)]">Expected Reply Time</dt>
-              <dd className="text-[var(--color-fg-muted)]">
-                {SITE_CONFIG.needsInput.supportHours}
-              </dd>
+              <dt className="font-medium text-[var(--color-fg)]">Security Contact</dt>
+              <dd className="text-[var(--color-fg-muted)]">{SITE_CONFIG.securityContact}</dd>
             </div>
           </dl>
 
           <div className="border-t border-[var(--color-line)] pt-4 text-[13px] text-[var(--color-fg-muted)]">
-            Looking for quick fixes first? Check{" "}
+            Looking for quick answers? Visit{" "}
             <Link href="/troubleshooting" className="text-[var(--color-accent)] underline">
               Troubleshooting
             </Link>{" "}
             or{" "}
-            <Link href="/grievance" className="text-[var(--color-accent)] underline">
-              Grievance Officer details
+            <Link href="/help" className="text-[var(--color-accent)] underline">
+              Help Centre
             </Link>
             .
           </div>

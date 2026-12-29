@@ -8,7 +8,9 @@ describe("API health and contact routes", () => {
     expect(res.status).toBe(200);
     const data = await res.json();
     expect(data.status).toBe("ok");
-    expect(data.service).toBe("kapncut-engine");
+    expect(data.product).toBe("Kaptions");
+    expect(data.domain).toBe("Kaptions.in");
+    expect(data.service).toBe("kaptions-engine");
   });
 
   it("POST /api/contact validates valid and invalid submissions", async () => {

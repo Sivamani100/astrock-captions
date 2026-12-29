@@ -10,50 +10,38 @@ import { SITE_CONFIG } from "@/config/site";
 export const metadata: Metadata = {
   title: `Features | ${SITE_CONFIG.productName}`,
   description:
-    "Explore working auto-captions, Clean/Highlight/Pop canvas styles, inline word editing, SRT/VTT export, and planned burned-in MP4 features.",
+    "Explore Kaptions features: browser-only auto captions, 120 animated templates, inline editing, HD MP4 video export, and clean SRT/VTT files — all 100% free.",
+  alternates: { canonical: "/features" },
 };
 
 const FEATURE_CARDS = [
   {
-    status: "Works Today",
-    badge: "01 · Local Audio",
+    status: "Free & Unlimited",
+    badge: "01 · Browser Audio",
     image: "/asserts/visual-pipeline.jpg",
-    title: "Auto Captions with Word Timestamps",
-    body: "Extract 16 kHz PCM audio locally with ffmpeg.wasm, split cleanly at 20–28 s quiet pauses, and fetch word-level timings in Telugu, Hindi, Tamil, English, or Auto across Roman, Mixed, and Native scripts.",
+    title: "Automatic Word-Timed Captions",
+    body: "Drop any MP4, MOV, or WebM video and generate accurate word-timed captions in Auto, Telugu, Hindi, Tamil, or English across Roman, Mixed, and Native script styles.",
   },
   {
-    status: "Works Today",
-    badge: "02 · 60 FPS Canvas",
+    status: "120 Templates",
+    badge: "02 · Live Preview",
     image: "/asserts/card-indigo.jpg",
-    title: "Clean, Highlight & 120 ms Pop Canvas Styles",
-    body: "Pure renderCaption(ctx, caption, time, style, width, height) canvas renderer driving live playback at device pixel ratio with Telugu, Devanagari, Tamil, and Latin webfonts preloaded cleanly.",
+    title: "Clean, Highlight & Pop Styles",
+    body: "Preview captions live over your video with Clean, Highlight, Pop, glow, outline, shadow, and custom font styles — all unlocked for free.",
   },
   {
-    status: "Works Today",
-    badge: "03 · Word[] Truth",
+    status: "Simple Editor",
+    badge: "03 · Inline Editing",
     image: "/asserts/visual-tools.jpg",
-    title: "Inline Word Editor, Split & Merge",
-    body: "Click timestamps to seek immediately, edit misspelled words without changing timestamps, add or delete words cleanly, and warn before resetting manual line breaks when changing grouping rules.",
+    title: "Edit Words, Split & Merge Easily",
+    body: "Click timestamps to jump straight to any moment, fix spellings inline without losing timing, and split or merge caption lines in seconds.",
   },
   {
-    status: "Works Today",
-    badge: "04 · Zero Watermark",
+    status: "No Watermark",
+    badge: "04 · Clean Exports",
     image: "/asserts/card-emerald.jpg",
-    title: "SRT, WebVTT & Cloud Project Drafts",
-    body: "Download frame-accurate UTF-8 .srt and WebVTT (.vtt) files with zero watermarks, sync saved drafts under /app with Postgres RLS, and fix external subtitle files with /tools.",
-  },
-] as const;
-
-const PLANNED_SECTIONS = [
-  {
-    status: "Works Today",
-    title: "1080p Burned-In MP4 Video Export",
-    body: "Renders 1080p (or 720p) H.264 MP4 videos with your exact animated canvas captions and synchronized AAC audio directly in the browser.",
-  },
-  {
-    status: "Active Engine",
-    title: "YouPI-PG Direct UPI Billing & Quotas",
-    body: "Supports Free (₹0), Feel It (₹1), Week Pass (₹69), Editor plans, and stackable +120 min top-ups via direct UPI checkout and idempotent webhook/admin UTR reconciliation.",
+    title: "Captioned MP4, SRT, WebVTT & Text",
+    body: "Download ready-to-share HD MP4 videos with captions burned in, or export clean .srt, .vtt, and .txt files — saved drafts stay strictly in your browser.",
   },
 ] as const;
 
@@ -61,12 +49,12 @@ export default function FeaturesPage() {
   return (
     <PublicPageShell
       eyebrow="Capabilities"
-      title="Built for Accurate Sync, Not Empty Checklists."
-      description="Every feature marked Works Today runs end to end in Studio right now. Upcoming capabilities are clearly labeled."
+      title="Simple, Powerful Captions — 100% Free."
+      description="Every feature in Kaptions runs directly in your browser with no accounts, no cloud saving, no pricing, and no limits."
       heroImage="/asserts/visual-pipeline.jpg"
       heroSideVisual={<HeroPipelineVisual />}
-      primaryCta={{ label: "Open KapnCut App", href: "/app" }}
-      secondaryCta={{ label: "Test Style Presets", href: "/templates" }}
+      primaryCta={{ label: "Open Kaptions Studio", href: "/app" }}
+      secondaryCta={{ label: "Browse Style Gallery", href: "/templates" }}
     >
       <div className="space-y-8">
         <div className="grid gap-5 md:grid-cols-2">
@@ -106,37 +94,18 @@ export default function FeaturesPage() {
         </div>
 
         <GradientVisualBanner
-          eyebrow="Zero Video Upload Architecture"
-          title="Multi-script Indic & English captions straight in your browser tab."
-          description="Switch live between Roman (translit), Mixed (codemix), and Native script previews without waiting for 500 MB MP4 files to upload over slow data connections."
+          eyebrow="Browser-Only Privacy"
+          title="Multi-script Indic & English captions straight in your browser."
+          description="Switch cleanly between Roman, Mixed, and Native script previews without waiting for large videos to upload to a cloud server."
           image="/asserts/visual-languages.jpg"
           ctaLabel="Explore Language Guides"
           ctaHref="/languages/telugu"
           bullets={[
-            "Auto, Telugu (te-IN), Hindi (hi-IN), Tamil (ta-IN) & English (en-IN)",
-            "Up to 50 custom brand, guest, and slang keyterms",
-            "Device-pixel-ratio canvas with 120 ms Pop scaling",
+            "Auto, Telugu, Hindi, Tamil & English supported",
+            "Add custom names and brand words anytime",
+            "100% free with zero watermarks or restrictions",
           ]}
         />
-
-        <div className="grid gap-4 md:grid-cols-2">
-          {PLANNED_SECTIONS.map((item) => (
-            <section
-              key={item.title}
-              className="rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:p-7"
-            >
-              <span className="inline-flex rounded-full bg-[var(--color-bg-overlay)] px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--color-fg-muted)]">
-                {item.status}
-              </span>
-              <h2 className="heading mt-3 text-[20px] tracking-[-0.03em] text-[var(--color-fg)]">
-                {item.title}
-              </h2>
-              <p className="mt-1.5 text-[14.5px] leading-relaxed text-[var(--color-fg-muted)]">
-                {item.body}
-              </p>
-            </section>
-          ))}
-        </div>
 
         <div className="flex flex-wrap gap-3">
           <Link
@@ -149,7 +118,7 @@ export default function FeaturesPage() {
             href="/roadmap"
             className="rounded-[14px] border border-[var(--color-line-strong)] bg-[var(--color-card)] px-4 py-2.5 text-[14px] font-medium text-[var(--color-fg)] hover:bg-[var(--color-card-hover)]"
           >
-            View Public Roadmap
+            View Roadmap
           </Link>
         </div>
       </div>

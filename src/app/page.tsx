@@ -1,45 +1,56 @@
+import type { Metadata } from "next";
 import React from "react";
 import Link from "next/link";
 import {
   ArrowRight,
   Captions,
-  Check,
   Clock,
   FileText,
   Scissors,
   Sparkles,
 } from "lucide-react";
+import { AnimatedHeroSeconds } from "@/components/landing/AnimatedHeroSeconds";
 import { DitherWaveMark } from "@/components/landing/DitherWaveMark";
 import { FaqAccordion } from "@/components/landing/FaqAccordion";
 import { LanguageSpecsSection } from "@/components/landing/LanguagePreviewCard";
 import { StudioShowcaseFrame } from "@/components/landing/StudioShowcaseFrame";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
-import { buildSoftwareJsonLd, JsonLd } from "@/components/seo/JsonLd";
-import { PLAN_TIERS } from "@/config/plans";
+import {
+  buildOrganizationAndWebSiteJsonLd,
+  buildSoftwareJsonLd,
+  JsonLd,
+} from "@/components/seo/JsonLd";
+import { BRAND_ENTITY_SUMMARY, buildPageMetadata } from "@/config/site";
 import { FAQ_ITEMS } from "@/content/faq";
 import { USE_CASES } from "@/content/useCases";
 
-const KEY_STATS = [
+export const metadata: Metadata = buildPageMetadata({
+  title: "Kaptions: Free Browser Video Caption Generator (Kaptions.in)",
+  description: BRAND_ENTITY_SUMMARY,
+  path: "/",
+});
+
+const KEY_HIGHLIGHTS = [
   {
-    value: "16 kHz",
-    label: "Mono PCM WAV",
-    detail: "Extracted locally in a Web Worker using ffmpeg.wasm",
+    value: "100% Free",
+    label: "No Limits or Plans",
+    detail: "Everything is unlocked with no time caps, quotas, or paywalls",
   },
   {
-    value: "20–28 s",
-    label: "Pause-Split Chunks",
-    detail: "Cut at quietest RMS energy window, never over speech",
+    value: "Browser Only",
+    label: "Private by Design",
+    detail: "Your videos and saved drafts stay right on your device",
   },
   {
-    value: "3 Styles",
-    label: "Canvas Render Presets",
-    detail: "Clean outline, yellow Highlight, and 120 ms Pop scale",
+    value: "120 Styles",
+    label: "Live Caption Templates",
+    detail: "Clean minimal, glass pills, editorial serifs, and animated pop styles",
   },
   {
-    value: "0 MB",
-    label: "Video Left Browser",
-    detail: "Full MP4/MOV/WebM stays local; only <30 s audio is sent",
+    value: "No Watermark",
+    label: "Ready-to-Share Exports",
+    detail: "Download captioned MP4 videos, SRT, WebVTT, or plain text",
   },
 ] as const;
 
@@ -47,138 +58,99 @@ const MODE_CARDS = [
   {
     badge: "Default",
     title: "Roman",
-    pill: "translit",
+    pill: "English letters",
     heading: "Roman Script",
     description:
-      "Transliterates Telugu, Hindi, and Tamil speech into clean Latin text.",
+      "Writes Telugu, Hindi, and Tamil speech clearly in English letters.",
     image: "/asserts/card-indigo.jpg",
   },
   {
     badge: "Bilingual",
     title: "Mixed",
-    pill: "codemix",
-    heading: "Code-Mixed",
+    pill: "Both scripts",
+    heading: "Mixed Script",
     description:
-      "Keeps Indic words in native script while preserving English words intact.",
+      "Keeps regional words in native script while keeping English words in English.",
     image: "/asserts/card-emerald.jpg",
   },
   {
     badge: "Original",
     title: "Native",
-    pill: "transcribe",
+    pill: "Unicode",
     heading: "Native Script",
     description:
-      "Full Unicode captions shaped crisply across Telugu, Hindi, and Tamil.",
+      "Clean, readable captions in Telugu, Hindi, Tamil, and English script.",
     image: "/asserts/card-sunset.svg",
   },
   {
-    badge: "FFmpeg",
-    title: "16 kHz",
-    pill: "PCM",
-    heading: "Pause Chunking",
+    badge: "Free",
+    title: "Export",
+    pill: "MP4 & SRT",
+    heading: "Clean Downloads",
     description:
-      "Splits audio at quiet pauses under 30 s with exact sample offsets.",
+      "Save captioned HD videos and subtitle files with zero watermarks.",
     image: "/asserts/card-rose.svg",
   },
 ] as const;
 
-const PIPELINE_STEPS = [
+const SIMPLE_STEPS = [
   {
     step: "01",
-    title: "Validate Container & Streams",
+    title: "Drop Your Video",
     detail:
-      "Checks MP4, MOV, or WebM headers, verifies audio stream presence, enforces 500 MB / 10 min limits, and reads 9:16 or rotated phone frames.",
+      "Choose any MP4, MOV, or WebM clip directly from your device with no upload limits.",
   },
   {
     step: "02",
-    title: "Extract 16 kHz Mono WAV",
+    title: "Pick Language & Script",
     detail:
-      "Mounts video via WORKERFS without duplicating RAM, aligns delayed audio streams to t=0, and cleans up virtual files automatically.",
+      "Select Auto or any of 23 supported languages across Roman, Mixed, or Native script.",
   },
   {
     step: "03",
-    title: "Split at Quietest Pauses",
+    title: "Automatic Word Timing",
     detail:
-      "Scans 40 ms RMS energy inside each 20–28 s window to split cleanly between words with exact sample-count offsets and zero overlap.",
+      "Every spoken word is matched accurately to the exact moment it is spoken.",
   },
   {
     step: "04",
-    title: "Transcribe via Saaras v4",
+    title: "Choose a Caption Style",
     detail:
-      "Streams up to 3 chunks concurrently with exponential backoff retries (429/500/503), custom keyterms, and per-chunk retry caching.",
+      "Browse 120 ready-to-use templates, 36 fonts, custom colors, and 15 word animations.",
   },
   {
     step: "05",
-    title: "Merge & Group Captions",
+    title: "Edit Lines Inline",
     detail:
-      "Adds exact chunk offsets, trims overlaps, clamps within video duration, and groups by word count, char length, pauses, and punctuation.",
+      "Click any word or line to fix spelling, split captions, or merge lines cleanly.",
   },
   {
     step: "06",
-    title: "Sync Preview, Edit & Export",
+    title: "Download & Share",
     detail:
-      "Renders via requestVideoFrameCallback with inline word edits, splits, merges, speed controls, fullscreen, and UTF-8 .srt export.",
-  },
-] as const;
-
-const STYLE_CARDS = [
-  {
-    name: "Clean",
-    tag: "Preset 01",
-    summary: "Crisp white glyphs with dark stroke outline and soft drop shadow.",
-    words: [
-      { text: "Ee", active: false },
-      { text: "video", active: false },
-      { text: "lo", active: false },
-      { text: "sync", active: false },
-    ],
-    popActive: false,
-  },
-  {
-    name: "Highlight",
-    tag: "Preset 02",
-    summary: "Active spoken word illuminates in high-contrast yellow per frame.",
-    words: [
-      { text: "Ee", active: false },
-      { text: "video", active: true },
-      { text: "lo", active: false },
-      { text: "sync", active: false },
-    ],
-    popActive: false,
-  },
-  {
-    name: "Pop",
-    tag: "Preset 03",
-    summary: "Spoken word highlights and smoothly scales up 1.15× over 120 ms.",
-    words: [
-      { text: "Ee", active: false },
-      { text: "video", active: true },
-      { text: "lo", active: false },
-      { text: "sync", active: false },
-    ],
-    popActive: true,
+      "Export a captioned MP4 video or subtitle files right in your browser for free.",
   },
 ] as const;
 
 const FEATURE_CARDS = [
   {
-    title: "3 Styles",
+    title: "Styles",
     description:
-      "Clean outline, yellow word highlight, and 120 ms Pop scale drawn per frame.",
+      "120 clean caption templates, 36 Google fonts, custom colors, and smooth word animations.",
     image: "/asserts/hero-wave.jpg",
     Icon: Sparkles,
   },
   {
     title: "Editor",
     description:
-      "Click timestamps to seek, edit words inline, split or merge without drift.",
+      "Jump to any timestamp, fix spelling inline, and split or merge captions easily.",
     image: "/asserts/card-indigo.jpg",
     Icon: Scissors,
   },
   {
-    title: "SRT",
+    title: "Export",
     description:
-      "Download frame-accurate UTF-8 .srt subtitles ready for any video timeline.",
+      "Download HD captioned MP4 videos, SRT, WebVTT, or plain text with no watermark.",
     image: "/asserts/card-rose.svg",
     Icon: FileText,
   },
@@ -190,6 +162,7 @@ const TIMELINE_PILL_MASK =
 export default function LandingPage() {
   return (
     <div className="landing-shell min-h-screen">
+      <JsonLd data={buildOrganizationAndWebSiteJsonLd()} />
       <JsonLd data={buildSoftwareJsonLd()} />
       <SiteHeader />
 
@@ -205,22 +178,24 @@ export default function LandingPage() {
               />
             </div>
 
-            <div className="mx-auto grid max-w-[72rem] justify-items-center gap-5 text-center sm:gap-6">
+            <div className="mx-auto grid max-w-[82rem] justify-items-center gap-5 text-center sm:gap-6">
               <h1
                 id="hero-title"
-                className="heading text-[clamp(1.95rem,7.8vw,8.75rem)] leading-[0.95] tracking-[-0.05em]"
+                className="heading text-[clamp(1.28rem,5.4vw,6.0rem)] leading-[0.98] tracking-[-0.045em]"
               >
-                <span className="block whitespace-nowrap">Word Captions</span>
-                <span className="block whitespace-nowrap">Always In Sync.</span>
+                <span className="block whitespace-nowrap">Generate Captions</span>
+                <span className="block whitespace-nowrap">
+                  in <AnimatedHeroSeconds /> by Kaptions
+                </span>
               </h1>
 
               <p className="max-w-[50rem] text-[clamp(0.95rem,1.25vw,1.25rem)] leading-snug font-medium tracking-[-0.02em] text-white/95">
                 <span className="sm:whitespace-nowrap">
-                  Extract clean audio right in your browser, transcribe with word timings,
+                  Generate word-timed captions right in your browser, style every line,
                 </span>
                 <br className="hidden sm:inline" />{" "}
                 <span className="sm:whitespace-nowrap">
-                  and edit captions frame-by-frame. Zero watermarks, free account sync.
+                  and export clean videos or subtitles — 100% free with no limits.
                 </span>
               </p>
 
@@ -238,13 +213,13 @@ export default function LandingPage() {
                     data-testid="hero-open-studio"
                     className="flex items-center gap-2 rounded-r-[17px] pl-4 pr-5 text-[17px] font-medium tracking-[-0.02em] transition-colors duration-150 hover:bg-[#0b0b0b]/10"
                   >
-                    Open App
+                    Open Studio Free
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
 
                 <a
-                  href="#pipeline"
+                  href="#how-it-works"
                   className="inline-flex h-[50px] items-center justify-center gap-2 whitespace-nowrap rounded-[17px] border-2 border-white bg-transparent px-5 text-[17px] font-semibold tracking-[-0.02em] text-white select-none transition-[background-color,color,border-color,transform] duration-150 hover:bg-white/20 active:translate-y-px"
                 >
                   See how it works
@@ -252,7 +227,7 @@ export default function LandingPage() {
               </div>
 
               <p className="text-[15px] font-medium tracking-[-0.01em] text-white/90">
-                MP4, MOV and WebM · Telugu, Hindi, Tamil &amp; English
+                No sign-up · No watermarks · 22 Indian Languages + English
               </p>
             </div>
 
@@ -260,29 +235,29 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 2. Key Engine Metrics Row */}
-        <section aria-label="Engine highlights" className="container-wide pt-10 sm:pt-14">
+        {/* 2. Key Highlights Row */}
+        <section aria-label="Highlights" className="container-wide pt-10 sm:pt-14">
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {KEY_STATS.map((stat) => (
+            {KEY_HIGHLIGHTS.map((item) => (
               <li
-                key={stat.label}
+                key={item.label}
                 className="rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 transition-colors duration-200 hover:bg-[var(--color-card-hover)]"
               >
-                <p className="heading text-[clamp(2rem,1.5rem+1.6vw,3rem)] leading-none tracking-[-0.03em] text-[var(--color-fg)]">
-                  {stat.value}
+                <p className="heading text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-none tracking-[-0.03em] text-[var(--color-fg)]">
+                  {item.value}
                 </p>
                 <p className="mt-3 text-[16px] font-semibold tracking-[-0.02em] text-[var(--color-fg)]">
-                  {stat.label}
+                  {item.label}
                 </p>
                 <p className="mt-1 text-[14px] leading-snug text-[var(--color-fg-muted)]">
-                  {stat.detail}
+                  {item.detail}
                 </p>
               </li>
             ))}
           </ul>
         </section>
 
-        {/* 3. 4-Card Script & Chunk Showcase */}
+        {/* 3. 4-Card Script & Export Showcase */}
         <section id="modes" aria-labelledby="modes-title" className="container-wide section-y">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <h2
@@ -297,7 +272,7 @@ export default function LandingPage() {
               data-testid="modes-open-studio"
               className="inline-flex h-[50px] items-center justify-center gap-2 whitespace-nowrap rounded-[17px] border border-[var(--color-line-strong)] bg-[var(--color-bg-subtle)] px-5 text-[17px] font-medium tracking-[-0.02em] text-[var(--color-fg)] select-none transition-[background-color,color,border-color,transform] duration-150 hover:bg-[var(--color-bg-overlay)] active:translate-y-px"
             >
-              Open App
+              Open Studio
             </Link>
           </div>
 
@@ -315,9 +290,9 @@ export default function LandingPage() {
                       aria-hidden="true"
                       className="absolute inset-0 -z-10 bg-black/15"
                     />
-                    <span className="flex items-center gap-2.5 text-[clamp(1.75rem,2.4vw,2.625rem)] leading-none font-medium tracking-[-0.04em] drop-shadow-[0_1px_12px_rgba(0,0,0,0.35)]">
+                    <span className="flex items-center gap-2.5 text-[clamp(1.6rem,2.2vw,2.4rem)] leading-none font-medium tracking-[-0.04em] drop-shadow-[0_1px_12px_rgba(0,0,0,0.35)]">
                       {card.title}
-                      <span className="rounded-[9px] bg-white px-2 py-1 text-[0.66em] font-semibold text-[#0b0b0b]">
+                      <span className="rounded-[9px] bg-white px-2 py-1 text-[0.55em] font-semibold text-[#0b0b0b]">
                         {card.pill}
                       </span>
                     </span>
@@ -338,7 +313,7 @@ export default function LandingPage() {
           </ul>
         </section>
 
-        {/* 4. 6-Stage Processing Pipeline Grid */}
+        {/* 4. Simple Workflow Grid */}
         <section
           id="how-it-works"
           aria-labelledby="how-title"
@@ -349,23 +324,23 @@ export default function LandingPage() {
               id="how-title"
               className="heading max-w-[46rem] text-[clamp(2rem,3.6vw,3.75rem)] leading-[1] tracking-[-0.045em] text-balance"
             >
-              Six Clean Stages From Upload To SRT.
+              Six Simple Steps From Video To Captions.
             </h2>
 
             <span className="rounded-full border border-[var(--color-line-strong)] bg-[var(--color-bg-subtle)] px-4 py-2 text-[14px] font-medium tracking-[-0.01em] text-[var(--color-fg-muted)]">
-              Cancellable &amp; resumable per stage
+              100% free in your browser
             </span>
           </div>
 
           <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {PIPELINE_STEPS.map((item) => (
+            {SIMPLE_STEPS.map((item) => (
               <li
                 key={item.step}
                 className="flex flex-col justify-between gap-4 rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 transition-colors duration-200 hover:bg-[var(--color-card-hover)]"
               >
                 <div className="flex items-center justify-between">
                   <span className="inline-flex h-8 items-center rounded-full bg-[#0568fd]/12 px-3 font-mono text-[12px] font-semibold text-[#0568fd]">
-                    STAGE {item.step}
+                    STEP {item.step}
                   </span>
                 </div>
                 <div>
@@ -381,7 +356,7 @@ export default function LandingPage() {
           </ol>
         </section>
 
-        {/* 5. Interactive Language Samples & Technical Specs */}
+        {/* 5. Interactive Language Samples & Simple Promise */}
         <LanguageSpecsSection />
 
         {/* 6. Timeline Pill Mosaic Section */}
@@ -395,7 +370,7 @@ export default function LandingPage() {
               id="pipeline-title"
               className="heading text-[clamp(2.75rem,6.6vw,7.5rem)] leading-[0.95] tracking-[-0.05em] text-balance"
             >
-              Extract Locally.
+              Stay Private.
               <br />
               Sync Every Word.
             </h2>
@@ -419,75 +394,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 7. 3 Canvas Caption Styles Visual Preview */}
-        <section
-          id="styles"
-          aria-labelledby="styles-title"
-          className="container-wide section-y"
-        >
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <h2
-              id="styles-title"
-              className="heading max-w-[44rem] text-[clamp(2rem,3.6vw,3.75rem)] leading-[1] tracking-[-0.045em] text-balance"
-            >
-              Three Pure Canvas Styles.
-            </h2>
-
-            <Link
-              href="/app"
-              className="inline-flex h-[50px] items-center justify-center gap-2 whitespace-nowrap rounded-[17px] border border-[var(--color-line-strong)] bg-[var(--color-bg-subtle)] px-5 text-[17px] font-medium tracking-[-0.02em] text-[var(--color-fg)] select-none transition-[background-color,color,border-color,transform] duration-150 hover:bg-[var(--color-bg-overlay)] active:translate-y-px"
-            >
-              Customize in App
-            </Link>
-          </div>
-
-          <ul className="mt-10 grid gap-4 md:grid-cols-3">
-            {STYLE_CARDS.map((card) => (
-              <li
-                key={card.name}
-                className="group flex flex-col justify-between rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-5 transition-colors duration-200 hover:bg-[var(--color-card-hover)]"
-              >
-                <div className="grain relative isolate flex aspect-[16/10] items-end justify-center overflow-hidden rounded-[18px] bg-[#0b0b0b] p-5 text-white">
-                  <img
-                    src="/asserts/hero-wave.jpg"
-                    alt=""
-                    className="absolute inset-0 -z-10 h-full w-full object-cover opacity-35 transition-transform duration-700 ease-out-expo group-hover:scale-105"
-                  />
-                  <span className="absolute top-3 left-3 rounded-[8px] bg-black/50 px-2.5 py-1 text-[11px] font-medium text-white/90">
-                    {card.tag}
-                  </span>
-                  <div className="flex flex-wrap items-center justify-center gap-x-2 text-xl font-extrabold tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] sm:text-2xl">
-                    {card.words.map((w, idx) => (
-                      <span
-                        key={idx}
-                        className={
-                          w.active
-                            ? card.popActive
-                              ? "animate-caption-pop inline-block text-[#facc15]"
-                              : "text-[#facc15]"
-                            : "text-white"
-                        }
-                      >
-                        {w.text}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="px-1 pt-4">
-                  <h3 className="text-[19px] font-semibold tracking-[-0.025em] text-[var(--color-fg)]">
-                    {card.name}
-                  </h3>
-                  <p className="mt-1 text-[15px] leading-snug text-[var(--color-fg-muted)]">
-                    {card.summary}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* 8. Dark CTA Banner */}
+        {/* Dark CTA Banner */}
         <section aria-labelledby="cta-title" className="container-wide section-y">
           <div className="grid items-center gap-x-8 gap-y-8 overflow-hidden rounded-[28px] bg-[#0b0b0b] px-6 pt-10 text-white sm:grid-cols-[1fr_auto] sm:rounded-[40px] sm:px-12 sm:pt-14 xl:h-[clamp(20rem,27vw,30rem)] xl:grid-cols-[auto_1fr_auto] xl:grid-rows-[100%] xl:pt-0">
             <h2
@@ -513,12 +420,12 @@ export default function LandingPage() {
                   data-testid="banner-open-studio"
                   className="flex items-center gap-2 rounded-r-[17px] pl-4 pr-5 text-[17px] font-medium tracking-[-0.02em] transition-colors duration-150 hover:bg-[#0b0b0b]/10"
                 >
-                  Open App
+                  Open Studio
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
               <p className="text-[15px] font-medium tracking-[-0.01em] text-white/70">
-                Runs in your browser · Exports UTF-8 SRT
+                Browser-only · Fully free with no limits
               </p>
             </div>
 
@@ -584,13 +491,13 @@ export default function LandingPage() {
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
               <p className="text-[13px] font-medium uppercase tracking-[0.06em] text-[var(--color-fg-subtle)]">
-                Built for Real Timelines
+                Built for Real Creators
               </p>
               <h2
                 id="use-cases-title"
                 className="heading mt-2 max-w-[44rem] text-[clamp(2rem,3.6vw,3.75rem)] leading-[1] tracking-[-0.045em] text-balance"
               >
-                Every Aspect Ratio &amp; Workflow.
+                Every Video Format &amp; Workflow.
               </h2>
             </div>
             <Link
@@ -610,8 +517,8 @@ export default function LandingPage() {
                   className="flex h-full flex-col justify-between rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 transition-colors duration-200 hover:bg-[var(--color-card-hover)]"
                 >
                   <div>
-                    <span className="inline-flex items-center rounded-full bg-[#0568fd]/12 px-3 py-1 font-mono text-[12px] font-semibold text-[#0568fd]">
-                      {uc.badge} · {uc.recommendedMode}
+                    <span className="inline-flex items-center rounded-full bg-[#0568fd]/12 px-3 py-1 text-[12px] font-semibold text-[#0568fd]">
+                      {uc.badge}
                     </span>
                     <h3 className="heading mt-4 text-[22px] tracking-[-0.03em] text-[var(--color-fg)]">
                       {uc.title}
@@ -630,93 +537,7 @@ export default function LandingPage() {
           </ul>
         </section>
 
-        {/* 11. Transparent Plans Preview */}
-        <section
-          aria-labelledby="pricing-preview-title"
-          className="container-wide section-y"
-        >
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <p className="text-[13px] font-medium uppercase tracking-[0.06em] text-[var(--color-fg-subtle)]">
-                Plans &amp; Direct UPI Checkout
-              </p>
-              <h2
-                id="pricing-preview-title"
-                className="heading mt-2 max-w-[46rem] text-[clamp(2rem,3.6vw,3.75rem)] leading-[1] tracking-[-0.045em] text-balance"
-              >
-                Choose a plan that fits how you create.
-              </h2>
-            </div>
-            <Link
-              href="/pricing"
-              className="inline-flex h-[48px] items-center gap-2 rounded-[16px] border border-[var(--color-line-strong)] bg-[var(--color-bg-subtle)] px-5 text-[16px] font-medium tracking-[-0.02em] text-[var(--color-fg)] transition-colors hover:bg-[var(--color-bg-overlay)]"
-            >
-              View all 6 plans &amp; yearly savings
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <ul className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {PLAN_TIERS.map((plan) => (
-              <li
-                key={plan.id}
-                className={`flex flex-col justify-between rounded-[24px] border bg-[var(--color-card)] p-6 ${
-                  plan.popular ? "border-2 border-[#0568fd]" : "border-[var(--color-line)]"
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="heading text-[22px] tracking-[-0.03em] text-[var(--color-fg)]">
-                      {plan.name}
-                    </h3>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${
-                        plan.popular
-                          ? "bg-[#0568fd] text-white"
-                          : "bg-[#dfeaff] text-[#0568fd]"
-                      }`}
-                    >
-                      {plan.badge}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-[14px] text-[var(--color-fg-muted)]">
-                    {plan.headline}
-                  </p>
-                  <p className="heading mt-5 text-[30px] tracking-[-0.04em] text-[var(--color-fg)]">
-                    {plan.monthlyPriceInr}
-                    <span className="ml-1 text-[14px] font-medium text-[var(--color-fg-subtle)]">
-                      {plan.priceSuffixMonthly}
-                    </span>
-                  </p>
-                  <p className="mt-1 text-[13px] text-[var(--color-fg-subtle)]">
-                    {plan.minutesRule} · {plan.watermarkRule}
-                  </p>
-                  <ul className="mt-4 space-y-2 border-t border-[var(--color-line)] pt-4 text-[14px] text-[var(--color-fg-muted)]">
-                    {plan.features.slice(0, 4).map((line) => (
-                      <li key={line} className="flex items-start gap-2">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0568fd]" strokeWidth={2} />
-                        <span>{line}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <Link
-                  href={plan.ctaHref}
-                  className={`mt-6 inline-flex h-[44px] items-center justify-center rounded-[14px] px-4 text-[15px] font-medium transition-opacity hover:opacity-90 ${
-                    plan.popular
-                      ? "bg-[#0568fd] text-white"
-                      : "border border-[var(--color-line-strong)] bg-[var(--color-bg)] text-[var(--color-fg)]"
-                  }`}
-                >
-                  {plan.ctaLabel}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* 12. Free Subtitle Utilities */}
+        {/* 11. Free Subtitle Utilities */}
         <section
           aria-labelledby="tools-strip-title"
           className="container-wide section-y"
@@ -733,8 +554,8 @@ export default function LandingPage() {
                 Free Instant Subtitle Tools
               </h2>
               <p className="mt-2 text-[15px] leading-relaxed text-[var(--color-fg-muted)]">
-                Convert cues or shift out-of-sync timestamps right in your
-                browser using the same tested subtitle parser behind Studio.
+                Convert subtitle files or adjust timings right in your browser —
+                instant and free.
               </p>
             </div>
 
@@ -749,7 +570,7 @@ export default function LandingPage() {
                 </h3>
                 <p className="mt-1 text-[14px] text-[var(--color-fg-muted)]">
                   Turn SubRip `.srt` subtitles into clean `WEBVTT` files for
-                  HTML5 video players.
+                  web video players.
                 </p>
               </div>
               <span className="mt-4 inline-flex items-center gap-1 text-[14px] font-medium text-[var(--color-accent)]">
@@ -764,11 +585,10 @@ export default function LandingPage() {
               <div>
                 <Clock className="h-5 w-5 text-[var(--color-accent)]" />
                 <h3 className="heading mt-3 text-[19px] text-[var(--color-fg)]">
-                  SRT Timestamp Shifter
+                  SRT Time Shifter
                 </h3>
                 <p className="mt-1 text-[14px] text-[var(--color-fg-muted)]">
-                  Offset every cue forward or backward by positive or negative
-                  seconds cleanly.
+                  Move every subtitle cue earlier or later cleanly in one step.
                 </p>
               </div>
               <span className="mt-4 inline-flex items-center gap-1 text-[14px] font-medium text-[var(--color-accent)]">
@@ -778,7 +598,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 13. Frequently Asked Questions */}
+        {/* 12. Frequently Asked Questions */}
         <section
           aria-labelledby="home-faq-title"
           className="container-wide section-y"
@@ -792,14 +612,14 @@ export default function LandingPage() {
                 id="home-faq-title"
                 className="heading mt-2 text-[clamp(2rem,3.6vw,3.5rem)] leading-[1] tracking-[-0.045em]"
               >
-                Clear Answers, No Hype.
+                Clear Answers, Kept Simple.
               </h2>
             </div>
             <Link
               href="/faq"
               className="inline-flex h-[48px] items-center gap-2 rounded-[16px] border border-[var(--color-line-strong)] bg-[var(--color-bg-subtle)] px-5 text-[16px] font-medium tracking-[-0.02em] text-[var(--color-fg)] transition-colors hover:bg-[var(--color-bg-overlay)]"
             >
-              View full FAQ &amp; Help
+              Full FAQ &amp; Help
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>

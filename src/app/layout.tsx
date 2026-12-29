@@ -7,11 +7,15 @@ import {
   Anton,
   Archivo_Black,
   Bangers,
+  Barlow_Condensed,
   Bebas_Neue,
   Bricolage_Grotesque,
   Caveat,
   Chewy,
+  Cormorant_Garamond,
+  DM_Sans,
   Dancing_Script,
+  Fraunces,
   Geist,
   Great_Vibes,
   Imperial_Script,
@@ -19,20 +23,33 @@ import {
   Inter_Tight,
   JetBrains_Mono,
   Luckiest_Guy,
+  Manrope,
   Montserrat,
   Noto_Sans,
+  Noto_Sans_Arabic,
+  Noto_Sans_Bengali,
   Noto_Sans_Devanagari,
+  Noto_Sans_Gujarati,
+  Noto_Sans_Gurmukhi,
+  Noto_Sans_Kannada,
+  Noto_Sans_Malayalam,
+  Noto_Sans_Meetei_Mayek,
+  Noto_Sans_Ol_Chiki,
+  Noto_Sans_Oriya,
   Noto_Sans_Tamil,
   Noto_Sans_Telugu,
   Oswald,
   Outfit,
   Playfair_Display,
+  Plus_Jakarta_Sans,
   Poppins,
   Russo_One,
   Satisfy,
+  Sora,
   Space_Grotesk,
   Space_Mono,
   Syne,
+  Unbounded,
 } from "next/font/google";
 import "./globals.css";
 
@@ -185,6 +202,69 @@ const notoTamil = Noto_Sans_Tamil({
   display: "swap",
 });
 
+const notoKannada = Noto_Sans_Kannada({
+  subsets: ["kannada"],
+  weight: ["400", "600", "700"],
+  variable: "--font-noto-kannada",
+  display: "swap",
+});
+
+const notoMalayalam = Noto_Sans_Malayalam({
+  subsets: ["malayalam"],
+  weight: ["400", "600", "700"],
+  variable: "--font-noto-malayalam",
+  display: "swap",
+});
+
+const notoBengali = Noto_Sans_Bengali({
+  subsets: ["bengali"],
+  weight: ["400", "600", "700"],
+  variable: "--font-noto-bengali",
+  display: "swap",
+});
+
+const notoGujarati = Noto_Sans_Gujarati({
+  subsets: ["gujarati"],
+  weight: ["400", "600", "700"],
+  variable: "--font-noto-gujarati",
+  display: "swap",
+});
+
+const notoGurmukhi = Noto_Sans_Gurmukhi({
+  subsets: ["gurmukhi"],
+  weight: ["400", "600", "700"],
+  variable: "--font-noto-gurmukhi",
+  display: "swap",
+});
+
+const notoOriya = Noto_Sans_Oriya({
+  subsets: ["oriya"],
+  weight: ["400", "600", "700"],
+  variable: "--font-noto-oriya",
+  display: "swap",
+});
+
+const notoArabic = Noto_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: ["400", "600", "700"],
+  variable: "--font-noto-arabic",
+  display: "swap",
+});
+
+const notoOlChiki = Noto_Sans_Ol_Chiki({
+  subsets: ["ol-chiki"],
+  weight: ["400", "600", "700"],
+  variable: "--font-noto-ol-chiki",
+  display: "swap",
+});
+
+const notoMeeteiMayek = Noto_Sans_Meetei_Mayek({
+  subsets: ["meetei-mayek"],
+  weight: ["400", "600", "700"],
+  variable: "--font-noto-meetei-mayek",
+  display: "swap",
+});
+
 const luckiestGuy = Luckiest_Guy({
   subsets: ["latin"],
   weight: "400",
@@ -217,7 +297,69 @@ const archivoBlack = Archivo_Black({
 const poppins = Poppins({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
+  style: ["normal", "italic"],
   variable: "--font-poppins",
+  display: "swap",
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  style: ["normal", "italic"],
+  variable: "--font-plus-jakarta",
+  display: "swap",
+});
+
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  style: ["normal", "italic"],
+  variable: "--font-dm-sans",
+  display: "swap",
+});
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-manrope",
+  display: "swap",
+});
+
+const sora = Sora({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-sora",
+  display: "swap",
+});
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-fraunces",
+  display: "swap",
+});
+
+const cormorantGaramond = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
+  display: "swap",
+});
+
+const barlowCondensed = Barlow_Condensed({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  style: ["normal", "italic"],
+  variable: "--font-barlow-condensed",
+  display: "swap",
+});
+
+const unbounded = Unbounded({
+  subsets: ["latin"],
+  weight: ["500", "700", "800"],
+  variable: "--font-unbounded",
   display: "swap",
 });
 
@@ -270,10 +412,26 @@ const chewy = Chewy({
   display: "swap",
 });
 
+import { SITE_CONFIG, SOCIAL_AND_META } from "@/config/site";
+
 export const metadata: Metadata = {
-  title: "KapnCut — Word-Timed Video Caption Engine",
-  description:
-    "Extract 16 kHz audio locally in your browser and generate word-timed captions in Roman, Mixed, or Native script.",
+  metadataBase: new URL(SITE_CONFIG.siteUrl),
+  applicationName: SITE_CONFIG.productName,
+  title: SOCIAL_AND_META.defaultTitle,
+  description: SOCIAL_AND_META.defaultDescription,
+  openGraph: {
+    type: "website",
+    siteName: SITE_CONFIG.productName,
+    locale: "en_IN",
+    url: "/",
+    title: SOCIAL_AND_META.defaultTitle,
+    description: SOCIAL_AND_META.defaultDescription,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SOCIAL_AND_META.defaultTitle,
+    description: SOCIAL_AND_META.defaultDescription,
+  },
 };
 
 export default function RootLayout({
@@ -307,11 +465,28 @@ export default function RootLayout({
         notoTelugu.variable,
         notoDevanagari.variable,
         notoTamil.variable,
+        notoKannada.variable,
+        notoMalayalam.variable,
+        notoBengali.variable,
+        notoGujarati.variable,
+        notoGurmukhi.variable,
+        notoOriya.variable,
+        notoArabic.variable,
+        notoOlChiki.variable,
+        notoMeeteiMayek.variable,
         luckiestGuy.variable,
         bangers.variable,
         playfairDisplay.variable,
         archivoBlack.variable,
         poppins.variable,
+        plusJakartaSans.variable,
+        dmSans.variable,
+        manrope.variable,
+        sora.variable,
+        fraunces.variable,
+        cormorantGaramond.variable,
+        barlowCondensed.variable,
+        unbounded.variable,
         spaceMono.variable,
         alfaSlabOne.variable,
         satisfy.variable,

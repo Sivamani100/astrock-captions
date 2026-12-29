@@ -5,8 +5,7 @@ export type HelpTopic = {
     | "Uploading"
     | "Editing"
     | "Exporting"
-    | "Billing"
-    | "Account & Privacy";
+    | "Browser Privacy";
   title: string;
   summary: string;
   steps: string[];
@@ -16,28 +15,26 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: "first-caption",
     category: "Getting Started",
-    title: "How to generate your first word-timed captions",
+    title: "How to add captions to your first video",
     summary:
-      "Go from video selection to synced word captions and .srt/.vtt export in under two minutes.",
+      "Go from video selection to styled captions and downloads right in your browser.",
     steps: [
-      "Open the unified App (/app) after signing in and select your Language (Auto, Telugu, Hindi, Tamil, or English) and Script Mode (Roman, Mixed, or Native).",
-      "Optionally enter custom Keyterms (brand names, handles, places) separated by commas.",
-      "Drop or choose an MP4, MOV, or WebM file (up to 500 MB and 10 minutes).",
-      "Wait for local 16 kHz WAV extraction, pause chunking, and transcription to complete.",
-      "Review the synced preview, edit any words inline, and click Download SRT or Download VTT.",
+      "Open Kaptions Studio (/app) — no login or sign-up needed.",
+      "Click the Upload Video box or drop an MP4, MOV, or WebM video to start right away.",
+      "Wait a moment while Kaptions extracts audio and matches every spoken word (you can also switch language or script anytime in Settings).",
+      "Pick a caption style, click any line to edit text, and click Export to download MP4, SRT, VTT, or TXT.",
     ],
   },
   {
-    id: "upload-limits",
+    id: "upload-formats",
     category: "Uploading",
-    title: "Supported file types, sizes, and rotation",
+    title: "Supported video formats and orientations",
     summary:
-      "Everything checked during validation before ffmpeg.wasm starts.",
+      "Everything Kaptions supports out of the box with no limits.",
     steps: [
-      "Containers: MP4 (.mp4), QuickTime (.mov), and WebM (.webm).",
-      "Maximum size: 500 MB; maximum length: 10 minutes (600 s).",
-      "An audio track is required—video-only clips are rejected with a clear message.",
-      "Vertical 9:16 and smartphone container-rotated videos are read at their true display aspect ratio.",
+      "Works with MP4, MOV, and WebM videos that contain spoken audio.",
+      "No file size caps, duration limits, or project count limits.",
+      "Automatically fits vertical phone clips, widescreen videos, and square posts.",
     ],
   },
   {
@@ -45,81 +42,70 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     category: "Editing",
     title: "Editing words, splitting, and merging captions",
     summary:
-      "How to fix spellings and adjust caption line breaks without breaking sync.",
+      "Fix spellings and adjust line breaks while keeping audio sync intact.",
     steps: [
-      "Click any timestamp pill (e.g. 0:12.40 – 0:14.85) to seek the video directly to that cue.",
-      "Click a word chip to edit its spelling—its start/end timing stays locked.",
-      "Use the scissors icon on any word (after the first) to split a caption at that word, or click Merge to join with the next caption.",
-      "Style preset changes keep your manual splits and merges intact; changing Grouping Rules warns you before resetting manual splits.",
+      "Click any caption timestamp in the editor to jump straight to that moment in the video.",
+      "Click any caption line to edit its words inline without losing word timing.",
+      "Use the scissors button to split or delete individual words, or click Merge to join two lines.",
+      "Switch freely between 120 modern caption templates without losing your edits.",
     ],
   },
   {
-    id: "srt-vs-vtt",
+    id: "export-options",
     category: "Exporting",
-    title: "Exporting SRT vs WebVTT (.vtt) subtitles",
+    title: "Exporting MP4 videos, SRT, WebVTT, and text",
     summary:
-      "Pick the right subtitle format for your editor or web player.",
+      "Pick the right download format for social media, editors, or web players.",
     steps: [
-      "Use UTF-8 .srt for Adobe Premiere Pro, DaVinci Resolve, CapCut, Final Cut, and YouTube Studio.",
-      "Use .vtt (WebVTT) for HTML5 <track> elements, Vimeo, and LMS course platforms.",
-      "Need to convert or adjust timing on an existing SRT? Use our free /tools/srt-to-vtt or /tools/srt-time-shifter utilities.",
-    ],
-  },
-  {
-    id: "billing-status",
-    category: "Billing",
-    title: "How pricing and YouPI-PG UPI billing work",
-    summary:
-      "Free 2-minute tier, ₹1 Feel It, ₹69 Week Pass, recurring plans, and direct UPI verification.",
-    steps: [
-      "The KapnCut App (/app) includes 2 free caption minutes forever with zero watermarks on SRT and VTT exports.",
-      "Upgrading uses direct-to-bank UPI QR via YouPI-PG without e-mandates or saved card numbers.",
-      "See /pricing and /refund-policy for all 6 tiers, +120 min stackable top-ups, and UTR verification.",
+      "Download an HD MP4 video with styled captions rendered directly into the video — zero watermark.",
+      "Download SubRip (.srt) for Premiere Pro, DaVinci Resolve, CapCut, Final Cut, and YouTube Studio.",
+      "Download WebVTT (.vtt) for web video players and course platforms, or Plain Script (.txt) for notes.",
+      "Use the free browser tools under /tools to convert, edit, shift, or merge existing subtitle files.",
     ],
   },
   {
     id: "privacy-data",
-    category: "Account & Privacy",
-    title: "Where your video and audio go",
+    category: "Browser Privacy",
+    title: "Browser-only storage and privacy",
     summary:
-      "Local browser processing vs ephemeral speech-to-text chunks.",
+      "No cloud saving, no accounts, and full local control.",
     steps: [
-      "Your video file stays in browser memory and is read by ffmpeg.wasm via WORKERFS—never uploaded to our server.",
-      "Only 16 kHz WAV audio chunks (<30 s) pass through /api/transcribe to Sarvam AI's speech-to-text API and are not saved on disk.",
-      "Local project drafts saved via Save Draft stay in your browser's localStorage and can be deleted anytime in /app or /data-deletion.",
+      "Your video file stays inside your browser tab on your device.",
+      "Saved project drafts live only in your browser's local storage — nothing is stored in a cloud account.",
+      "You can delete any saved draft anytime from the Studio hub or clear all local data under /data-deletion.",
     ],
   },
 ];
 
 export const TROUBLESHOOTING_ITEMS = [
   {
-    issue: "Upload rejected: No audio track or unreadable file",
+    issue: "Video could not be loaded or has no audio",
     cause:
-      "The file has no audio stream, uses an unsupported container (e.g. AVI/MKV), or has corrupted moov/Tracks headers.",
-    fix: "Re-export as H.264/AAC MP4 or VP8/Opus WebM with audio enabled, then upload again.",
+      "The file may be missing an audio track, use an unsupported format, or be damaged.",
+    fix: "Make sure the file is a standard MP4, MOV, or WebM video with audio enabled, then try again.",
   },
   {
-    issue: "Audio starts late or captions feel shifted on screen recordings",
+    issue: "Wrong script (English letters vs Telugu/Hindi/Tamil)",
     cause:
-      "Some screen recorders start video frames before audio packets begin (non-zero audio start_time).",
-    fix: "Our extractor probes stream start_time via ffprobe and pads leading silence automatically. Verify Chunk #1 offset in the Audio Chunks drawer, or use /tools/srt-time-shifter for quick offsets.",
+      "Script Style controls how captions appear: Roman uses English letters, Mixed keeps English words in English, and Native uses regional script.",
+    fix: "Open Captions → Settings in Studio, switch Language or Script Style, and click Re-transcribe.",
   },
   {
-    issue: "Wrong script (Latin vs Telugu/Hindi/Tamil) or missed brand names",
+    issue: "Brand names or regional words were misspelled",
     cause:
-      "Script Mode controls output characters: Roman outputs Latin letters, Mixed keeps English in Latin + Indic in native script, Native writes everything in native script.",
-    fix: "Switch Language and Script Mode in /app Studio Settings, add up to 50 names/terms in Keyterms, and click Re-transcribe.",
+      "Automatic speech recognition may not recognize uncommon names or channel handles on the first try.",
+    fix: "Click any caption line in Studio to fix the spelling inline, or add custom names under Custom words in Settings and re-transcribe.",
   },
   {
-    issue: "Transcription failed partway through a 5-minute video",
+    issue: "Transcription stopped partway on a slow connection",
     cause:
-      "Temporary rate limit (429), upstream overload (503), or network hiccup.",
-    fix: "Click Retry on the error banner. Already-transcribed chunks stay cached in memory so only failed/remaining chunks are retried.",
+      "A temporary network interruption interrupted the transcription request.",
+    fix: "Click Retry — already completed parts stay cached in your browser session so it picks up smoothly.",
   },
   {
-    issue: "Browser cannot load FFmpeg worker (crossOriginIsolated is false)",
+    issue: "Video tools cannot load in an embedded frame",
     cause:
-      "SharedArrayBuffer requires Cross-Origin-Opener-Policy and Cross-Origin-Embedder-Policy headers on localhost or HTTPS.",
-    fix: "Access the app directly over http://localhost:3000 or HTTPS without embedding it inside a third-party iframe.",
+      "Browser media security headers require opening Kaptions directly in its own browser tab.",
+    fix: "Open https://kaptions.in/app directly in a modern browser tab (Chrome, Edge, Safari, or Firefox).",
   },
 ] as const;

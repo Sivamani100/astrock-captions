@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { MAX_FILE_SIZE_BYTES } from "@/config/limits";
 import {
   VideoValidationError,
   formatBytes,
@@ -106,7 +105,7 @@ describe("validateFileBasic", () => {
     ).toThrowError(/Unsupported file type/);
   });
 
-  it("rejects empty and oversized files", () => {
+  it("rejects empty files and accepts large valid video files without size restrictions", () => {
     expect(() =>
       validateFileBasic({ name: "empty.mp4", type: "video/mp4", size: 0 })
     ).toThrowError(/empty/i);
@@ -114,9 +113,9 @@ describe("validateFileBasic", () => {
       validateFileBasic({
         name: "huge.mp4",
         type: "video/mp4",
-        size: MAX_FILE_SIZE_BYTES + 1,
+        size: 2 * 1024 * 1024 * 1024,
       })
-    ).toThrowError(/too large/i);
+    ).not.toThrow();
   });
 });
 

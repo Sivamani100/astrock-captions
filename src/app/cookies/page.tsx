@@ -5,17 +5,18 @@ import { PublicPageShell } from "@/components/site/PublicPageShell";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: `Cookie Policy (Draft) | ${SITE_CONFIG.productName}`,
+  title: `Browser Storage Policy | ${SITE_CONFIG.productName}`,
   description:
-    "View essential browser storage keys and manage consent preferences.",
+    "View local browser storage usage on Kaptions.in.",
+  alternates: { canonical: "/cookies" },
 };
 
 export default function CookiesPage() {
   return (
     <PublicPageShell
-      eyebrow="Legal (Draft)"
-      title="Cookie & Browser Storage Policy"
-      description="Plain summary of browser cookies and localStorage usage."
+      eyebrow="Browser Storage"
+      title="Cookies & Local Storage"
+      description="Clear summary of how Kaptions.in uses local browser storage with zero tracking cookies."
     >
       <DraftLegalBanner />
       <CookiePreferences />

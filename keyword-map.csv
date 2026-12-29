@@ -1,0 +1,49 @@
+tier,query,language,searcher_intent,top5_landscape_notes,target_url,priority,status
+Brand,kaptions,en,Find the official Kaptions video caption tool homepage,Check SERP collision against kaptions.xyz once DNS live,/,P0,ready
+Brand,kaptions.in,en,Direct navigational query for kaptions.in domain,Direct domain intent — requires active DNS + GSC verification,/,P0,blocked-by-dns
+Brand,kaptions video caption generator,en,Locate Kaptions web studio and verify trust/overview facts,Differentiate clearly from generic caption websites,/facts,P0,ready
+Brand,kaptions studio app,en,Launch workspace to caption a video right away,Keep hero CTAs clean and direct; studio itself stays noindex,/,P0,ready
+Language Wedge,telugu caption generator,en/te,Add word-timed Telugu or Tenglish captions to videos,Verify live Indian SERP; win with native script + Tenglish Roman proof,/languages/telugu,P1,ready
+Language Wedge,tenglish captions generator,en/te,Convert spoken Telugu video audio into readable English-letter Tenglish captions,Dedicated Tenglish section + Roman vs Mixed examples,/languages/telugu,P1,ready
+Language Wedge,hinglish caption generator,en/hi,Create Roman Hinglish or mixed Hindi-English video subtitles free,Differentiate with browser-only privacy and 3 script modes,/languages/hindi,P1,ready
+Language Wedge,hindi auto caption generator free,en/hi,Add Devanagari or Hinglish subtitles to MP4/Reels without watermarks,Most SaaS tools cap free exports or add watermarks,/languages/hindi,P1,ready
+Language Wedge,tanglish caption generator,en/ta,Generate Tamil and Tanglish captions free without per-minute credit packs,Dedicated Tamil/Tanglish workflow + unlimited exports,/languages/tamil,P1,ready
+Language Wedge,kannada caption generator for reels,en/kn,Caption Kannada and Kanglish Reels with proper stacked script glyphs,Showcase Noto Sans Kannada & Mixed script output,/languages/kannada,P1,ready
+Language Wedge,malayalam subtitle generator online,en/ml,Create Manglish or native Malayalam video captions free,Highlight optical wrapping and browser editing,/languages/malayalam,P1,ready
+Language Wedge,marathi caption generator free,en/mr,Auto-caption Marathi Reels and news clips with Devanagari clarity,Highlight explicit mr-IN vs Hindi distinction,/languages/marathi,P1,ready
+Language Wedge,bengali caption generator video,en/bn,Caption Bengali and Banglish videos with clean conjunct typography,Show Banglish + বাংলা examples and Noto Sans Bengali,/languages/bengali,P1,ready
+Language Wedge,gujarati caption generator video,en/gu,Generate Gujarati or Gujlish subtitles for explainers and Reels free,Highlight Noto Gujarati script + Custom Business Words,/languages/gujarati,P1,ready
+Language Wedge,punjabi caption generator gurmukhi,en/pa,Sync Punjabi captions in Roman or Gurmukhi script for Shorts and music,Highlight Gurmukhi support and Safe Zone overlay,/languages/punjabi,P1,ready
+Language Wedge,odia video caption generator,en/od,Create Odia captions cleanly in Roman or ଓଡ଼ିଆ script free,Underserved regional language wedge with Noto Oriya,/languages/odia,P1,ready
+Language Wedge,assamese caption generator online,en/as,Generate Assamese captions preserving distinct Assamese glyphs,Dedicated অসমীয়া page with as-IN tag details,/languages/assamese,P1,ready
+Language Wedge,roman urdu video captions generator,en/ur,Create Roman Urdu or native RTL Urdu subtitles for poetry and reels,Highlight Roman Urdu accessibility + RTL script support,/languages/urdu,P1,ready
+Language Wedge,sanskrit video captions devanagari,en/sa,Align word-by-word Sanskrit shloka captions cleanly,Highlight Split-Line control for compound words,/languages/sanskrit,P2,ready
+Language Wedge,santali ol chiki captions generator,en/sat,Render Santali video subtitles with built-in Ol Chiki fonts,Dedicated Ol Chiki Noto webfont support,/languages/santali,P2,ready
+Language Wedge,manipuri meitei mayek video captions,en/mni,Caption Manipuri videos with embedded Meitei Mayek font support,Dedicated Meitei Mayek Noto coverage,/languages/manipuri,P2,ready
+Language Wedge,supported indian languages video captions,en,See full list of 22 Indian languages + English supported free,Complete 23-language directory & Sarvam saaras:v4 reference,/languages,P1,ready
+Jobs,add subtitles to video online free,en,Upload an MP4/MOV/WebM clip and export captioned video or SRT without login,Show clear feature walkthrough + browser privacy proof,/features/auto-captions,P1,ready
+Jobs,video caption styles live preview,en,Preview animated caption templates across fonts and colors before editing,120 styles live interactive canvas specimen preview,/templates,P1,ready
+Jobs,how to style captions typography animation,en,Understand Minimal, Glass Pill, Editorial Serif, and Kinetic styles,Educational typography & animation overview,/features/styles,P2,ready
+Jobs,edit auto captions without breaking sync,en,Fix typos, find & replace, and split/merge caption lines accurately,Dedicated editor feature walkthrough,/features/editor,P1,ready
+Jobs,export captioned mp4 without watermark,en,Download 1080p MP4 with burned-in captions or SRT/VTT/TXT free,Explain WebCodecs/FFmpeg browser export & formats,/features/export,P1,ready
+Jobs,srt to vtt converter online,en,Convert SubRip .srt subtitles into HTML5 WebVTT .vtt in browser,Live client-side converter tool above the fold,/tools/srt-to-vtt,P1,ready
+Jobs,vtt to srt converter online,en,Convert WebVTT files back to .srt for Premiere Pro or Resolve,Live client-side converter tool above the fold,/tools/vtt-to-srt,P1,ready
+Jobs,shift srt subtitle timing online,en,Move all .srt cue timestamps earlier or later by exact seconds,Live client-side timestamp shifter above the fold,/tools/srt-time-shifter,P1,ready
+Jobs,srt to plain text transcript converter,en,Extract clean dialogue text without timestamps from .srt or .vtt,Live client-side transcript extractor,/tools/srt-to-txt,P2,ready
+Jobs,online srt subtitle editor free,en,Edit individual SRT cue timestamps and text lines directly in browser,Live client-side SRT cue editor,/tools/srt-editor,P2,ready
+Jobs,merge two srt subtitle files online,en,Combine two sequential SRT tracks cleanly with automatic renumbering,Live client-side SRT merger,/tools/srt-merger,P2,ready
+Jobs,auto captions for youtube shorts free,en,Format vertical 9:16 captions avoiding YouTube UI overlays,Shorts workflow & safe zone tips,/use-cases/youtube-shorts,P1,ready
+Jobs,captions for instagram reels india,en,Generate English and Indian-language code-mixed captions for Reels,Bilingual creator guide + Roman recommendation,/use-cases/instagram-reels,P1,ready
+Jobs,podcast video caption generator no length limit,en,Transcribe multi-minute podcast interviews cleanly in browser,Explain <30s silence-aware chunking for long clips,/use-cases/podcasts,P1,ready
+Jobs,captions safe zone reels youtube shorts,en,Learn exact placement guidance to avoid buttons on vertical video,Practical workflow guide with safe-zone tips,/blog/9-16-safe-zones-for-reels-and-youtube-shorts,P2,ready
+Jobs,telugu vs tenglish captions which to use,en/te,Compare readability of Roman Tenglish, Mixed, and Native Telugu scripts,Side-by-side practical guide for Telugu/Hindi/Tamil,/blog/roman-vs-mixed-vs-native-telugu-hindi-captions,P1,ready
+Jobs,srt vs webvtt which subtitle format to use,en,Compare SubRip (.srt) vs WebVTT (.vtt) vs burned-in MP4,Clear format decision guide linking /tools,/blog/srt-vs-webvtt-complete-format-comparison,P2,ready
+Alternatives,submagic free alternative no watermark,en,Find a free browser alternative to Submagic without paid minute limits,Compare pricing, local storage privacy, and Indic modes,/compare/submagic,P1,ready
+Alternatives,capcut alternative for captions india,en,Compare alternatives where Pro caption styles aren't paywalled,Highlight zero paywall + Indian Roman/Mixed script support,/compare/capcut,P1,ready
+Alternatives,captions app alternative browser,en,Find a desktop/Android web alternative to iOS-focused Captions.ai,Highlight cross-platform browser studio + zero login,/compare/captions-app,P1,ready
+Alternatives,veed io alternative free no watermark,en,Compare against VEED.io's watermarked free tier and upload workflow,Compare browser privacy and $0 1080p MP4 export,/compare/veed,P1,ready
+Alternatives,kavioo alternative free indian captions,en,Compare free unlimited browser captions vs Kavioo paid passes,Compare Indic script options + desktop NLE timeline,/compare/kavioo,P1,ready
+Alternatives,fluxocut alternative free captions,en,Compare browser-only studio vs paid FluxoCut caption plans,Highlight zero subscriptions + 120 styles free,/compare/fluxocut,P1,ready
+Head Terms,free auto caption generator browser,en,Long-term competitive head term for instant web video captioning,Requires high domain authority + proven CTR/retention metrics,/,P3,ready
+Head Terms,caption accuracy benchmarks indian languages,en,Compare real caption error performance across speech environments,Pending owner-recorded test clips (see OWNER-TODO.md),/benchmarks,P2,needs-owner-clips
+Unbuilt Query,instagram captions to copy paste text,en,Searchers wanting text quotes for social posts instead of video subtitles,Secondary meaning of 'captions' — do not target unless dedicated text tool is built,unmapped,N/A,ask-owner

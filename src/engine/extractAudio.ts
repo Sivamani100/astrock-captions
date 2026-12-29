@@ -100,7 +100,7 @@ export async function extractAudioFromVideo(
       const ratio = Math.max(0.05, Math.min(0.95, elapsed / expectedDurationSeconds));
       onProgress?.({
         progress: ratio,
-        message: `Extracting 16 kHz mono WAV (${Math.round(ratio * 100)}%)…`,
+        message: "Extracting audio from video…",
       });
     }
   };
@@ -120,12 +120,12 @@ export async function extractAudioFromVideo(
     const clamped = Math.max(0.05, Math.min(0.97, ratio));
     onProgress?.({
       progress: clamped,
-      message: `Extracting 16 kHz mono WAV (${Math.round(clamped * 100)}%)…`,
+      message: "Extracting audio from video…",
     });
   };
 
   try {
-    onProgress?.({ progress: 0.02, message: "Loading audio extractor (ffmpeg.wasm)…" });
+    onProgress?.({ progress: 0.02, message: "Preparing audio extractor…" });
     await ffmpeg.load(FFMPEG_ASSETS, { signal });
 
     if (signal?.aborted) {
@@ -135,7 +135,7 @@ export async function extractAudioFromVideo(
     ffmpeg.on("log", onLog);
     ffmpeg.on("progress", onFfmpegProgress);
 
-    onProgress?.({ progress: 0.06, message: "Inspecting media streams…" });
+    onProgress?.({ progress: 0.06, message: "Checking video audio track…" });
     await ffmpeg.createDir(mountDir, { signal });
     await ffmpeg.mount(FFFSType.WORKERFS, { files: [mountedFile] }, mountDir);
     mounted = true;
@@ -182,7 +182,7 @@ export async function extractAudioFromVideo(
       throw new DOMException("Audio extraction cancelled.", "AbortError");
     }
 
-    onProgress?.({ progress: 0.1, message: "Extracting 16 kHz mono PCM WAV…" });
+    onProgress?.({ progress: 0.1, message: "Extracting audio track…" });
 
     // If audio starts strictly earlier than video, trim the pre-video audio lead.
     // Otherwise aresample=async=1:first_pts=0 pads leading silence from t=0 up to audioStart - videoStart.

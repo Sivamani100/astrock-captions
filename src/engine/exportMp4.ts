@@ -175,7 +175,7 @@ export function formatExportFilename(
     .replace(/\.[^.]+$/, "")
     .replace(/[\\/:*?"<>|]+/g, "_")
     .trim();
-  const safe = base.length > 0 ? base : "kapncut-video";
+  const safe = base.length > 0 ? base : "kaptions-video";
   return `${safe}-captioned-${quality}.mp4`;
 }
 
@@ -648,7 +648,7 @@ export async function exportCaptionedMp4(
             phase: "rendering",
             currentFrame: i + 1,
             totalFrames,
-            message: `Rendering ${outWidth}×${outHeight} captions (${i + 1}/${totalFrames} frames)…`,
+            message: "Rendering captioned video…",
           });
           await yieldToMainThread();
         }
@@ -662,7 +662,7 @@ export async function exportCaptionedMp4(
       onProgress?.({
         progress: 0.84,
         phase: "muxing",
-        message: "Loading MP4 muxer (ffmpeg.wasm)…",
+        message: "Preparing video file…",
       });
       await ffmpeg.load(FFMPEG_ASSETS, { signal });
       await ffmpeg.writeFile(annexBPath, concatUint8Arrays(h264Chunks), {
@@ -674,7 +674,7 @@ export async function exportCaptionedMp4(
       onProgress?.({
         progress: 0.05,
         phase: "preparing",
-        message: "Loading x264 encoder (ffmpeg.wasm)…",
+        message: "Preparing video encoder…",
       });
       await ffmpeg.load(FFMPEG_ASSETS, { signal });
 
@@ -719,7 +719,7 @@ export async function exportCaptionedMp4(
             phase: "rendering",
             currentFrame: i + 1,
             totalFrames,
-            message: `Capturing ${outWidth}×${outHeight} frames (${i + 1}/${totalFrames})…`,
+            message: "Rendering video frames…",
           });
           await yieldToMainThread();
         }
@@ -733,7 +733,7 @@ export async function exportCaptionedMp4(
     onProgress?.({
       progress: 0.88,
       phase: "muxing",
-      message: "Synchronizing audio & building 1080p MP4…",
+      message: "Finalizing video with audio…",
     });
 
     await ffmpeg.createDir(mountDir, { signal });
@@ -855,7 +855,7 @@ export async function exportCaptionedMp4(
     onProgress?.({
       progress: 1,
       phase: "done",
-      message: `${outWidth}×${outHeight} MP4 ready!`,
+      message: "Video ready to save!",
       currentFrame: totalFrames,
       totalFrames,
     });

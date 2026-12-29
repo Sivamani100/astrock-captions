@@ -119,4 +119,26 @@ describe("/api/transcribe route", () => {
     );
     expect(res.status).toBe(500);
   });
+
+  it("supports all 23 Sarvam language codes including Kannada, Bengali, Santali & Odia in mock mode", async () => {
+    process.env.MOCK_STT = "true";
+    for (const code of ["kn-IN", "ml-IN", "bn-IN", "od-IN", "sat-IN", "mni-IN", "doi-IN"]) {
+      const wav = encodeWavPcm16(new Int16Array(16000 * 3), 16000, 1);
+      const form = new FormData();
+      form.append("file", wav, "chunk.wav");
+      form.append("mode", "transcribe");
+      form.append("language_code", code);
+
+      const res = await POST(
+        new Request("http://localhost:3000/api/transcribe", {
+          method: "POST",
+          body: form,
+        })
+      );
+      expect(res.status).toBe(200);
+      const json = (await res.json()) as { language_code: string; words: unknown[] };
+      expect(json.language_code).toBe(code);
+      expect(json.words.length).toBeGreaterThan(0);
+    }
+  });
 });

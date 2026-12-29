@@ -6,45 +6,43 @@ import { PublicPageShell } from "@/components/site/PublicPageShell";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: `Copyright & Takedown Policy (Draft) | ${SITE_CONFIG.productName}`,
+  title: `Copyright Policy | ${SITE_CONFIG.productName}`,
   description:
-    "Content rights responsibility and copyright complaint workflow for Arkio Labs.",
+    "Creator ownership and copyright notice workflow on Kaptions.in.",
+  alternates: { canonical: "/copyright" },
 };
 
 export default function CopyrightPage() {
   return (
     <PublicPageShell
-      eyebrow="Legal (Draft)"
-      title="Copyright & Takedown Policy"
-      description="Creator rights ownership and how to submit an infringement or takedown notice."
+      eyebrow="Policy"
+      title="Copyright Policy"
+      description="Creators keep full rights to their content on Kaptions.in."
     >
       <DraftLegalBanner />
 
       <article className="space-y-6 rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 text-[15px] leading-relaxed text-[var(--color-fg-muted)] sm:p-10">
         <section className="space-y-2">
           <h2 className="heading text-[22px] text-[var(--color-fg)]">
-            1. User Content Ownership &amp; Warranty
+            1. Creator Ownership
           </h2>
           <p>
-            Because raw video extraction occurs inside your browser today,{" "}
-            {SITE_CONFIG.companyName} does not host public user video files.
-            Users confirm they hold copyright or authorization to transcribe
-            every recording submitted, and users own all exported subtitles.
+            {SITE_CONFIG.productName} runs in your browser and does not host user
+            videos. Creators retain full ownership of all source videos, captions,
+            and exported files.
           </p>
         </section>
 
         <section className="space-y-2">
           <h2 className="heading text-[22px] text-[var(--color-fg)]">
-            2. Submitting a Takedown Notice
+            2. Submitting a Notice
           </h2>
           <p>
-            Report suspected copyright infringement under India&apos;s Copyright
-            Act, 1957 or DMCA directly below (stored in Supabase{" "}
-            <code className="font-mono">abuse_reports</code>) or contact our{" "}
+            Submit any copyright concern below or reach our{" "}
             <Link href="/grievance" className="text-[var(--color-accent)] underline">
-              Grievance Officer
+              Grievance Contact
             </Link>{" "}
-            ({SITE_CONFIG.needsInput.grievanceOfficer}).
+            at {SITE_CONFIG.supportEmail}.
           </p>
         </section>
 

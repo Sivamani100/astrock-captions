@@ -58,13 +58,13 @@ export function SiteSearchClient() {
       })),
       ...LANGUAGE_GUIDES.map((l) => ({
         kind: "Language",
-        title: `${l.name} (${l.code}) Captions`,
+        title: `${l.name} Captions`,
         description: l.headline,
         href: `/languages/${l.slug}`,
       })),
       ...COMPARISONS.map((c) => ({
         kind: "Comparison",
-        title: `KapnCut vs ${c.competitor}`,
+        title: `Kaptions vs ${c.competitor}`,
         description: c.summary,
         href: `/compare/${c.slug}`,
       })),
@@ -91,7 +91,7 @@ export function SiteSearchClient() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search articles, tools, Telugu, Hinglish, DPDP, YouPI-PG, SRT..."
+            placeholder="Search guides, tools, Telugu, Hindi, Tamil, SRT, privacy..."
             data-testid="site-search-input"
             className="w-full rounded-[14px] border border-[var(--color-line-strong)] bg-[var(--color-bg)] py-3 pl-11 pr-4 text-[15px] text-[var(--color-fg)]"
           />

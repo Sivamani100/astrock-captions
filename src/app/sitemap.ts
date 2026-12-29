@@ -13,7 +13,7 @@ import { USE_CASES } from "@/content/useCases";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = SITE_CONFIG.siteUrl.replace(/\/+$/, "");
-  const now = new Date("2026-12-22T00:00:00.000Z");
+  const now = new Date("2026-12-29T00:00:00.000Z");
 
   const staticPaths = [
     "/",
@@ -27,23 +27,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/learn",
     "/examples",
     "/press",
-    "/search",
     "/sitemap",
     "/facts",
     "/questions",
     "/benchmarks",
-    "/pricing",
     "/about",
     "/contact",
     "/faq",
     "/security",
     "/use-cases",
+    "/languages",
     "/help",
     "/troubleshooting",
     "/changelog",
     "/roadmap",
     "/status",
-    "/feedback",
     "/blog",
     "/compare",
     "/tools",
@@ -55,8 +53,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/tools/srt-merger",
     "/privacy",
     "/terms",
-    "/refund-policy",
-    "/shipping-policy",
     "/cookies",
     "/acceptable-use",
     "/copyright",
@@ -82,6 +78,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${base}${route}`,
     lastModified: now,
     changeFrequency: route === "/" ? "weekly" : "monthly",
-    priority: route === "/" ? 1 : route === "/pricing" || route === "/features" ? 0.9 : 0.7,
+    priority: route === "/" ? 1 : route === "/features" || route === "/tools" ? 0.9 : 0.7,
   }));
 }

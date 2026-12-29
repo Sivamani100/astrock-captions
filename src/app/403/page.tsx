@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicPageShell } from "@/components/site/PublicPageShell";
+import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Access Denied (403) | KapnCut",
+  title: `Access Denied (403) | ${SITE_CONFIG.productName}`,
   robots: { index: false, follow: false },
 };
 
@@ -12,7 +13,7 @@ export default function ForbiddenPage() {
     <PublicPageShell
       eyebrow="Error 403"
       title="Access Restricted."
-      description="You do not have permission to view this restricted resource or billing endpoint."
+      description="You do not have permission to view this page."
     >
       <div className="flex flex-wrap gap-3">
         <Link
@@ -25,7 +26,7 @@ export default function ForbiddenPage() {
           href="/app"
           className="rounded-[14px] border border-[var(--color-line-strong)] bg-[var(--color-card)] px-5 py-3 text-[15px] font-medium text-[var(--color-fg)]"
         >
-          Open App
+          Open Studio
         </Link>
       </div>
     </PublicPageShell>

@@ -1,13 +1,19 @@
 export const DEFAULT_CAPTION_FONT_FAMILY =
-  '"Noto Sans", "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans Tamil", system-ui, sans-serif';
+  '"Noto Sans", "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Bengali", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Oriya", "Noto Sans Arabic", "Noto Sans Ol Chiki", "Noto Sans Meetei Mayek", system-ui, sans-serif';
 
 export type CaptionFontKey =
   | "noto"
   | "montserrat"
   | "outfit"
   | "poppins"
+  | "plus-jakarta"
+  | "dm-sans"
+  | "manrope"
+  | "sora"
   | "anton"
   | "archivo-black"
+  | "barlow-condensed"
+  | "unbounded"
   | "luckiest-guy"
   | "bangers"
   | "chewy"
@@ -21,6 +27,8 @@ export type CaptionFontKey =
   | "space-mono"
   | "instrument-serif"
   | "playfair"
+  | "fraunces"
+  | "cormorant"
   | "alfa-slab"
   | "caveat"
   | "alex-brush"
@@ -39,6 +47,10 @@ export type StudioFontMeta = {
 };
 
 export const STUDIO_FONT_CATALOG: readonly StudioFontMeta[] = [
+  { key: "plus-jakarta", label: "Plus Jakarta Sans", group: "Sans Serif", cssVar: "--font-plus-jakarta" },
+  { key: "dm-sans", label: "DM Sans", group: "Sans Serif", cssVar: "--font-dm-sans" },
+  { key: "manrope", label: "Manrope", group: "Sans Serif", cssVar: "--font-manrope" },
+  { key: "sora", label: "Sora", group: "Sans Serif", cssVar: "--font-sora" },
   { key: "montserrat", label: "Montserrat", group: "Sans Serif", cssVar: "--font-montserrat" },
   { key: "poppins", label: "Poppins", group: "Sans Serif", cssVar: "--font-poppins" },
   { key: "outfit", label: "Outfit", group: "Sans Serif", cssVar: "--font-outfit" },
@@ -47,6 +59,8 @@ export const STUDIO_FONT_CATALOG: readonly StudioFontMeta[] = [
   { key: "space", label: "Space Grotesk", group: "Sans Serif", cssVar: "--font-space-grotesk" },
   { key: "noto", label: "Noto Sans (Latin + Indic)", group: "Sans Serif", cssVar: "--font-noto-sans" },
 
+  { key: "barlow-condensed", label: "Barlow Condensed", group: "Display & Punch", cssVar: "--font-barlow-condensed" },
+  { key: "unbounded", label: "Unbounded", group: "Display & Punch", cssVar: "--font-unbounded" },
   { key: "luckiest-guy", label: "Luckiest Guy", group: "Display & Punch", cssVar: "--font-luckiest-guy" },
   { key: "archivo-black", label: "Archivo Black", group: "Display & Punch", cssVar: "--font-archivo-black" },
   { key: "anton", label: "Anton", group: "Display & Punch", cssVar: "--font-anton" },
@@ -56,6 +70,8 @@ export const STUDIO_FONT_CATALOG: readonly StudioFontMeta[] = [
   { key: "russo-one", label: "Russo One", group: "Display & Punch", cssVar: "--font-russo-one" },
   { key: "chewy", label: "Chewy", group: "Display & Punch", cssVar: "--font-chewy" },
 
+  { key: "fraunces", label: "Fraunces", group: "Serif & Slab", cssVar: "--font-fraunces" },
+  { key: "cormorant", label: "Cormorant Garamond", group: "Serif & Slab", cssVar: "--font-cormorant" },
   { key: "playfair", label: "Playfair Display", group: "Serif & Slab", cssVar: "--font-playfair" },
   { key: "instrument-serif", label: "Instrument Serif", group: "Serif & Slab", cssVar: "--font-instrument-serif" },
   { key: "alfa-slab", label: "Alfa Slab One", group: "Serif & Slab", cssVar: "--font-alfa-slab" },
@@ -82,8 +98,14 @@ export const FONT_AVAILABLE_WEIGHTS: Record<CaptionFontKey, readonly number[]> =
   montserrat: [600, 700, 800, 900],
   outfit: [600, 700, 800],
   poppins: [400, 500, 600, 700, 800],
+  "plus-jakarta": [400, 500, 600, 700, 800],
+  "dm-sans": [400, 500, 600, 700, 800],
+  manrope: [400, 500, 600, 700, 800],
+  sora: [400, 500, 600, 700, 800],
   anton: [400],
   "archivo-black": [400],
+  "barlow-condensed": [600, 700, 800],
+  unbounded: [500, 700, 800],
   "luckiest-guy": [400],
   bangers: [400],
   chewy: [400],
@@ -97,6 +119,8 @@ export const FONT_AVAILABLE_WEIGHTS: Record<CaptionFontKey, readonly number[]> =
   "space-mono": [400, 700],
   "instrument-serif": [400],
   playfair: [400, 500, 600, 700, 800],
+  fraunces: [400, 500, 600, 700],
+  cormorant: [500, 600, 700],
   "alfa-slab": [400],
   caveat: [600, 700],
   "alex-brush": [400],
@@ -138,11 +162,18 @@ export function getFontOpticalScale(key: CaptionFontKey | undefined): number {
       return 1.24;
     case "bebas":
       return 1.18;
+    case "cormorant":
+      return 1.16;
+    case "barlow-condensed":
+      return 1.14;
     case "anton":
     case "instrument-serif":
       return 1.12;
     case "playfair":
+    case "fraunces":
       return 1.06;
+    case "unbounded":
+      return 0.92;
     default:
       return 1;
   }
@@ -173,16 +204,19 @@ export function clampFontWeight(
   return best;
 }
 
+const INDIC_VAR_FALLBACK =
+  "var(--font-noto-sans), var(--font-noto-telugu), var(--font-noto-devanagari), var(--font-noto-tamil), var(--font-noto-kannada), var(--font-noto-malayalam), var(--font-noto-bengali), var(--font-noto-gujarati), var(--font-noto-gurmukhi), var(--font-noto-oriya), var(--font-noto-arabic), var(--font-noto-ol-chiki), var(--font-noto-meetei-mayek)";
+
 export const FONT_CSS_VAR_MAP: Record<CaptionFontKey, string> = STUDIO_FONT_CATALOG.reduce(
   (acc, item) => {
     const suffix =
       item.group === "Serif & Slab"
-        ? "var(--font-noto-sans), Georgia, serif"
+        ? `${INDIC_VAR_FALLBACK}, Georgia, serif`
         : item.group === "Monospace"
-          ? "var(--font-noto-sans), monospace"
+          ? `${INDIC_VAR_FALLBACK}, monospace`
           : item.group === "Handwriting & Script"
-            ? "var(--font-noto-sans), cursive"
-            : "var(--font-noto-sans), sans-serif";
+            ? `${INDIC_VAR_FALLBACK}, cursive`
+            : `${INDIC_VAR_FALLBACK}, sans-serif`;
     acc[item.key] = `var(${item.cssVar}), ${suffix}`;
     return acc;
   },
@@ -213,6 +247,15 @@ export function resolveStudioFontFamilies(): ResolvedStudioFonts {
     readVar("--font-noto-telugu"),
     readVar("--font-noto-devanagari"),
     readVar("--font-noto-tamil"),
+    readVar("--font-noto-kannada"),
+    readVar("--font-noto-malayalam"),
+    readVar("--font-noto-bengali"),
+    readVar("--font-noto-gujarati"),
+    readVar("--font-noto-gurmukhi"),
+    readVar("--font-noto-oriya"),
+    readVar("--font-noto-arabic"),
+    readVar("--font-noto-ol-chiki"),
+    readVar("--font-noto-meetei-mayek"),
   ]
     .filter(Boolean)
     .join(", ");
@@ -237,6 +280,18 @@ export function resolveStudioFontFamilies(): ResolvedStudioFonts {
   };
 }
 
+const ITALIC_CAPABLE_FONT_KEYS: ReadonlySet<CaptionFontKey> = new Set<CaptionFontKey>([
+  "playfair",
+  "instrument-serif",
+  "fraunces",
+  "cormorant",
+  "montserrat",
+  "poppins",
+  "plus-jakarta",
+  "dm-sans",
+  "barlow-condensed",
+]);
+
 /**
  * Explicitly triggers loading of specific webfonts via the CSS Font Loading API
  * so Canvas draws with true display/script glyphs on the very first frame.
@@ -260,7 +315,7 @@ export async function preloadCaptionFonts(
       weights.length <= 2 ? weights : [weights[0]!, weights[weights.length - 1]!];
     for (const w of targetWeights) {
       tasks.push(document.fonts.load(`${w} 32px ${family}`).catch(() => undefined));
-      if (key === "playfair" || key === "instrument-serif" || key === "montserrat") {
+      if (ITALIC_CAPABLE_FONT_KEYS.has(key)) {
         tasks.push(
           document.fonts.load(`italic ${w} 32px ${family}`).catch(() => undefined)
         );

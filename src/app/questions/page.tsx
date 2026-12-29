@@ -6,20 +6,21 @@ import { HeroLanguageMatrixVisual } from "@/components/site/VisualShowcaseBlocks
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: `100 Caption & Subtitle Questions Answered | ${SITE_CONFIG.productName}`,
+  title: `Questions & Answers | ${SITE_CONFIG.productName}`,
   description:
-    "Direct 40–60 word factual answers across how-to, languages, formats, comparisons, pricing, security, DPDP compliance, and troubleshooting.",
+    "Clear, direct answers about free browser captioning, languages, formats, privacy, and troubleshooting on Kaptions.in.",
+  alternates: { canonical: "/questions" },
 };
 
 export default function QuestionsPage() {
   return (
     <PublicPageShell
-      eyebrow="AEO Answer Index"
-      title="100 Questions Answered Plainly."
-      description="Concise, direct answers across how-to workflows, comparisons, Telugu/Hindi/Tamil scripts, pricing, SRT/VTT formats, and privacy compliance."
+      eyebrow="Quick Answers"
+      title="Common Questions Answered Plainly."
+      description="Everything you need to know about Kaptions.in — 100% free, browser-only, and unrestricted."
       heroImage="/asserts/card-indigo.jpg"
       heroSideVisual={<HeroLanguageMatrixVisual />}
-      primaryCta={{ label: "Open App", href: "/app" }}
+      primaryCta={{ label: "Open Studio", href: "/app" }}
     >
       <JsonLd
         data={buildBreadcrumbJsonLd([

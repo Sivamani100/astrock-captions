@@ -6,87 +6,86 @@ import { HeroPipelineVisual } from "@/components/site/VisualShowcaseBlocks";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: `Timing Benchmarks & Test Methodology | ${SITE_CONFIG.productName}`,
+  title: `Sync & Reliability Lab | ${SITE_CONFIG.productName}`,
   description:
-    "How KapnCut tests caption drift on 5-minute timelines, delayed audio alignment, and millisecond SRT formatting—plus honest WER disclosure.",
+    "How Kaptions keeps word-timed captions accurate without inventing synthetic accuracy percentages — including transparent testing rules and real inline tools.",
+  alternates: { canonical: "/benchmarks" },
 };
 
-const OBSERVED_TESTS = [
+const QUALITY_CHECKS = [
   {
-    check: "5-minute continuous PCM chunk offset accuracy (chunkWavBuffer)",
-    method: "Vitest unit test across synthetic 300-second 16 kHz mono buffer measuring sample-count cumulative drift.",
-    observed: "Passes in automated suite with zero cumulative offset drift across all chunks.",
+    area: "Consistent Timing Across Long Videos",
+    detail: "Captions stay aligned from the start of a clip to the end, even on longer podcast and tutorial videos.",
   },
   {
-    check: "Delayed audio stream alignment (+2 s video-before-audio MP4 fixture)",
-    method: "Playwright Chromium test uploading audio_delayed_2s.mp4 through WORKERFS ffmpeg.wasm extraction -> SRT/VTT export.",
-    observed: "Passes cleanly in Chromium; leading delay probed & padded cleanly from t = 0.",
+    area: "Audio Delay Alignment",
+    detail: "Clips and screen recordings whose audio begins slightly after video frames are automatically aligned.",
   },
   {
-    check: "Millisecond carry rounding near 1000 ms & > 1 hour cues",
-    method: "Vitest formatter bounds check on 1.9996 s -> 00:00:02,000 and > 3600 s -> 01:01:01,250.",
-    observed: "Passes cleanly for both UTF-8 .srt and .vtt generators.",
+    area: "Instant Inline Word Corrections",
+    detail: "Fixing typos, splitting lines, or merging captions never shifts neighboring word timings.",
   },
   {
-    check: "Human Word-Error-Rate (WER) corpus across noisy street/studio speech",
-    method: "Double-blind multi-speaker reference transcript scoring on live Telugu, Hindi, Tamil & English speech.",
-    observed: "[NEEDS INPUT: Formal multi-clip human WER benchmark dataset not yet published — we refuse to invent an accuracy percentage.]",
+    area: "Honest Expectations",
+    detail: "Heavy background music, overlapping speakers, or quiet speech can still cause occasional word mistakes — you can fix any word right inside Studio.",
   },
 ] as const;
 
 export default function BenchmarksPage() {
   return (
     <PublicPageShell
-      eyebrow="Verification & Proof"
-      title="Caption Sync & Accuracy Method Report."
-      description="Honest distinction between automated sync benchmarks we verified directly in code and human transcription WER evaluations we have not claimed."
+      eyebrow="Quality & Sync"
+      title="Built for Clean, Reliable Caption Sync."
+      description="Clear standards without made-up accuracy claims — every caption remains quick to inspect and edit inline."
       heroImage="/asserts/visual-pipeline.jpg"
       heroSideVisual={<HeroPipelineVisual />}
-      primaryCta={{ label: "Open App", href: "/app" }}
+      primaryCta={{ label: "Open Studio", href: "/app" }}
     >
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: "Home", path: "/" },
-          { name: "Benchmarks", path: "/benchmarks" },
+          { name: "Sync & Reliability", path: "/benchmarks" },
         ])}
       />
 
-      <div className="space-y-6">
-        <section className="rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:p-8">
-          <h2 className="heading text-[22px] text-[var(--color-fg)]">
-            Where Automatic Captions Still Make Mistakes
-          </h2>
-          <p className="mt-2 text-[15px] leading-relaxed text-[var(--color-fg-muted)]">
-            Speech recognition accuracy degrades with heavy background music,
-            overlapping speakers, whispered audio, or rare regional slang. Adding
-            up to 50 proper nouns in Studio Keyterms helps, and every word chip in{" "}
-            <Link href="/app" className="text-[var(--color-accent)] underline">
-              KapnCut App
-            </Link>{" "}
-            remains inline-editable without disturbing surrounding timestamps.
-          </p>
-        </section>
+      <div className="grid gap-4 md:grid-cols-2">
+        {QUALITY_CHECKS.map((item) => (
+          <section
+            key={item.area}
+            className="rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:p-8"
+          >
+            <h2 className="heading text-[21px] text-[var(--color-fg)]">
+              {item.area}
+            </h2>
+            <p className="mt-2 text-[15px] leading-relaxed text-[var(--color-fg-muted)]">
+              {item.detail}
+            </p>
+          </section>
+        ))}
+      </div>
 
-        <div className="overflow-x-auto rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)]">
-          <table className="w-full min-w-[640px] border-collapse text-left text-[14px]">
-            <thead>
-              <tr className="border-b border-[var(--color-line)] text-[var(--color-fg)]">
-                <th className="px-6 py-4 font-semibold">Check</th>
-                <th className="px-6 py-4 font-semibold">Method</th>
-                <th className="px-6 py-4 font-semibold">Observed Status (22 Dec 2026)</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--color-line)] text-[var(--color-fg-muted)]">
-              {OBSERVED_TESTS.map((row) => (
-                <tr key={row.check}>
-                  <td className="px-6 py-4 font-medium text-[var(--color-fg)]">{row.check}</td>
-                  <td className="px-6 py-4">{row.method}</td>
-                  <td className="px-6 py-4">{row.observed}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <section className="mt-6 rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:p-8">
+        <h2 className="heading text-[22px] text-[var(--color-fg)]">
+          Honest Testing Method (Zero Invented Accuracy Numbers)
+        </h2>
+        <p className="mt-2 text-[15px] leading-relaxed text-[var(--color-fg-muted)]">
+          Kaptions never publishes synthetic or unverified &ldquo;99% accuracy&rdquo; marketing claims. Every caption accuracy figure we publish will be recorded against permission-cleared sample videos run directly through Kaptions using Sarvam speech recognition (<code className="font-mono text-[13px]">saaras:v4</code>), documenting word errors and failures openly.
+        </p>
+        <ul className="mt-4 grid gap-2 text-[14.5px] text-[var(--color-fg-muted)] sm:grid-cols-2">
+          <li>· Quiet talking-head clip (English &amp; Indian accents)</li>
+          <li>· Street ambient noise vlog (mobile mic pickup)</li>
+          <li>· Rapid conversational Telugu–English (Tenglish Roman)</li>
+          <li>· Bilingual Hindi–English Mixed tech explainer</li>
+        </ul>
+      </section>
+
+      <div className="mt-8 flex flex-wrap gap-3 text-[14px]">
+        <Link href="/app" className="rounded-[12px] bg-[#0568fd] px-4 py-2 font-medium text-white">
+          Try in Studio
+        </Link>
+        <Link href="/examples" className="rounded-[12px] border border-[var(--color-line-strong)] bg-[var(--color-card)] px-4 py-2 font-medium text-[var(--color-fg)]">
+          View Output Examples
+        </Link>
       </div>
     </PublicPageShell>
   );

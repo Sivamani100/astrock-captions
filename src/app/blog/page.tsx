@@ -5,20 +5,21 @@ import { HeroPipelineVisual } from "@/components/site/VisualShowcaseBlocks";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: `Blog & Engineering Notes | ${SITE_CONFIG.productName}`,
+  title: `Guides & Blog | ${SITE_CONFIG.productName}`,
   description:
-    "Articles and editorial plans on browser FFmpeg sync, Indic code-mixed captions, DPDP privacy, and subtitle workflows.",
+    "Clear creator guides on browser-only captioning, Telugu/Hindi/Tamil scripts, and subtitle exports on Kaptions.in.",
+  alternates: { canonical: "/blog" },
 };
 
 export default function BlogIndexPage() {
   return (
     <PublicPageShell
-      eyebrow="Journal"
-      title="Sync Engineering & Creator Guides."
-      description="Complete engineering notes plus editorial topics clearly tagged so nothing is filled with placeholder prose."
+      eyebrow="Guides"
+      title="Creator Guides & Tips."
+      description="Practical tips for adding clean, synced captions directly in your browser."
       heroImage="/asserts/visual-tools.jpg"
       heroSideVisual={<HeroPipelineVisual />}
-      primaryCta={{ label: "Open App", href: "/app" }}
+      primaryCta={{ label: "Open Studio", href: "/app" }}
     >
       <BlogListClient />
     </PublicPageShell>

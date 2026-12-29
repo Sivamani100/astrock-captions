@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { BLOG_POSTS } from "@/content/blog";
 
-const BLOG_CATEGORIES = ["All", "Engineering", "Telugu & Indic", "Guides", "Workflow"] as const;
+const BLOG_CATEGORIES = ["All", "Guides", "Telugu & Indic", "Workflow"] as const;
 
 export function BlogListClient() {
   const [category, setCategory] = useState<string>("All");

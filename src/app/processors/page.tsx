@@ -4,72 +4,61 @@ import { PublicPageShell } from "@/components/site/PublicPageShell";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: `Third-Party Sub-processors (Draft) | ${SITE_CONFIG.productName}`,
+  title: `Data Flow | ${SITE_CONFIG.productName}`,
   description:
-    "List of third-party infrastructure, speech-to-text, and planned payment processors.",
+    "Clear summary of how Kaptions.in processes videos locally and handles speech-to-text audio.",
+  alternates: { canonical: "/processors" },
 };
 
-const PROCESSORS = [
+const DATA_FLOW = [
   {
-    vendor: "Sarvam AI (saaras:v4 API)",
-    status: "Active Today",
-    purpose: "Speech-to-text transcription of < 30 s WAV audio chunks",
-    dataShared: "16 kHz mono PCM WAV chunks + optional language/keyterms",
-    location: "India / Provider cloud regions",
+    step: "Video & Preview",
+    where: "Your Browser Only",
+    purpose: "Reads your video, renders captions, and exports MP4/SRT/VTT/TXT files locally",
+    storage: "Never uploaded or stored on servers",
   },
   {
-    vendor: "Supabase (Project: KapnCut)",
-    status: "Active Today",
-    purpose: "User authentication, Postgres database (projects, usage ledger, tickets), and private export storage",
-    dataShared: "Account email, profile preferences, saved caption JSON, usage metadata, support tickets",
-    location: "EU West (Ireland · eu-west-1)",
+    step: "Saved Project Drafts",
+    where: "Your Browser Only",
+    purpose: "Remembers your edited caption projects and favorite templates on your device",
+    storage: "Local browser storage only (no cloud database)",
   },
   {
-    vendor: "Hosting / Runtime Provider",
-    status: "Active Today",
-    purpose: "Serves Next.js web application and API proxy routes",
-    dataShared: "[NEEDS INPUT: Specify production web host & CDN region]",
-    location: "[NEEDS INPUT: Server region]",
-  },
-  {
-    vendor: "YouPI-PG (Self-Hosted UPI Gateway)",
-    status: "Configured via Env",
-    purpose: "Direct-to-bank UPI checkout QR, webhook HMAC events, and UTR reconciliation",
-    dataShared: "Order ID, payer email/name, INR amount in paise, UPI UTR verification state",
-    location: "Self-hosted by KapnCut operator (India)",
+    step: "Speech Recognition",
+    where: "Sarvam AI API",
+    purpose: "Converts extracted speech audio into word-timed text",
+    storage: "Temporary audio processing only — not saved on disk",
   },
 ] as const;
 
 export default function ProcessorsPage() {
   return (
     <PublicPageShell
-      eyebrow="Legal (Draft)"
-      title="Third-Party Sub-processors"
-      description={`Vendors involved in running ${SITE_CONFIG.productName}.`}
+      eyebrow="Transparency"
+      title="Where Everything Runs"
+      description={`Simple overview of how ${SITE_CONFIG.productName} handles your files on ${SITE_CONFIG.domain}.`}
     >
       <DraftLegalBanner />
 
       <div className="overflow-x-auto rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)]">
-        <table className="w-full min-w-[640px] border-collapse text-left text-[14px]">
+        <table className="w-full min-w-[600px] border-collapse text-left text-[14px]">
           <thead>
             <tr className="border-b border-[var(--color-line)] text-[var(--color-fg)]">
-              <th className="px-5 py-4 font-semibold">Vendor</th>
-              <th className="px-5 py-4 font-semibold">Status</th>
-              <th className="px-5 py-4 font-semibold">Purpose</th>
-              <th className="px-5 py-4 font-semibold">Data Processed</th>
-              <th className="px-5 py-4 font-semibold">Location</th>
+              <th className="px-5 py-4 font-semibold">Part</th>
+              <th className="px-5 py-4 font-semibold">Where It Runs</th>
+              <th className="px-5 py-4 font-semibold">What It Does</th>
+              <th className="px-5 py-4 font-semibold">Storage</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--color-line)] text-[var(--color-fg-muted)]">
-            {PROCESSORS.map((row) => (
-              <tr key={row.vendor}>
+            {DATA_FLOW.map((row) => (
+              <tr key={row.step}>
                 <td className="px-5 py-4 font-medium text-[var(--color-fg)]">
-                  {row.vendor}
+                  {row.step}
                 </td>
-                <td className="px-5 py-4">{row.status}</td>
+                <td className="px-5 py-4">{row.where}</td>
                 <td className="px-5 py-4">{row.purpose}</td>
-                <td className="px-5 py-4">{row.dataShared}</td>
-                <td className="px-5 py-4">{row.location}</td>
+                <td className="px-5 py-4">{row.storage}</td>
               </tr>
             ))}
           </tbody>

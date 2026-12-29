@@ -12,10 +12,10 @@ import {
   Check,
   Clock,
   CloudUpload,
+  Copy,
   Download,
   FileText,
   Film,
-  FolderOpen,
   Moon,
   Plus,
   RefreshCw,
@@ -35,22 +35,14 @@ import {
   type VideoFrameTransform,
 } from "@/components/studio/NleStagePreview";
 import { NleTimelineBar } from "@/components/studio/NleTimelineBar";
-import {
-  type AccountSnapshot,
-  StudioAccountMenu,
-} from "@/components/studio/StudioAccountMenu";
 import { TemplateGalleryInspector } from "@/components/studio/TemplateGalleryInspector";
 import {
   GROUPING_MAX_WORDS,
   GROUPING_MIN_WORDS,
   LANGUAGE_OPTIONS,
-  MAX_FILE_SIZE_BYTES,
-  MAX_KEYTERMS,
-  MAX_VIDEO_DURATION_SECONDS,
   MODE_OPTIONS,
 } from "@/config/limits";
 import {
-  computeExportDimensions,
   exportCaptionedMp4,
   type ExportMp4Progress,
   type ExportMp4Result,
@@ -58,19 +50,21 @@ import {
 } from "@/engine/exportMp4";
 import { captionsToSrt } from "@/engine/srt";
 import { detectSilencesFromWav } from "@/engine/silenceDetect";
-import { formatBytes, formatDuration } from "@/engine/validate";
+import { formatDuration } from "@/engine/validate";
 import { captionsToVtt } from "@/engine/vtt";
 import { resolveStudioFontFamilies } from "@/lib/studio/fonts";
-import { parseKeytermsInput, useCaptionStore } from "@/store/captionStore";
+import { useCaptionStore } from "@/store/captionStore";
 import { type SavedProjectDraft, useProjectsStore } from "@/store/projectsStore";
 import type { GroupingConfig, LanguageCode, TranscriptionMode } from "@/types/caption";
 
 type LeftToolTab = "media" | "text" | "transform" | "silence";
 
-function formatMinutesRemaining(seconds: number | null): string {
-  if (seconds === null) return "Local Free";
-  if (seconds < 60) return `${seconds} sec`;
-  return `${Math.round(seconds / 60)} min`;
+function formatLanguageLabel(code: LanguageCode): string {
+  return LANGUAGE_OPTIONS.find((opt) => opt.value === code)?.label ?? "Auto";
+}
+
+function formatModeLabel(mode: TranscriptionMode): string {
+  return MODE_OPTIONS.find((opt) => opt.value === mode)?.label ?? "Roman";
 }
 
 function formatRelativeTime(iso: string): string {
@@ -107,13 +101,8 @@ function buildPlainTranscript(captions: SavedProjectDraft["captions"]): string {
     .join("\n");
 }
 
-export function UnifiedStudioWorkspace({
-  initialAccount,
-}: {
-  initialAccount?: AccountSnapshot | null;
-}) {
+export function UnifiedStudioWorkspace() {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const modalInputRef = useRef<HTMLInputElement>(null);
 
   const file = useCaptionStore((s) => s.file);
   const video = useCaptionStore((s) => s.video);
@@ -140,12 +129,12 @@ export function UnifiedStudioWorkspace({
   const setStyle = useCaptionStore((s) => s.setStyle);
   const requestSeek = useCaptionStore((s) => s.requestSeek);
   const updateGroupingConfig = useCaptionStore((s) => s.updateGroupingConfig);
+  const shiftAllTimings = useCaptionStore((s) => s.shiftAllTimings);
   const loadDraftIntoEditor = useCaptionStore((s) => s.loadDraftIntoEditor);
 
   const drafts = useProjectsStore((s) => s.drafts);
   const hydrated = useProjectsStore((s) => s.hydrated);
   const hydrateProjects = useProjectsStore((s) => s.hydrate);
-  const syncFromSupabase = useProjectsStore((s) => s.syncFromSupabase);
   const saveDraft = useProjectsStore((s) => s.saveDraft);
   const deleteDraft = useProjectsStore((s) => s.deleteDraft);
 
@@ -154,8 +143,6 @@ export function UnifiedStudioWorkspace({
   const [activeTool, setActiveTool] = useState<LeftToolTab>("text");
   const [textSubTab, setTextSubTab] = useState<"edit" | "settings">("edit");
   const [isDragging, setIsDragging] = useState(false);
-  const [newProjectModalOpen, setNewProjectModalOpen] = useState(false);
-  const [stagedFile, setStagedFile] = useState<File | null>(null);
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [mp4Quality, setMp4Quality] = useState<Mp4ExportQuality>("1080p");
   const [exportingMp4, setExportingMp4] = useState(false);
@@ -164,11 +151,11 @@ export function UnifiedStudioWorkspace({
   const [lastMp4Result, setLastMp4Result] = useState<ExportMp4Result | null>(null);
   const exportAbortRef = useRef<AbortController | null>(null);
 
-  const [accountSnapshot, setAccountSnapshot] = useState<AccountSnapshot | null>(
-    initialAccount ?? null
-  );
   const [loadedDraft, setLoadedDraft] = useState<SavedProjectDraft | null>(null);
   const [savedDraftId, setSavedDraftId] = useState<string | null>(null);
+  const activeDraftIdRef = useRef<string | null>(null);
+  const suppressedAutoSaveVideoRef = useRef<string | null>(null);
+  const [copiedScript, setCopiedScript] = useState(false);
   const [posterDataUrl, setPosterDataUrl] = useState<string | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
 
@@ -186,7 +173,6 @@ export function UnifiedStudioWorkspace({
   useEffect(() => {
     void checkServerConfig();
     hydrateProjects();
-    void syncFromSupabase();
 
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
@@ -195,6 +181,7 @@ export function UnifiedStudioWorkspace({
         const draft = useProjectsStore.getState().getDraftById(draftId);
         if (draft) {
           setLoadedDraft(draft);
+          activeDraftIdRef.current = draft.id;
           setSavedDraftId(draft.id);
           loadDraftIntoEditor(
             draft.words,
@@ -206,14 +193,12 @@ export function UnifiedStudioWorkspace({
         }
       }
     }
-  }, [checkServerConfig, hydrateProjects, syncFromSupabase, loadDraftIntoEditor]);
+  }, [checkServerConfig, hydrateProjects, loadDraftIntoEditor]);
 
   // Switch cleanly into editor once a video loads
   useEffect(() => {
     if (video) {
       setViewMode("editor");
-      setNewProjectModalOpen(false);
-      setStagedFile(null);
       setLoadedDraft(null);
     }
   }, [video]);
@@ -258,16 +243,12 @@ export function UnifiedStudioWorkspace({
     stage === "transcribing" ||
     stage === "grouping";
 
-  const activeCaptions = video
-    ? captions
-    : loadedDraft?.captions ?? [];
-  const activeWords = video ? words : loadedDraft?.words ?? [];
+  const activeCaptions =
+    video || captions.length > 0 ? captions : loadedDraft?.captions ?? [];
+  const activeWords =
+    video || words.length > 0 ? words : loadedDraft?.words ?? [];
   const activeTitle =
     video?.fileName ?? loadedDraft?.name ?? "Untitled project";
-
-  const totalFootageSeconds = useMemo(() => {
-    return drafts.reduce((sum, d) => sum + (Number(d.duration) || 0), 0);
-  }, [drafts]);
 
   const silences = useMemo(() => {
     if (!wavBuffer) return [];
@@ -277,8 +258,6 @@ export function UnifiedStudioWorkspace({
     });
   }, [wavBuffer, silenceMinSec, silenceDb]);
 
-  const parsedKeyterms = parseKeytermsInput(keytermsRaw);
-
   const handleImmediateUpload = useCallback(
     (selectedFile: File | null | undefined) => {
       if (!selectedFile) return;
@@ -287,9 +266,10 @@ export function UnifiedStudioWorkspace({
       setMp4Progress(null);
       setMp4Error(null);
       setLastMp4Result(null);
-      setNewProjectModalOpen(false);
-      setStagedFile(null);
+      activeDraftIdRef.current = null;
+      suppressedAutoSaveVideoRef.current = null;
       setSavedDraftId(null);
+      setLoadedDraft(null);
       setPosterDataUrl(null);
       setTransform(DEFAULT_VIDEO_TRANSFORM);
       setViewMode("editor");
@@ -299,14 +279,22 @@ export function UnifiedStudioWorkspace({
   );
 
   const handleOpenSavedDraft = (draft: SavedProjectDraft) => {
+    const isSameLiveVideo =
+      video !== null &&
+      (activeDraftIdRef.current === draft.id || savedDraftId === draft.id);
+    if (isSameLiveVideo) {
+      setViewMode("editor");
+      return;
+    }
     setLoadedDraft(draft);
+    activeDraftIdRef.current = draft.id;
     setSavedDraftId(draft.id);
     loadDraftIntoEditor(draft.words, draft.captions, draft.languageCode, draft.mode);
     setViewMode("editor");
   };
 
-  const handleSaveDraft = () => {
-    if (activeCaptions.length === 0) return;
+  const handleSaveDraft = useCallback(() => {
+    if (!video && !loadedDraft && activeCaptions.length === 0) return;
     const aspectLabel = video
       ? video.orientation === "portrait"
         ? "9:16"
@@ -315,8 +303,9 @@ export function UnifiedStudioWorkspace({
           : "16:9"
       : loadedDraft?.aspectLabel;
 
+    const existingId = activeDraftIdRef.current ?? savedDraftId ?? undefined;
     const saved = saveDraft({
-      id: savedDraftId ?? undefined,
+      id: existingId,
       name: activeTitle,
       duration: video?.duration ?? loadedDraft?.duration ?? 0,
       languageCode,
@@ -326,8 +315,41 @@ export function UnifiedStudioWorkspace({
       aspectLabel,
       thumbnailDataUrl: posterDataUrl ?? loadedDraft?.thumbnailDataUrl,
     });
+    activeDraftIdRef.current = saved.id;
     setSavedDraftId(saved.id);
-  };
+  }, [
+    activeCaptions,
+    activeTitle,
+    activeWords,
+    languageCode,
+    loadedDraft,
+    mode,
+    posterDataUrl,
+    saveDraft,
+    savedDraftId,
+    video,
+  ]);
+
+  // Automatically save & keep every project synced in Saved Projects (whether saved manually or not)
+  useEffect(() => {
+    if (!hydrated) return;
+    if (!video && !loadedDraft) return;
+    const sessionKey = video?.objectUrl ?? loadedDraft?.id ?? null;
+    if (sessionKey && suppressedAutoSaveVideoRef.current === sessionKey) {
+      return;
+    }
+    handleSaveDraft();
+  }, [
+    hydrated,
+    video,
+    loadedDraft,
+    activeWords,
+    activeCaptions,
+    languageCode,
+    mode,
+    posterDataUrl,
+    handleSaveDraft,
+  ]);
 
   const handleDownloadSrt = () => {
     const baseName = activeTitle.replace(/\.[^.]+$/, "");
@@ -422,10 +444,6 @@ export function UnifiedStudioWorkspace({
     exportAbortRef.current?.abort();
   };
 
-  const predictedExportDims = video
-    ? computeExportDimensions(video.width, video.height, frameAspect, mp4Quality)
-    : computeExportDimensions(1080, 1920, frameAspect, mp4Quality);
-
   const applyGroupingChange = (patch: Partial<GroupingConfig>) => {
     const applied = updateGroupingConfig(patch, false);
     if (!applied) setPendingGroupingPatch(patch);
@@ -438,12 +456,12 @@ export function UnifiedStudioWorkspace({
   };
 
   const shellSurface = isDark
-    ? "bg-[#0a0b0d] text-zinc-100"
-    : "landing-shell bg-[#fcfcfc] text-[#0b0b0b]";
+    ? "bg-[#090b0f] text-zinc-100"
+    : "landing-shell bg-[#f4f6f9] text-slate-900";
   const panelSurface = isDark
-    ? "border-white/10 bg-[#121417]"
-    : "border-black/10 bg-[#f3f2ed]";
-  const mutedText = isDark ? "text-zinc-400" : "text-black/60";
+    ? "border-white/[0.08] bg-[#11141a]"
+    : "border-black/[0.07] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]";
+  const mutedText = isDark ? "text-zinc-400" : "text-slate-500";
 
   return (
     <div
@@ -468,58 +486,73 @@ export function UnifiedStudioWorkspace({
         }}
       />
 
-      {/* Unified Top Studio / Projects Bar */}
+      {/* Unified Top Studio Bar */}
       <header
         className={`sticky top-0 z-30 shrink-0 border-b backdrop-blur-md ${
           isDark
-            ? "border-white/10 bg-[#0a0b0d]/90"
-            : "border-black/8 bg-[#fcfcfc]/90"
+            ? "border-white/[0.08] bg-[#0d1015]/92"
+            : "border-black/[0.06] bg-white/92"
         }`}
       >
-        <div className="mx-auto flex h-13 max-w-[1600px] items-center justify-between gap-2 px-3 sm:px-5">
+        <div className="mx-auto flex h-12 max-w-[1640px] items-center justify-between gap-2 px-3 sm:px-4">
           {/* Left Identity / Breadcrumb */}
-          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
             {viewMode === "editor" ? (
               <button
                 type="button"
                 onClick={() => setViewMode("hub")}
-                title="Back to Projects & Upload Hub"
-                className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${
+                title="Back to Upload Hub"
+                className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border transition-colors ${
                   isDark
-                    ? "border-white/10 bg-white/[0.04] hover:bg-white/[0.1]"
-                    : "border-black/10 bg-black/[0.03] hover:bg-black/[0.08]"
+                    ? "border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:bg-white/[0.1]"
+                    : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
                 }`}
               >
                 <ArrowLeft className="h-4 w-4" />
               </button>
             ) : (
-              <Link
-                href="/"
-                data-testid="back-home-link"
-                className="flex items-center gap-2"
-                title="Return to KapnCut home"
-              >
-                <BrandLogoMark className="h-6 w-6 shrink-0" />
-                <span className="heading text-[16px] font-bold tracking-tight">
-                  KapnCut
-                </span>
-              </Link>
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/"
+                  data-testid="hub-back-home-button"
+                  title="Back to Kaptions home page"
+                  className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl border px-2.5 text-[12px] font-medium transition-colors ${
+                    isDark
+                      ? "border-white/[0.08] bg-white/[0.04] text-zinc-200 hover:bg-white/[0.1]"
+                      : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                  }`}
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.85} />
+                  <span>Back</span>
+                </Link>
+                <Link
+                  href="/"
+                  data-testid="back-home-link"
+                  className="flex items-center gap-2"
+                  title="Return to Kaptions home"
+                >
+                  <BrandLogoMark className="h-6 w-6 shrink-0" />
+                  <span className="heading text-[16px] font-bold tracking-tight">
+                    Kaptions
+                  </span>
+                </Link>
+              </div>
             )}
 
             {viewMode === "hub" ? (
               <span
-                className={`hidden border-l pl-3 font-mono text-[11px] uppercase tracking-[0.14em] sm:inline ${
+                className={`hidden border-l pl-2.5 font-mono text-[11px] uppercase tracking-[0.14em] sm:inline ${
                   isDark
                     ? "border-white/15 text-zinc-400"
-                    : "border-black/15 text-zinc-500"
+                    : "border-slate-200 text-slate-500"
                 }`}
               >
-                PROJECTS &amp; STUDIO
+                STUDIO
               </span>
             ) : (
               <div className="flex min-w-0 flex-1 items-center gap-2">
                 <BrandLogoMark className="hidden h-5 w-5 shrink-0 sm:block" />
-                <p className="truncate text-[13px] font-semibold leading-tight sm:max-w-[280px]">
+                <p className="truncate text-[13px] font-medium leading-tight sm:max-w-[300px]">
                   {activeTitle}
                 </p>
               </div>
@@ -541,7 +574,7 @@ export function UnifiedStudioWorkspace({
             )}
           </div>
 
-          {/* Right Action Controls: ONLY Aspect Ratio, Export, Theme, Profile */}
+          {/* Right Action Controls */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {viewMode === "editor" && (
               <>
@@ -554,10 +587,10 @@ export function UnifiedStudioWorkspace({
                       e.target.value as "original" | "9:16" | "16:9" | "1:1"
                     )
                   }
-                  className={`h-8 rounded-lg border px-2 text-[11.5px] font-mono outline-none ${
+                  className={`h-8 rounded-xl border px-2.5 text-[12px] font-medium outline-none transition-colors ${
                     isDark
-                      ? "border-white/12 bg-white/[0.04] text-zinc-200"
-                      : "border-black/10 bg-white text-zinc-800"
+                      ? "border-white/[0.08] bg-white/[0.04] text-zinc-200"
+                      : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
                   }`}
                 >
                   <option value="original">Auto Ratio</option>
@@ -568,103 +601,149 @@ export function UnifiedStudioWorkspace({
 
                 <button
                   type="button"
+                  disabled={activeCaptions.length === 0}
+                  onClick={handleSaveDraft}
+                  data-testid="header-save-draft-button"
+                  title="Save draft in this browser"
+                  className={`hidden h-8 items-center gap-1.5 rounded-xl border px-2.5 text-[12px] font-medium transition-colors disabled:opacity-40 sm:inline-flex ${
+                    savedDraftId
+                      ? isDark
+                        ? "border-emerald-400/25 bg-emerald-500/15 text-emerald-300"
+                        : "border-emerald-200 bg-emerald-50 text-emerald-700"
+                      : isDark
+                        ? "border-white/[0.08] bg-white/[0.04] text-zinc-200 hover:bg-white/[0.09]"
+                        : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                  }`}
+                >
+                  {savedDraftId ? (
+                    <Check className="h-3.5 w-3.5" strokeWidth={2} />
+                  ) : (
+                    <BookmarkPlus className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  )}
+                  <span>{savedDraftId ? "Saved" : "Save"}</span>
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => setExportModalOpen(true)}
                   data-testid="open-export-modal-button"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#0568fd] px-3 text-[12px] font-semibold text-white transition-opacity hover:opacity-90"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-[#0568fd] px-3.5 text-[12.5px] font-semibold text-white shadow-[0_2px_10px_rgba(5,104,253,0.28)] transition-opacity hover:opacity-90"
                 >
-                  <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  <Download className="h-3.5 w-3.5" strokeWidth={1.85} />
                   <span>Export</span>
                 </button>
               </>
             )}
 
-            {/* Theme Switcher Button (Sun/Moon icon) */}
+            {/* Theme Switcher Button */}
             <button
               type="button"
               onClick={() => setIsDark((d) => !d)}
               aria-label="Toggle studio dark/light theme"
               title={isDark ? "Switch to light studio" : "Switch to dark studio"}
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors ${
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-xl border transition-colors ${
                 isDark
-                  ? "border-white/12 bg-white/[0.05] text-zinc-300 hover:bg-white/[0.1]"
-                  : "border-black/10 bg-white text-zinc-700 hover:bg-zinc-100"
+                  ? "border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:bg-white/[0.1]"
+                  : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
               }`}
             >
               {isDark ? <Sun className="h-3.5 w-3.5" strokeWidth={1.75} /> : <Moon className="h-3.5 w-3.5" strokeWidth={1.75} />}
             </button>
-
-            <StudioAccountMenu
-              initialAccount={initialAccount}
-              onAccountLoaded={setAccountSnapshot}
-              onSwitchToProjects={() => setViewMode("hub")}
-              isDark={isDark}
-            />
           </div>
         </div>
       </header>
 
       {/* ===================================================================== */}
-      {/* VIEW 1: UNIFIED PROJECTS + UPLOAD DROP HUB                            */}
+      {/* VIEW 1: CLEAN GRADIENT UPLOAD CANVAS (+ SAVED PROJECTS IF ANY)        */}
       {/* ===================================================================== */}
       {viewMode === "hub" ? (
-        <main className="mx-auto max-w-[1380px] px-4 py-7 sm:px-6 sm:py-10">
-          {error && (
+        <main className="relative isolate mx-auto flex min-h-[calc(100dvh-3.25rem)] w-full flex-col items-center justify-center overflow-hidden px-4 py-10 sm:px-6">
+          {/* Subtle atmospheric studio backdrop glow + fading dot texture */}
+          <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
             <div
-              role="alert"
-              className={`mb-6 flex items-start justify-between gap-3 rounded-2xl border p-4 text-sm ${
-                isDark
-                  ? "border-red-500/40 bg-red-950/50 text-red-100"
-                  : "border-red-300 bg-red-50 text-red-900"
-              }`}
-            >
-              <div>
-                <p className="font-semibold">Upload could not be loaded</p>
-                <p
-                  className={`mt-0.5 ${isDark ? "text-red-200/90" : "text-red-800"}`}
-                  data-testid="validation-error"
-                >
-                  {error.message}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={clearError}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium ${
-                  isDark ? "hover:bg-red-900/50" : "hover:bg-red-100"
+              className="absolute -top-36 left-1/2 h-[34rem] w-[62rem] -translate-x-1/2 rounded-full blur-3xl"
+              style={{
+                background: isDark
+                  ? "radial-gradient(closest-side, rgba(5,104,253,0.22), rgba(5,104,253,0.06) 55%, transparent)"
+                  : "radial-gradient(closest-side, rgba(5,104,253,0.12), rgba(56,189,248,0.05) 55%, transparent)",
+              }}
+            />
+            <div
+              className="absolute -bottom-32 right-[8%] h-[24rem] w-[36rem] rounded-full blur-3xl"
+              style={{
+                background: isDark
+                  ? "radial-gradient(closest-side, rgba(250,204,21,0.08), transparent)"
+                  : "radial-gradient(closest-side, rgba(251,146,60,0.09), transparent)",
+              }}
+            />
+            <div
+              className="absolute inset-0 opacity-60"
+              style={{
+                backgroundImage: isDark
+                  ? "radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px)"
+                  : "radial-gradient(rgba(11,11,11,0.055) 1px, transparent 1px)",
+                backgroundSize: "24px 24px",
+                WebkitMaskImage:
+                  "radial-gradient(ellipse 70% 65% at 50% 50%, black 35%, transparent 80%)",
+                maskImage:
+                  "radial-gradient(ellipse 70% 65% at 50% 50%, black 35%, transparent 80%)",
+              }}
+            />
+          </div>
+
+          <div className="mx-auto flex w-full max-w-[960px] flex-col items-center">
+            {error && (
+              <div
+                role="alert"
+                className={`mb-6 flex w-full items-start justify-between gap-3 rounded-2xl border p-4 text-sm ${
+                  isDark
+                    ? "border-red-500/40 bg-red-950/50 text-red-100"
+                    : "border-red-300 bg-red-50 text-red-900"
                 }`}
               >
-                Dismiss
-              </button>
-            </div>
-          )}
-
-          {video && (
-            <div
-              className={`mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-5 py-3.5 ${panelSurface}`}
-            >
-              <div className="flex items-center gap-3 text-[13px]">
-                <span className="flex h-2.5 w-2.5 rounded-full bg-[#0568fd]" />
-                <span>
-                  Active studio session:{" "}
-                  <strong className="font-semibold">{video.fileName}</strong>{" "}
-                  ({captions.length} captions)
-                </span>
+                <div>
+                  <p className="font-semibold">Upload could not be loaded</p>
+                  <p
+                    className={`mt-0.5 ${isDark ? "text-red-200/90" : "text-red-800"}`}
+                    data-testid="validation-error"
+                  >
+                    {error.message}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={clearError}
+                  className={`rounded-lg px-2.5 py-1 text-xs font-medium ${
+                    isDark ? "hover:bg-red-900/50" : "hover:bg-red-100"
+                  }`}
+                >
+                  Dismiss
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setViewMode("editor")}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0568fd] px-4 py-1.5 text-[12.5px] font-semibold text-white hover:opacity-90"
-              >
-                Resume in Studio
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          )}
+            )}
 
-          {/* Hero Bento Row: Concat Gradient Drop Card + Right 2x2 Stone Metrics */}
-          <section className="grid gap-4 lg:grid-cols-[1.65fr_1fr]">
-            {/* Concat-Style Gradient Dropzone Card */}
-            <div
+            {video && (
+              <div
+                className={`mb-5 flex w-full flex-wrap items-center justify-between gap-3 rounded-2xl border px-5 py-3 shadow-sm backdrop-blur-md ${panelSurface}`}
+              >
+                <div className="flex min-w-0 items-center gap-2.5 text-[13px]">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#0568fd]" />
+                  <span className="truncate font-medium">{video.fileName}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("editor")}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#0568fd] px-4 py-1.5 text-[12.5px] font-semibold text-white hover:opacity-90"
+                >
+                  Open Studio
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
               onDrop={(e) => {
                 e.preventDefault();
                 setIsDragging(false);
@@ -679,142 +758,75 @@ export function UnifiedStudioWorkspace({
                 setIsDragging(false);
               }}
               data-testid="drop-zone"
-              className={`grain relative isolate flex min-h-[250px] flex-col justify-between overflow-hidden rounded-[28px] bg-[#0568fd] p-6 text-white transition-all sm:p-8 ${
-                isDragging ? "ring-4 ring-[#facc15]" : "hover:brightness-[1.03]"
+              className={`group grain relative isolate flex min-h-[380px] w-full cursor-pointer overflow-hidden rounded-[30px] bg-[#0568fd] p-3.5 text-center text-white ring-1 ring-white/25 transition-all duration-200 sm:min-h-[470px] sm:rounded-[38px] sm:p-5 ${
+                isDragging
+                  ? "scale-[1.005] shadow-[0_36px_100px_-20px_rgba(5,104,253,0.55)] ring-4 ring-[#facc15]"
+                  : "shadow-[0_32px_90px_-24px_rgba(5,68,210,0.38)] hover:-translate-y-0.5 hover:shadow-[0_38px_100px_-22px_rgba(5,80,225,0.45)]"
               }`}
             >
-              <div aria-hidden="true" className="grain absolute inset-0 -z-10">
+              <div aria-hidden="true" className="absolute inset-0 -z-10">
                 <img
                   src="/asserts/hero-wave.jpg"
                   alt=""
-                  className="h-full w-full object-cover opacity-90"
+                  className="h-full w-full object-cover opacity-92 transition-transform duration-700 ease-out-expo group-hover:scale-[1.03]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-br from-[#041d56]/45 via-[#0568fd]/35 to-[#0b0b0e]/50" />
+                <div className="absolute inset-0 bg-gradient-to-br from-[#04236b]/45 via-[#0568fd]/30 to-[#110d1b]/50" />
               </div>
 
-              <div className="flex items-start justify-between gap-4">
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-white/30 bg-white/15 text-white backdrop-blur">
-                  <CloudUpload className="h-5 w-5" />
-                </span>
-                <span className="rounded-full border border-white/25 bg-black/25 px-3 py-1 font-mono text-[11px] text-white/90 backdrop-blur">
-                  {accountSnapshot?.planName ?? "Free"} plan · Browser-local MP4/MOV/WebM
-                </span>
-              </div>
-
-              <div className="my-5">
-                <h1 className="heading text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.05] tracking-[-0.035em] text-white">
-                  Drop your media,{" "}
-                  <span className="font-editorial text-[1.12em] text-white/95">
-                    start captioning.
-                  </span>
-                </h1>
-                <p className="mt-2 max-w-xl text-[14.5px] text-white/90">
-                  Raw video stays in your browser tab. Word-timed Roman, Mixed &amp;
-                  Native captions, live canvas templates, and watermark-free SRT/VTT inside.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setNewProjectModalOpen(true)}
-                  className="inline-flex h-10 items-center gap-2 rounded-[14px] bg-white px-5 text-[13.5px] font-semibold text-[#0b0b0b] transition-colors hover:bg-white/90"
-                >
-                  <Plus className="h-4 w-4 stroke-[2.5]" />
-                  New project
-                </button>
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex h-10 items-center gap-2 rounded-[14px] border border-white/40 bg-white/15 px-4 text-[13px] font-medium text-white backdrop-blur hover:bg-white/25"
-                >
-                  Quick Upload File
-                </button>
-                <span className="text-[11.5px] text-white/80">
-                  Up to {Math.round(MAX_FILE_SIZE_BYTES / (1024 * 1024))} MB ·{" "}
-                  {Math.round(MAX_VIDEO_DURATION_SECONDS / 60)} min
-                </span>
-              </div>
-            </div>
-
-            {/* 2x2 Metrics Grid */}
-            <div className="grid grid-cols-2 gap-3.5">
-              <div className={`flex flex-col justify-between rounded-[22px] border p-5 ${panelSurface}`}>
-                <p className={`font-mono text-[10.5px] uppercase tracking-[0.12em] ${mutedText}`}>
-                  PROJECTS SAVED
-                </p>
-                <p className="heading mt-4 text-[28px] font-bold">
-                  {hydrated ? drafts.length : "—"}
-                </p>
-              </div>
-
-              <div className={`flex flex-col justify-between rounded-[22px] border p-5 ${panelSurface}`}>
-                <p className={`font-mono text-[10.5px] uppercase tracking-[0.12em] ${mutedText}`}>
-                  FOOTAGE IN REEL
-                </p>
-                <p className="heading mt-4 text-[28px] font-bold">
-                  {formatDuration(totalFootageSeconds)}
-                </p>
-              </div>
-
-              <div className={`flex flex-col justify-between rounded-[22px] border p-5 ${panelSurface}`}>
-                <p className={`font-mono text-[10.5px] uppercase tracking-[0.12em] ${mutedText}`}>
-                  CAPTION TIME LEFT
-                </p>
-                <p className="heading mt-4 text-[28px] font-bold text-[#0568fd]">
-                  {formatMinutesRemaining(accountSnapshot?.remainingSeconds ?? null)}
-                </p>
-              </div>
-
-              <div className={`flex flex-col justify-between rounded-[22px] border p-5 ${panelSurface}`}>
-                <div className="flex items-center justify-between gap-2">
-                  <p className={`font-mono text-[10.5px] uppercase tracking-[0.12em] ${mutedText}`}>
-                    YOUR PLAN
-                  </p>
-                  <Link
-                    href="/app/billing"
-                    className={`text-[11px] font-medium hover:text-[#0568fd] hover:underline ${mutedText}`}
-                  >
-                    Manage
-                  </Link>
-                </div>
-                <p className="heading mt-4 truncate text-[22px] font-bold text-[#0568fd] sm:text-[24px]">
-                  {accountSnapshot?.planName?.replace("Browser Studio ", "").replace(/[()]/g, "") ?? "Free"}
-                </p>
-              </div>
-            </div>
-          </section>
-
-          {/* Bottom Section: YOUR PROJECTS Card Grid */}
-          <section className="mt-10">
-            <div
-              className={`mb-5 flex items-center justify-between border-b pb-3 font-mono text-[11px] uppercase tracking-[0.14em] ${
-                isDark
-                  ? "border-white/10 text-zinc-400"
-                  : "border-black/10 text-zinc-500"
-              }`}
-            >
-              <span>YOUR PROJECTS</span>
-              <span>
-                {drafts.length} {drafts.length === 1 ? "PROJECT" : "PROJECTS"}
-              </span>
-            </div>
-
-            {drafts.length === 0 ? (
+              {/* Frosted Glass Inner Drop Stage */}
               <div
-                data-testid="projects-empty-state"
-                className={`flex flex-col items-center justify-center rounded-[22px] border p-12 text-center ${panelSurface}`}
+                className={`flex w-full flex-1 flex-col items-center justify-center rounded-[22px] border border-dashed px-6 py-10 backdrop-blur-[4px] transition-all duration-200 sm:rounded-[28px] sm:py-14 ${
+                  isDragging
+                    ? "border-white/80 bg-white/[0.14]"
+                    : "border-white/35 bg-black/[0.14] group-hover:border-white/60 group-hover:bg-black/[0.08]"
+                }`}
               >
-                <FolderOpen className={`h-9 w-9 ${mutedText}`} />
-                <h2 className="heading mt-3 text-[19px] font-semibold">
-                  No caption projects yet
-                </h2>
-                <p className={`mt-1.5 max-w-md text-[13.5px] ${mutedText}`}>
-                  Drop an MP4, MOV, or WebM above—or click + New project—to extract audio,
-                  generate word-timed captions, and save drafts here.
+                <div className="relative flex items-center justify-center">
+                  <span
+                    aria-hidden="true"
+                    className="absolute h-24 w-24 rounded-full bg-white/15 blur-xl transition-transform duration-300 group-hover:scale-125"
+                  />
+                  <span className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-white/40 bg-white/18 text-white shadow-[0_8px_32px_rgba(0,0,0,0.22)] backdrop-blur-md transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-105">
+                    <CloudUpload className="h-8 w-8" strokeWidth={1.75} />
+                  </span>
+                </div>
+
+                <h1 className="heading mt-5 text-[clamp(1.65rem,2.8vw,2.25rem)] font-semibold leading-tight tracking-[-0.03em] text-white drop-shadow-sm">
+                  Upload Video
+                </h1>
+                <p className="mt-1.5 text-[14.5px] font-normal text-white/85">
+                  Drop a video file here or click anywhere to browse
                 </p>
+
+                <span className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-white px-6 text-[14px] font-semibold tracking-[-0.01em] text-[#0b0b0b] shadow-[0_10px_28px_rgba(0,0,0,0.2)] transition-transform duration-200 group-hover:scale-[1.03]">
+                  <Film className="h-4 w-4 text-[#0568fd]" strokeWidth={2} />
+                  Choose Video
+                </span>
+
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[12px] font-medium text-white/75">
+                  <span>MP4 · MOV · WebM</span>
+                  <span aria-hidden="true" className="h-1 w-1 rounded-full bg-white/45" />
+                  <span>Browser-only &amp; Free</span>
+                  <span aria-hidden="true" className="h-1 w-1 rounded-full bg-white/45" />
+                  <span>No Watermarks</span>
+                </div>
               </div>
-            ) : (
+            </button>
+          </div>
+
+          {hydrated && drafts.length > 0 && (
+            <section className="mx-auto mt-12 w-full max-w-[1200px]">
+              <div
+                className={`mb-4 flex items-center justify-between border-b pb-2.5 font-mono text-[11px] uppercase tracking-[0.14em] ${
+                  isDark
+                    ? "border-white/10 text-zinc-400"
+                    : "border-black/10 text-zinc-500"
+                }`}
+              >
+                <span>SAVED PROJECTS · AUTO-SAVED IN BROWSER</span>
+                <span>{drafts.length}</span>
+              </div>
+
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
                 {drafts.map((draft) => (
                   <article
@@ -822,7 +834,6 @@ export function UnifiedStudioWorkspace({
                     data-testid="saved-project-card"
                     className={`group relative flex flex-col overflow-hidden rounded-[20px] border transition-transform hover:-translate-y-0.5 ${panelSurface}`}
                   >
-                    {/* Visual Poster Preview Frame */}
                     <button
                       type="button"
                       onClick={() => handleOpenSavedDraft(draft)}
@@ -842,7 +853,9 @@ export function UnifiedStudioWorkspace({
                             className="absolute inset-0 h-full w-full object-cover opacity-55"
                           />
                           <div className="relative z-10 rounded-lg border border-white/15 bg-black/60 px-2.5 py-1 text-center text-[11px] font-semibold text-white backdrop-blur">
-                            {draft.captions.length} captions · {draft.words.length} words
+                            {draft.captions.length > 0
+                              ? `${draft.captions.length} captions · ${draft.words.length} words`
+                              : "Ready in studio"}
                           </div>
                         </div>
                       )}
@@ -857,20 +870,19 @@ export function UnifiedStudioWorkspace({
                             {formatDuration(draft.duration)}
                           </span>
                           <span className="rounded bg-white/20 px-1.5 py-0.5 text-[9px]">
-                            {draft.aspectLabel ?? draft.mode}
+                            {draft.aspectLabel ?? formatModeLabel(draft.mode)}
                           </span>
                           <span className="opacity-70">
                             {formatRelativeTime(draft.updatedAt)}
                           </span>
                         </div>
                         <span className="sr-only">
-                          {draft.languageCode} · {draft.mode}
-                          {draft.captions.length} captions · {draft.words.length} words · Duration {formatDuration(draft.duration)} · {draft.source === "cloud" ? "Supabase Cloud" : "Browser Local"}
+                          {formatLanguageLabel(draft.languageCode)} · {formatModeLabel(draft.mode)} ·
+                          {draft.captions.length} captions · {draft.words.length} words · Duration {formatDuration(draft.duration)} · Saved in browser
                         </span>
                       </div>
                     </button>
 
-                    {/* Quick Card Actions */}
                     <div
                       className={`flex items-center justify-between gap-1 border-t px-2.5 py-2 text-[11px] ${
                         isDark ? "border-white/10" : "border-black/10"
@@ -914,14 +926,28 @@ export function UnifiedStudioWorkspace({
                           className={`rounded px-2 py-1 font-medium ${
                             isDark
                               ? "bg-white/[0.06] hover:bg-white/[0.12]"
-                              : "bg-white text-[#0b0b0b] border border-black/8 hover:bg-[#dfeaff] hover:text-[#0568fd]"
+                              : "border border-black/8 bg-white text-[#0b0b0b] hover:bg-[#dfeaff] hover:text-[#0568fd]"
                           }`}
                         >
-                          Open in Studio
+                          Open
                         </button>
                         <button
                           type="button"
-                          onClick={() => deleteDraft(draft.id)}
+                          onClick={() => {
+                            if (
+                              draft.id === activeDraftIdRef.current ||
+                              draft.id === savedDraftId
+                            ) {
+                              suppressedAutoSaveVideoRef.current =
+                                video?.objectUrl ?? draft.id;
+                              activeDraftIdRef.current = null;
+                              setSavedDraftId(null);
+                              if (loadedDraft?.id === draft.id) {
+                                setLoadedDraft(null);
+                              }
+                            }
+                            deleteDraft(draft.id);
+                          }}
                           aria-label={`Delete ${draft.name}`}
                           className="rounded p-1 opacity-60 hover:bg-red-500/15 hover:text-red-400 hover:opacity-100"
                         >
@@ -932,19 +958,14 @@ export function UnifiedStudioWorkspace({
                   </article>
                 ))}
               </div>
-            )}
-          </section>
-
-          <p className={`mt-10 text-center text-[12px] ${mutedText}`}>
-            All raw media stays locally on your device. Signed-in accounts sync caption text
-            &amp; usage logs under Supabase Row-Level Security.
-          </p>
+            </section>
+          )}
         </main>
       ) : (
         /* =================================================================== */
         /* VIEW 2: UNIFIED NLE STUDIO WORKSPACE (Single-screen desktop fit)    */
         /* =================================================================== */
-        <main className="mx-auto flex w-full max-w-[1600px] min-h-0 flex-1 flex-col gap-2.5 p-2.5 sm:p-3 lg:overflow-hidden">
+        <main className="mx-auto flex w-full max-w-[1640px] min-h-0 flex-1 flex-col gap-3 p-3 sm:p-3.5 lg:overflow-hidden">
           {!video && loadedDraft && (
             <div
               className={`flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-2 text-xs ${
@@ -955,7 +976,7 @@ export function UnifiedStudioWorkspace({
             >
               <span>
                 <strong>Draft loaded:</strong> {loadedDraft.name} ({loadedDraft.captions.length} captions).
-                Local drafts do not store 500 MB MP4 bytes — attach the matching video to preview synced canvas frames, or edit &amp; export SRT/VTT now.
+                Local drafts keep your caption text in the browser without storing large video files — attach the video to preview frames, or edit &amp; export subtitles now.
               </span>
               <button
                 type="button"
@@ -967,16 +988,20 @@ export function UnifiedStudioWorkspace({
             </div>
           )}
 
-          {/* 3-Column NLE Studio Grid (Left Tool Panel | Center Cinema | Right Templates) */}
-          <div className="grid min-h-0 flex-1 gap-2.5 lg:grid-cols-[366px_minmax(0,1fr)_268px]">
-            {/* LEFT: Clean Top Segmented Tool Bar + Full-Width Inspector */}
+          {/* 3-Column Studio Grid (Symmetrical Sidebars) */}
+          <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[312px_minmax(0,1fr)_312px] xl:grid-cols-[340px_minmax(0,1fr)_340px] 2xl:grid-cols-[364px_minmax(0,1fr)_364px]">
+            {/* LEFT: Tool Segmented Bar + Inspector */}
             <div className={`order-2 flex min-h-0 flex-col overflow-hidden rounded-2xl border lg:order-1 ${panelSurface}`}>
-              {/* Top Horizontal Tool Segmented Control */}
-              <div className="shrink-0 p-2 pb-0">
+              {/* Top Horizontal Tool Segmented Control (h-11 matches Right Panel header) */}
+              <div
+                className={`flex h-11 shrink-0 items-center border-b px-2 ${
+                  isDark ? "border-white/[0.07]" : "border-slate-100"
+                }`}
+              >
                 <nav
                   aria-label="Studio tools"
-                  className={`flex items-center justify-between gap-1 rounded-xl p-1 ${
-                    isDark ? "bg-black/35" : "border border-black/8 bg-black/[0.04]"
+                  className={`grid w-full grid-cols-4 gap-1 rounded-xl p-0.5 ${
+                    isDark ? "bg-black/35" : "bg-slate-100/90"
                   }`}
                 >
                   {(
@@ -993,12 +1018,12 @@ export function UnifiedStudioWorkspace({
                         key={id}
                         type="button"
                         onClick={() => setActiveTool(id)}
-                        className={`flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-medium whitespace-nowrap transition-all sm:px-2.5 ${
+                        className={`flex items-center justify-center gap-1 rounded-lg px-1.5 py-1 text-[11px] whitespace-nowrap transition-all ${
                           active
                             ? isDark
-                              ? "bg-[#1a1f28] text-sky-300 shadow-sm ring-1 ring-white/10"
-                              : "bg-white text-[#0568fd] shadow-sm ring-1 ring-black/8"
-                            : `${mutedText} hover:text-[var(--color-fg)]`
+                              ? "bg-[#1a1f28] font-semibold text-sky-300 shadow-xs ring-1 ring-white/10"
+                              : "bg-white font-semibold text-[#0568fd] shadow-xs"
+                            : `${mutedText} font-medium hover:text-[var(--color-fg)]`
                         }`}
                       >
                         <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
@@ -1054,8 +1079,8 @@ export function UnifiedStudioWorkspace({
                             <p className="truncate text-[11px] font-semibold drop-shadow">
                               {video.fileName}
                             </p>
-                            <p className="mt-0.5 font-mono text-[9.5px] text-white/70">
-                              {formatBytes(video.fileSize)} · PCM
+                            <p className="mt-0.5 text-[9.5px] text-white/75">
+                              Ready to edit
                             </p>
                           </div>
                         </div>
@@ -1076,10 +1101,7 @@ export function UnifiedStudioWorkspace({
 
                       <button
                         type="button"
-                        onClick={() => {
-                          setStagedFile(null);
-                          setNewProjectModalOpen(true);
-                        }}
+                        onClick={() => fileInputRef.current?.click()}
                         onDrop={(e) => {
                           e.preventDefault();
                           const dropped = e.dataTransfer.files?.[0];
@@ -1114,23 +1136,79 @@ export function UnifiedStudioWorkspace({
 
                 {activeTool === "text" && (
                   <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2.5">
-                    {/* Compact Captions Header + Re-transcribe + On/Off */}
+                    {/* Compact Unified Captions Header + Edit/Settings Switch */}
                     <div className="flex shrink-0 items-center justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <h2 className="text-[14px] font-semibold leading-tight">
-                            Captions
-                          </h2>
-                          <span className="rounded-md bg-[#dfeaff] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#0568fd]">
-                            {activeCaptions.length}
-                          </span>
+                      <div className="flex min-w-0 items-center gap-2">
+                        <div
+                          className={`inline-flex rounded-xl p-0.5 text-[11.5px] font-medium ${
+                            isDark ? "bg-white/[0.06]" : "bg-slate-100"
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setTextSubTab("edit")}
+                            className={`rounded-lg px-2.5 py-1 transition-all ${
+                              textSubTab === "edit"
+                                ? isDark
+                                  ? "bg-[#1e2532] font-semibold text-white shadow-xs"
+                                  : "bg-white font-semibold text-[#0568fd] shadow-xs"
+                                : mutedText
+                            }`}
+                          >
+                            Lines ({activeCaptions.length})
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setTextSubTab("settings")}
+                            className={`rounded-lg px-2.5 py-1 transition-all ${
+                              textSubTab === "settings"
+                                ? isDark
+                                  ? "bg-[#1e2532] font-semibold text-white shadow-xs"
+                                  : "bg-white font-semibold text-[#0568fd] shadow-xs"
+                                : mutedText
+                            }`}
+                          >
+                            Settings
+                          </button>
                         </div>
-                        <p className={`mt-0.5 truncate text-[10.5px] font-mono ${mutedText}`}>
-                          {languageCode} · {mode} · click line to edit
-                        </p>
                       </div>
 
-                      <div className="flex shrink-0 items-center gap-2">
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <span className={`hidden text-[10.5px] sm:inline ${mutedText}`}>
+                          {formatLanguageLabel(languageCode)} · {formatModeLabel(mode)}
+                        </span>
+
+                        <button
+                          type="button"
+                          disabled={activeCaptions.length === 0}
+                          onClick={() => {
+                            const text = buildPlainTranscript(activeCaptions);
+                            if (!text || typeof navigator === "undefined" || !navigator.clipboard) return;
+                            void navigator.clipboard.writeText(text).then(() => {
+                              setCopiedScript(true);
+                              setTimeout(() => setCopiedScript(false), 1800);
+                            });
+                          }}
+                          title={copiedScript ? "Transcript copied" : "Copy full transcript"}
+                          aria-label="Copy transcript"
+                          data-testid="copy-transcript-button"
+                          className={`flex h-7 w-7 items-center justify-center rounded-lg border transition-colors disabled:opacity-40 ${
+                            copiedScript
+                              ? isDark
+                                ? "border-emerald-400/30 bg-emerald-500/15 text-emerald-300"
+                                : "border-emerald-200 bg-emerald-50 text-emerald-600"
+                              : isDark
+                                ? "border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:bg-white/[0.1]"
+                                : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
+                          }`}
+                        >
+                          {copiedScript ? (
+                            <Check className="h-3.5 w-3.5" strokeWidth={2} />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
+                          )}
+                        </button>
+
                         {stage === "ready" && (
                           <button
                             type="button"
@@ -1139,8 +1217,8 @@ export function UnifiedStudioWorkspace({
                             aria-label="Re-transcribe"
                             className={`flex h-7 w-7 items-center justify-center rounded-lg border transition-colors ${
                               isDark
-                                ? "border-white/12 bg-white/[0.04] text-zinc-300 hover:bg-white/[0.1]"
-                                : "border-black/10 bg-white text-[#0b0b0b] hover:bg-black/5"
+                                ? "border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:bg-white/[0.1]"
+                                : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
                             }`}
                           >
                             <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -1156,15 +1234,17 @@ export function UnifiedStudioWorkspace({
                               captionsVisible: style.captionsVisible === false,
                             })
                           }
-                          className={`relative inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors ${
+                          className={`relative inline-flex h-5.5 w-9.5 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors ${
                             style.captionsVisible !== false
                               ? "bg-[#0568fd]"
-                              : "bg-zinc-400"
+                              : isDark
+                                ? "bg-zinc-600"
+                                : "bg-slate-300"
                           }`}
-                          title="Toggle canvas captions visibility"
+                          title="Toggle captions visibility"
                         >
                           <span
-                            className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                            className={`inline-block h-4.5 w-4.5 rounded-full bg-white shadow transition-transform ${
                               style.captionsVisible !== false
                                 ? "translate-x-4"
                                 : "translate-x-0"
@@ -1172,36 +1252,6 @@ export function UnifiedStudioWorkspace({
                           />
                         </button>
                       </div>
-                    </div>
-
-                    {/* Sub-tabs: Edit captions | Settings */}
-                    <div className={`grid shrink-0 grid-cols-2 gap-1 rounded-xl p-1 text-[12px] font-medium ${isDark ? "bg-white/[0.04]" : "bg-white border border-black/8"}`}>
-                      <button
-                        type="button"
-                        onClick={() => setTextSubTab("edit")}
-                        className={`rounded-lg py-1 transition-colors ${
-                          textSubTab === "edit"
-                            ? isDark
-                              ? "bg-white/12 text-white"
-                              : "bg-[#0b0b0b] text-white"
-                            : mutedText
-                        }`}
-                      >
-                        Edit captions
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setTextSubTab("settings")}
-                        className={`rounded-lg py-1 transition-colors ${
-                          textSubTab === "settings"
-                            ? isDark
-                              ? "bg-white/12 text-white"
-                              : "bg-[#0b0b0b] text-white"
-                            : mutedText
-                        }`}
-                      >
-                        Settings
-                      </button>
                     </div>
 
                     {textSubTab === "edit" ? (
@@ -1212,10 +1262,10 @@ export function UnifiedStudioWorkspace({
                         <CaptionEditor currentTime={currentTime} isDark={isDark} />
                       </div>
                     ) : (
-                      <div className="space-y-3.5 text-[12px]">
+                      <div className="studio-scroll flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto pr-0.5 text-[12px]">
                         <div className="grid grid-cols-2 gap-2">
                           <label className="flex flex-col gap-1">
-                            <span className={`text-[10.5px] uppercase ${mutedText}`}>
+                            <span className={`text-[10.5px] font-medium uppercase ${mutedText}`}>
                               Language
                             </span>
                             <select
@@ -1224,10 +1274,10 @@ export function UnifiedStudioWorkspace({
                               onChange={(e) =>
                                 setLanguageCode(e.target.value as LanguageCode)
                               }
-                              className={`rounded-lg border px-2 py-1.5 text-xs ${
+                              className={`rounded-lg border px-2 py-1.5 text-xs outline-none ${
                                 isDark
-                                  ? "border-white/12 bg-black/40 text-white"
-                                  : "border-black/15 bg-white text-zinc-900"
+                                  ? "border-white/[0.09] bg-black/40 text-white"
+                                  : "border-slate-200 bg-slate-50 text-slate-900"
                               }`}
                             >
                               {LANGUAGE_OPTIONS.map((opt) => (
@@ -1239,7 +1289,7 @@ export function UnifiedStudioWorkspace({
                           </label>
 
                           <label className="flex flex-col gap-1">
-                            <span className={`text-[10.5px] uppercase ${mutedText}`}>
+                            <span className={`text-[10.5px] font-medium uppercase ${mutedText}`}>
                               Script Mode
                             </span>
                             <select
@@ -1248,15 +1298,15 @@ export function UnifiedStudioWorkspace({
                               onChange={(e) =>
                                 setMode(e.target.value as TranscriptionMode)
                               }
-                              className={`rounded-lg border px-2 py-1.5 text-xs ${
+                              className={`rounded-lg border px-2 py-1.5 text-xs outline-none ${
                                 isDark
-                                  ? "border-white/12 bg-black/40 text-white"
-                                  : "border-black/15 bg-white text-zinc-900"
+                                  ? "border-white/[0.09] bg-black/40 text-white"
+                                  : "border-slate-200 bg-slate-50 text-slate-900"
                               }`}
                             >
                               {MODE_OPTIONS.map((opt) => (
                                 <option key={opt.value} value={opt.value}>
-                                  {opt.label} ({opt.value})
+                                  {opt.label} ({opt.description})
                                 </option>
                               ))}
                             </select>
@@ -1264,19 +1314,19 @@ export function UnifiedStudioWorkspace({
                         </div>
 
                         <label className="flex flex-col gap-1">
-                          <span className={`text-[10.5px] uppercase ${mutedText}`}>
-                            Keyterms ({parsedKeyterms.terms.length}/{MAX_KEYTERMS})
+                          <span className={`text-[10.5px] font-medium uppercase ${mutedText}`}>
+                            Custom words (optional)
                           </span>
                           <textarea
                             rows={2}
                             disabled={isBusy}
                             value={keytermsRaw}
                             onChange={(e) => setKeytermsRaw(e.target.value)}
-                            placeholder="Names, brands, technical terms..."
-                            className={`rounded-lg border p-2 text-xs ${
+                            placeholder="Names, brands, places..."
+                            className={`rounded-lg border p-2 text-xs outline-none ${
                               isDark
-                                ? "border-white/12 bg-black/40 text-white"
-                                : "border-black/15 bg-white text-zinc-900"
+                                ? "border-white/[0.09] bg-black/40 text-white"
+                                : "border-slate-200 bg-slate-50 text-slate-900"
                             }`}
                           />
                         </label>
@@ -1293,12 +1343,16 @@ export function UnifiedStudioWorkspace({
                           </button>
                         )}
 
-                        <div className="space-y-2 border-t border-black/10 pt-3">
-                          <p className="font-semibold">Caption Grouping Rules</p>
+                        <div
+                          className={`space-y-2 border-t pt-3 ${
+                            isDark ? "border-white/[0.08]" : "border-slate-100"
+                          }`}
+                        >
+                          <p className="font-semibold">Caption Line Layout</p>
                           <div>
                             <div className="flex justify-between">
-                              <span>Max words per line</span>
-                              <span className="font-mono font-semibold text-[#0568fd]">
+                              <span>Words per line</span>
+                              <span className="font-semibold text-[#0568fd]">
                                 {grouping.maxWords}
                               </span>
                             </div>
@@ -1319,9 +1373,9 @@ export function UnifiedStudioWorkspace({
 
                           <div>
                             <div className="flex justify-between">
-                              <span>Max chars per line</span>
-                              <span className="font-mono font-semibold text-[#0568fd]">
-                                {grouping.maxChars}
+                              <span>Line width</span>
+                              <span className="font-semibold text-[#0568fd]">
+                                {grouping.maxChars <= 18 ? "Compact" : grouping.maxChars <= 30 ? "Balanced" : "Wide"}
                               </span>
                             </div>
                             <input
@@ -1376,6 +1430,52 @@ export function UnifiedStudioWorkspace({
                             </div>
                           )}
                         </div>
+
+                        <div
+                          className={`space-y-2 border-t pt-3 ${
+                            isDark ? "border-white/[0.08]" : "border-slate-100"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <p className="font-semibold">Timing Sync</p>
+                            <span className={`text-[10.5px] ${mutedText}`}>
+                              Nudge all captions
+                            </span>
+                          </div>
+                          <p className={`text-[11px] leading-snug ${mutedText}`}>
+                            Shift every caption slightly earlier or later if the text leads or trails speech.
+                          </p>
+                          <div className="grid grid-cols-2 gap-2">
+                            <button
+                              type="button"
+                              disabled={activeWords.length === 0}
+                              onClick={() => shiftAllTimings(-0.2)}
+                              data-testid="nudge-earlier-btn"
+                              className={`flex items-center justify-center gap-1 rounded-xl border py-1.5 text-[11.5px] font-medium transition-colors disabled:opacity-40 ${
+                                isDark
+                                  ? "border-white/[0.09] bg-white/[0.04] text-zinc-200 hover:bg-white/[0.09]"
+                                  : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                              }`}
+                            >
+                              <ArrowLeft className="h-3 w-3" />
+                              <span>Earlier -0.2s</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={activeWords.length === 0}
+                              onClick={() => shiftAllTimings(0.2)}
+                              data-testid="nudge-later-btn"
+                              className={`flex items-center justify-center gap-1 rounded-xl border py-1.5 text-[11.5px] font-medium transition-colors disabled:opacity-40 ${
+                                isDark
+                                  ? "border-white/[0.09] bg-white/[0.04] text-zinc-200 hover:bg-white/[0.09]"
+                                  : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                              }`}
+                            >
+                              <span>Later +0.2s</span>
+                              <ArrowRight className="h-3 w-3" />
+                            </button>
+                          </div>
+                        </div>
                       </div>
                     )}
                   </div>
@@ -1399,20 +1499,16 @@ export function UnifiedStudioWorkspace({
 
                     {(
                       [
-                        { key: "scale", label: "Scale", min: 50, max: 180, unit: "%" },
-                        { key: "x", label: "X Position", min: -120, max: 120, unit: "px" },
-                        { key: "y", label: "Y Position", min: -120, max: 120, unit: "px" },
-                        { key: "rotate", label: "Rotate", min: -45, max: 45, unit: "°" },
-                        { key: "opacity", label: "Opacity", min: 20, max: 100, unit: "%" },
+                        { key: "scale", label: "Zoom", min: 50, max: 180 },
+                        { key: "x", label: "Move Left / Right", min: -120, max: 120 },
+                        { key: "y", label: "Move Up / Down", min: -120, max: 120 },
+                        { key: "rotate", label: "Tilt", min: -45, max: 45 },
+                        { key: "opacity", label: "Opacity", min: 20, max: 100 },
                       ] as const
                     ).map((ctrl) => (
                       <div key={ctrl.key}>
-                        <div className="flex justify-between font-mono text-[11px]">
-                          <span className="uppercase opacity-75">{ctrl.label}</span>
-                          <span className="font-semibold text-[#0568fd]">
-                            {transform[ctrl.key]}
-                            {ctrl.unit}
-                          </span>
+                        <div className="flex justify-between text-[11px]">
+                          <span className="font-medium opacity-80">{ctrl.label}</span>
                         </div>
                         <input
                           type="range"
@@ -1435,9 +1531,9 @@ export function UnifiedStudioWorkspace({
                 {activeTool === "silence" && (
                   <div className="space-y-4 text-[12px]">
                     <div className="flex items-center justify-between">
-                      <h2 className="text-[14px] font-semibold">Silence Detector</h2>
-                      <span className="rounded-full bg-[#dfeaff] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#0568fd]">
-                        {silences.length} gaps
+                      <h2 className="text-[14px] font-semibold">Silence Finder</h2>
+                      <span className="rounded-full bg-[#dfeaff] px-2 py-0.5 text-[10px] font-semibold text-[#0568fd]">
+                        {silences.length} {silences.length === 1 ? "pause" : "pauses"}
                       </span>
                     </div>
 
@@ -1445,8 +1541,8 @@ export function UnifiedStudioWorkspace({
                       <div>
                         <div className="flex justify-between text-[11px]">
                           <span>Minimum pause</span>
-                          <span className="font-mono font-semibold text-[#0568fd]">
-                            {silenceMinSec.toFixed(1)} s
+                          <span className="font-medium text-[#0568fd]">
+                            {silenceMinSec <= 0.6 ? "Short" : silenceMinSec <= 1.2 ? "Medium" : "Long"}
                           </span>
                         </div>
                         <input
@@ -1461,46 +1557,54 @@ export function UnifiedStudioWorkspace({
                       </div>
 
                       <div>
-                        <div className="flex justify-between text-[11px]">
-                          <span>Threshold</span>
-                          <span className="font-mono font-semibold text-[#0568fd]">
-                            {silenceDb} dBFS
-                          </span>
+                        <span className="mb-1.5 block text-[11px]">Sensitivity</span>
+                        <div className={`grid grid-cols-3 gap-1 rounded-xl border p-1 text-[11px] ${isDark ? "border-white/[0.08] bg-black/25" : "border-slate-200 bg-slate-50"}`}>
+                          {(
+                            [
+                              { label: "Gentle", db: -44 },
+                              { label: "Balanced", db: -38 },
+                              { label: "Strict", db: -30 },
+                            ] as const
+                          ).map((opt) => (
+                            <button
+                              key={opt.label}
+                              type="button"
+                              onClick={() => setSilenceDb(opt.db)}
+                              className={`rounded-lg py-1 font-medium transition-colors ${
+                                silenceDb === opt.db
+                                  ? "bg-[#0568fd] text-white"
+                                  : "opacity-65 hover:opacity-100"
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
                         </div>
-                        <input
-                          type="range"
-                          min={-50}
-                          max={-24}
-                          step={1}
-                          value={silenceDb}
-                          onChange={(e) => setSilenceDb(Number(e.target.value))}
-                          className="mt-1 w-full accent-[#0568fd]"
-                        />
                       </div>
                     </div>
 
                     {wavBuffer ? (
                       silences.length === 0 ? (
                         <p className={`text-[11.5px] ${mutedText}`}>
-                          No continuous silent pauses matched {silenceMinSec}s at {silenceDb} dBFS.
+                          No long pauses found in this video.
                         </p>
                       ) : (
-                        <ul className="max-h-48 space-y-1.5 overflow-y-auto pr-1">
+                        <ul className="max-h-56 space-y-1.5 overflow-y-auto pr-1">
                           {silences.map((seg) => (
                             <li key={seg.id}>
                               <button
                                 type="button"
                                 onClick={() => requestSeek(seg.start)}
-                                className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left text-[11.5px] ${
+                                className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left text-[11.5px] transition-colors ${
                                   isDark
-                                    ? "border-white/10 bg-black/35 hover:border-[#0568fd]"
-                                    : "border-black/10 bg-white hover:border-[#0568fd]"
+                                    ? "border-white/[0.08] bg-white/[0.03] hover:border-[#0568fd]"
+                                    : "border-slate-200 bg-slate-50 hover:border-[#0568fd]"
                                 }`}
                               >
                                 <span className="font-mono font-semibold text-[#0568fd]">
-                                  {seg.start.toFixed(1)}s → {seg.end.toFixed(1)}s
+                                  {formatDuration(seg.start)} – {formatDuration(seg.end)}
                                 </span>
-                                <span className={mutedText}>{seg.duration}s gap</span>
+                                <span className={mutedText}>Jump</span>
                               </button>
                             </li>
                           ))}
@@ -1508,7 +1612,7 @@ export function UnifiedStudioWorkspace({
                       )
                     ) : (
                       <p className={`text-[11.5px] ${mutedText}`}>
-                        Extract audio first to scan exact PCM silence gaps.
+                        Load a video to scan for silent pauses.
                       </p>
                     )}
                   </div>
@@ -1567,170 +1671,7 @@ export function UnifiedStudioWorkspace({
       )}
 
       {/* ===================================================================== */}
-      {/* MODAL 1: NEW PROJECT PICKER (Reference Screenshot 2)                  */}
-      {/* ===================================================================== */}
-      {newProjectModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="New caption project"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
-        >
-          <div
-            className={`w-full max-w-lg rounded-[28px] border p-6 shadow-2xl ${
-              isDark
-                ? "border-white/15 bg-[#121418] text-white"
-                : "border-black/10 bg-[#fcfcfc] text-[#0b0b0b]"
-            }`}
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#0568fd]">
-                  NEW PROJECT · {stagedFile ? "STEP 2 OF 2" : "STEP 1 OF 2"}
-                </p>
-                <h2 className="heading mt-1 text-[22px] font-bold">
-                  {stagedFile ? "Select language & script" : "Pick your video"}
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setNewProjectModalOpen(false);
-                  setStagedFile(null);
-                }}
-                aria-label="Close modal"
-                className="rounded-lg p-1.5 opacity-60 hover:bg-black/5 hover:opacity-100"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            {!stagedFile ? (
-              <div className="mt-5">
-                <input
-                  ref={modalInputRef}
-                  type="file"
-                  accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm"
-                  className="hidden"
-                  onChange={(e) => {
-                    const next = e.target.files?.[0];
-                    if (next) setStagedFile(next);
-                    e.target.value = "";
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={() => modalInputRef.current?.click()}
-                  className={`flex w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-10 text-center transition-colors ${
-                    isDark
-                      ? "border-white/15 bg-black/30 hover:border-[#0568fd]"
-                      : "border-black/15 bg-[#f3f2ed] hover:border-[#0568fd]"
-                  }`}
-                >
-                  <CloudUpload className="h-8 w-8 text-[#0568fd]" />
-                  <span className="mt-3 text-[14px] font-medium">
-                    Drop a video file or click to browse
-                  </span>
-                  <span className={`mt-1 text-[12px] ${mutedText}`}>
-                    MP4 · MOV · WebM · up to {Math.round(MAX_FILE_SIZE_BYTES / (1024 * 1024))} MB &amp;{" "}
-                    {Math.round(MAX_VIDEO_DURATION_SECONDS / 60)} min
-                  </span>
-                </button>
-              </div>
-            ) : (
-              <div className="mt-5 space-y-4 text-[13px]">
-                <div className="flex items-center justify-between rounded-xl border border-[#0568fd]/30 bg-[#dfeaff] px-3.5 py-2.5 text-[#0b0b0b]">
-                  <span className="truncate font-medium">{stagedFile.name}</span>
-                  <button
-                    type="button"
-                    onClick={() => setStagedFile(null)}
-                    className="text-xs font-medium text-[#0568fd] underline"
-                  >
-                    Change file
-                  </button>
-                </div>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="flex flex-col gap-1">
-                    <span className={`text-[11px] uppercase ${mutedText}`}>
-                      Spoken Language
-                    </span>
-                    <select
-                      value={languageCode}
-                      onChange={(e) =>
-                        setLanguageCode(e.target.value as LanguageCode)
-                      }
-                      className={`rounded-xl border px-3 py-2 text-xs ${
-                        isDark
-                          ? "border-white/15 bg-black/40 text-white"
-                          : "border-black/15 bg-white text-zinc-900"
-                      }`}
-                    >
-                      {LANGUAGE_OPTIONS.map((o) => (
-                        <option key={o.value} value={o.value}>
-                          {o.label} ({o.value})
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <label className="flex flex-col gap-1">
-                    <span className={`text-[11px] uppercase ${mutedText}`}>
-                      Caption Script
-                    </span>
-                    <select
-                      value={mode}
-                      onChange={(e) =>
-                        setMode(e.target.value as TranscriptionMode)
-                      }
-                      className={`rounded-xl border px-3 py-2 text-xs ${
-                        isDark
-                          ? "border-white/15 bg-black/40 text-white"
-                          : "border-black/15 bg-white text-zinc-900"
-                      }`}
-                    >
-                      {MODE_OPTIONS.map((o) => (
-                        <option key={o.value} value={o.value}>
-                          {o.label} — {o.description}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-
-                <label className="flex flex-col gap-1">
-                  <span className={`text-[11px] uppercase ${mutedText}`}>
-                    Keyterms (Optional names / brands, max {MAX_KEYTERMS})
-                  </span>
-                  <input
-                    type="text"
-                    value={keytermsRaw}
-                    onChange={(e) => setKeytermsRaw(e.target.value)}
-                    placeholder="e.g. KapnCut, Arkio Labs, Hyderabad"
-                    className={`rounded-xl border px-3 py-2 text-xs ${
-                      isDark
-                        ? "border-white/15 bg-black/40 text-white"
-                        : "border-black/15 bg-white text-zinc-900"
-                    }`}
-                  />
-                </label>
-
-                <button
-                  type="button"
-                  onClick={() => handleImmediateUpload(stagedFile)}
-                  className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#0568fd] text-[14px] font-semibold text-white hover:opacity-90"
-                >
-                  Generate Word-Timed Captions
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* ===================================================================== */}
-      {/* MODAL 2: EXPORT DRAWER                                                */}
+      {/* MODAL: EXPORT DRAWER                                                  */}
       {/* ===================================================================== */}
       {exportModalOpen && (
         <div
@@ -1772,8 +1713,8 @@ export function UnifiedStudioWorkspace({
                     <p className="font-semibold">
                       MP4 Video With Captions
                     </p>
-                    <p className="font-mono text-[11px] opacity-75">
-                      {predictedExportDims.width}×{predictedExportDims.height} · H.264 + AAC · Zero watermark
+                    <p className="text-[11px] opacity-75">
+                      Clean HD video · No watermark
                     </p>
                   </div>
                   <div
@@ -1860,7 +1801,7 @@ export function UnifiedStudioWorkspace({
                     className="flex items-center justify-between gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 py-2 text-[11.5px] text-emerald-700"
                   >
                     <span className="truncate font-medium">
-                      Ready: {lastMp4Result.width}×{lastMp4Result.height} MP4 ({Math.round(lastMp4Result.mp4Blob.size / 1024)} KB)
+                      Ready: {lastMp4Result.filename}
                     </span>
                     <button
                       type="button"
@@ -1958,7 +1899,7 @@ export function UnifiedStudioWorkspace({
                   )}
                   {savedDraftId ? "Saved to Projects" : "Save Project Draft"}
                 </span>
-                <span className="font-mono text-xs opacity-65">Cloud Sync</span>
+                <span className="text-xs opacity-65">Saved in browser</span>
               </button>
             </div>
           </div>

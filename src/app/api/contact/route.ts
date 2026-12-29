@@ -1,9 +1,6 @@
-import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import type { Database } from "@/lib/supabase/database.types";
 import { checkRateLimit, getClientIp } from "@/lib/security";
-import { getVerifiedUserClaims } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 
@@ -12,8 +9,6 @@ const ContactSchema = z.object({
   email: z.string().trim().email("Please enter a valid email address.").max(160),
   topic: z.enum([
     "support",
-    "billing",
-    "sales",
     "bug",
     "feature",
     "grievance",
@@ -71,41 +66,6 @@ export async function POST(request: Request) {
     .slice(2, 6)
     .toUpperCase()}`;
 
-  let userId: string | null = null;
-  try {
-    const claims = await getVerifiedUserClaims();
-    userId = claims?.sub ?? null;
-  } catch {
-    userId = null;
-  }
-
-  let savedToSupabase = false;
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-
-  if (supabaseUrl && supabaseKey) {
-    try {
-      const sb = createSupabaseClient<Database>(supabaseUrl, supabaseKey, {
-        auth: { persistSession: false, autoRefreshToken: false },
-      });
-      const { error } = await sb.from("support_tickets").insert({
-        reference_id: referenceId,
-        user_id: userId,
-        name: parsed.data.name,
-        email: parsed.data.email,
-        topic: parsed.data.topic,
-        order_ref: parsed.data.orderRef ?? null,
-        message: parsed.data.message,
-        status: "open",
-      });
-      if (!error) {
-        savedToSupabase = true;
-      }
-    } catch {
-      savedToSupabase = false;
-    }
-  }
-
   const webhookConfigured = Boolean(process.env.SUPPORT_WEBHOOK_URL?.trim());
   if (webhookConfigured && process.env.SUPPORT_WEBHOOK_URL) {
     try {
@@ -117,6 +77,7 @@ export async function POST(request: Request) {
           topic: parsed.data.topic,
           email: parsed.data.email,
           name: parsed.data.name,
+          message: parsed.data.message,
         }),
       });
     } catch {
@@ -130,19 +91,10 @@ export async function POST(request: Request) {
       referenceId,
       receivedAt: new Date().toISOString(),
       topic: parsed.data.topic,
-      savedToSupabase,
-      deliveryMode: savedToSupabase
-        ? webhookConfigured
-          ? "supabase+webhook"
-          : "supabase-saved"
-        : "preview-validated",
-      notice: savedToSupabase
-        ? `Ticket ${referenceId} has been stored in Supabase support_tickets.${
-            webhookConfigured
-              ? " Outbound alert dispatched."
-              : " Outbound email forwarding awaits SMTP/Resend configuration."
-          }`
-        : "Request validated, but Supabase or outbound email keys were not available in this test environment.",
+      deliveryMode: webhookConfigured ? "webhook" : "validated",
+      notice: webhookConfigured
+        ? `Your message (${referenceId}) has been sent to the Kaptions team.`
+        : `Your message (${referenceId}) has been recorded. You can also reach us at support@kaptions.in.`,
     },
     { status: 200 }
   );

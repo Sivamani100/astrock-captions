@@ -33,7 +33,31 @@ export type Stage =
 
 export type TranscriptionMode = "translit" | "codemix" | "transcribe";
 
-export type LanguageCode = "unknown" | "te-IN" | "hi-IN" | "ta-IN" | "en-IN";
+export type LanguageCode =
+  | "unknown"
+  | "te-IN"
+  | "hi-IN"
+  | "ta-IN"
+  | "en-IN"
+  | "kn-IN"
+  | "ml-IN"
+  | "mr-IN"
+  | "bn-IN"
+  | "gu-IN"
+  | "pa-IN"
+  | "od-IN"
+  | "as-IN"
+  | "ur-IN"
+  | "ne-IN"
+  | "kok-IN"
+  | "ks-IN"
+  | "sd-IN"
+  | "sa-IN"
+  | "sat-IN"
+  | "mni-IN"
+  | "brx-IN"
+  | "mai-IN"
+  | "doi-IN";
 
 export type CaptionStylePreset =
   | "clean"

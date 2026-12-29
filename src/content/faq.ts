@@ -1,6 +1,6 @@
 export type FaqItem = {
   id: string;
-  category: "General" | "Upload & Audio" | "Languages" | "Editing & Export" | "Billing & Privacy";
+  category: "General" | "Upload & Audio" | "Languages" | "Editing & Export" | "Privacy";
   question: string;
   answer: string;
 };
@@ -8,58 +8,58 @@ export type FaqItem = {
 export const FAQ_ITEMS: readonly FaqItem[] = [
   {
     id: "video-upload-privacy",
-    category: "Billing & Privacy",
-    question: "Is my full video uploaded to a server?",
+    category: "Privacy",
+    question: "Is my video uploaded or saved to the cloud?",
     answer:
-      "No. Your MP4, MOV, or WebM video stays inside your browser tab. FFmpeg runs locally inside a Web Worker to extract a 16 kHz mono WAV audio track, splits it at pauses under 30 seconds, and sends only those audio chunks to the transcription API without saving files on disk.",
+      "No. Kaptions runs directly in your browser. Your video file and your saved project drafts stay on your device, with no cloud saving or account storage.",
   },
   {
-    id: "supported-formats-limits",
-    category: "Upload & Audio",
-    question: "Which video formats and sizes work today?",
+    id: "free-and-unlimited",
+    category: "General",
+    question: "Is Kaptions completely free? Are there any limits?",
     answer:
-      "MP4, MOV, and WebM files up to 500 MB and 10 minutes (600 seconds) with an audio track. Vertical 9:16, horizontal 16:9, square 1:1, and container-rotated smartphone clips are all supported.",
+      "Yes, Kaptions.in is 100% free with no pricing plans, no sign-up walls, no watermarks, and no file size or video length restrictions.",
+  },
+  {
+    id: "supported-formats",
+    category: "Upload & Audio",
+    question: "Which video formats work in Kaptions?",
+    answer:
+      "MP4, MOV, and WebM videos with spoken audio work across vertical Reels and Shorts, wide widescreen videos, and square posts.",
   },
   {
     id: "supported-languages-scripts",
     category: "Languages",
-    question: "Which languages and caption scripts are supported?",
+    question: "Which languages and scripts are supported?",
     answer:
-      "Today you can choose Auto (unknown), Telugu (te-IN), Hindi (hi-IN), Tamil (ta-IN), or English (en-IN), and choose between Roman (translit), Mixed (codemix), or Native (transcribe) script output using Sarvam saaras:v4.",
+      "You can pick Auto-detect or any of 23 supported languages (English plus 22 Indian languages including Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia, Assamese, Urdu, and more), and display captions in Roman, Mixed, or Native script.",
   },
   {
     id: "telugu-english-codemix",
     category: "Languages",
-    question: "How does Roman vs Mixed vs Native differ for Indian creators?",
+    question: "How do Roman, Mixed, and Native script modes differ?",
     answer:
-      "Roman (translit) writes spoken Telugu, Hindi, or Tamil in Latin letters (e.g., 'Ee video lo'). Mixed (codemix) keeps regional words in native script while leaving English words in English. Native (transcribe) outputs full regional script.",
-  },
-  {
-    id: "sync-accuracy",
-    category: "Upload & Audio",
-    question: "How do captions stay in sync on long 5–10 minute videos?",
-    answer:
-      "Audio extraction aligns delayed audio streams from t=0, chunks are sliced at the quietest 40 ms RMS pause window inside 20–28 seconds with exact sample-count offsets, and canvas drawing uses requestVideoFrameCallback instead of coarse timeupdate events.",
+      "Roman writes spoken Indian speech using English letters (such as 'Ee video lo' or 'Is video mein'). Mixed keeps regional words in native script while keeping English words in English. Native uses full regional Unicode script.",
   },
   {
     id: "export-formats",
     category: "Editing & Export",
-    question: "What subtitle formats can I download today?",
+    question: "What can I download when my captions are ready?",
     answer:
-      "You can download frame-accurate UTF-8 .srt and WebVTT (.vtt) subtitle files directly from your /app workspace after editing. Burned-in MP4 video export is on the roadmap and not shipped yet.",
+      "You can export a ready-to-share HD MP4 video with captions baked right in, or download clean SubRip (.srt), WebVTT (.vtt), and plain transcript (.txt) files — always without watermarks.",
   },
   {
     id: "edit-keep-timing",
     category: "Editing & Export",
-    question: "If I fix a spelling mistake or split a caption, does timing break?",
+    question: "If I fix a spelling mistake or split a line, does timing break?",
     answer:
-      "No. Word[] timestamps are preserved as the single source of truth. Editing word text, deleting a word, splitting a caption at a word, or merging adjacent captions never shifts other word timestamps.",
+      "No. Every word keeps its original timing, so fixing typos, splitting lines, or merging adjacent captions leaves neighboring captions perfectly in sync.",
   },
   {
-    id: "free-vs-paid",
-    category: "Billing & Privacy",
-    question: "Do I need a credit card right now?",
+    id: "no-account-needed",
+    category: "General",
+    question: "Do I need to sign up or log in?",
     answer:
-      "No. Create a free Supabase account to enter the unified /app workspace and export clean .srt and .vtt files with zero watermarks and zero credit card required.",
+      "No account is needed. Just open Kaptions Studio in your browser, drop a video, customize your captions, and download right away.",
   },
 ];

@@ -5,9 +5,10 @@ import { PublicPageShell } from "@/components/site/PublicPageShell";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: `Accessibility Statement | ${SITE_CONFIG.productName}`,
+  title: `Accessibility | ${SITE_CONFIG.productName}`,
   description:
-    "WCAG 2.2 AA accessibility targets, keyboard support, reduced motion, and subtitle design.",
+    "Keyboard navigation, reduced motion support, and readable subtitle exports on Kaptions.in.",
+  alternates: { canonical: "/accessibility" },
 };
 
 export default function AccessibilityPage() {
@@ -15,43 +16,33 @@ export default function AccessibilityPage() {
     <PublicPageShell
       eyebrow="Accessibility"
       title="Accessibility Statement"
-      description={`Our commitment to WCAG 2.2 AA compliance across public pages and ${SITE_CONFIG.productName} Studio.`}
+      description={`Readable captions, keyboard shortcuts, and clear contrast across ${SITE_CONFIG.productName} (${SITE_CONFIG.domain}).`}
     >
-      <DraftLegalBanner extraNote="Accessibility compliance has been internally audited; third-party audit report not yet commissioned." />
+      <DraftLegalBanner />
 
       <article className="space-y-6 rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 text-[15px] leading-relaxed text-[var(--color-fg-muted)] sm:p-10">
         <section className="space-y-2">
           <h2 className="heading text-[22px] text-[var(--color-fg)]">
-            Implemented Standards
+            Built for Accessible Video
           </h2>
           <ul className="list-disc space-y-2 pl-5">
-            <li>Semantic landmarks, labelled form inputs, and visible focus rings.</li>
-            <li>
-              Full <code className="font-mono">prefers-reduced-motion</code> rules disabling
-              pulsing and scale animations in Studio previews and marketing cards.
-            </li>
-            <li>
-              Telugu, Devanagari, Tamil, and Latin webfonts bundled locally so captions
-              remain legible across scripts.
-            </li>
-            <li>
-              WebVTT (.vtt) and SubRip (.srt) exports designed for screen-reader and
-              player accessibility compliance.
-            </li>
+            <li>Clear headings, labelled controls, and keyboard playback shortcuts in Studio.</li>
+            <li>Respects reduced-motion preferences across previews and templates.</li>
+            <li>Built-in Telugu, Devanagari, Tamil, and Latin fonts for crisp script legibility.</li>
+            <li>Exports clean WebVTT (.vtt) and SubRip (.srt) subtitles for screen readers and players.</li>
           </ul>
         </section>
 
         <section className="space-y-2">
           <h2 className="heading text-[22px] text-[var(--color-fg)]">
-            Report an Accessibility Barrier
+            Need Help?
           </h2>
           <p>
-            If any keyboard trap, contrast issue, or assistive-tech conflict blocks
-            you, notify us via{" "}
+            If anything on Kaptions.in is hard to navigate, let us know via{" "}
             <Link href="/contact" className="text-[var(--color-accent)] underline">
               Contact
-            </Link>{" "}
-            so we can prioritize a fix.
+            </Link>
+            .
           </p>
         </section>
       </article>

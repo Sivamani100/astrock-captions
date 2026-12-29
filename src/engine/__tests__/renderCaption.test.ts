@@ -250,8 +250,8 @@ describe("layoutCaptionLines and renderCaption", () => {
     }
   });
 
-  it("enforces weight hygiene, contrast safety, diverse previews, and clean rendering across all 84 templates", () => {
-    expect(CAPTION_TEMPLATES).toHaveLength(84);
+  it("enforces weight hygiene, contrast safety, diverse previews, and clean rendering across all 120 templates", () => {
+    expect(CAPTION_TEMPLATES).toHaveLength(120);
 
     // Every template uses a real loaded weight (zero faux-bold)
     for (const tpl of CAPTION_TEMPLATES) {
@@ -348,6 +348,27 @@ describe("layoutCaptionLines and renderCaption", () => {
         1080
       );
       expect(lRender.calls.fillText.length + lRender.calls.strokeText.length).toBeGreaterThanOrEqual(1);
+    }
+
+    // Verify new modern minimal/glass/editorial presets render with clean geometry & 2-tier editorial split
+    for (const tid of ["apple-focus", "frosted-strip", "milk-capsule", "fraunces-editorial", "dm-editorial-dual", "barlow-punch", "whisper-script"]) {
+      const modernTpl = CAPTION_TEMPLATES_MAP.get(tid)!;
+      expect(modernTpl).toBeDefined();
+      const modernRender = makeFakeCtx(10);
+      renderCaption(
+        modernRender.ctx,
+        makeCaption(["Simple", "modern", "clean"]),
+        0.65,
+        {
+          preset: modernTpl.preset,
+          templateId: modernTpl.id,
+          verticalPositionPercent: 80,
+          fontSizePercent: 6,
+        },
+        1920,
+        1080
+      );
+      expect(modernRender.calls.fillText.length).toBeGreaterThanOrEqual(3);
     }
   });
 });

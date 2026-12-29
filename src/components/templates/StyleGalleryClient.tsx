@@ -16,7 +16,6 @@ import {
 } from "@/components/studio/CaptionTemplateThumb";
 import { renderCaption } from "@/engine/renderCaption";
 import {
-  clampFontWeight,
   DEFAULT_CAPTION_FONT_FAMILY,
   preloadCaptionFonts,
   resolveStudioFontFamilies,
@@ -292,8 +291,8 @@ export function StyleGalleryClient() {
                 </span>
               )}
             </div>
-            <p className="mt-1 font-mono text-[11px] text-[var(--color-accent)]">
-              {tpl.category} · {tpl.fontKey} ({clampFontWeight(tpl.fontKey, tpl.fontWeight)}) · {tpl.animation} · {tpl.boxMode}
+            <p className="mt-1 text-[12px] text-[var(--color-fg-muted)]">
+              {tpl.category} · {tpl.animation}
             </p>
           </div>
 
@@ -317,7 +316,7 @@ export function StyleGalleryClient() {
 
           <label className="flex flex-col gap-1 text-[13px]">
             <span className="font-medium text-[var(--color-fg)]">
-              Vertical Position ({posPercent}%)
+              Vertical Position
             </span>
             <input
               type="range"
@@ -331,7 +330,7 @@ export function StyleGalleryClient() {
 
           <label className="flex flex-col gap-1 text-[13px]">
             <span className="font-medium text-[var(--color-fg)]">
-              Canvas Text Scale ({fontScalePct.toFixed(1)}%)
+              Text Size
             </span>
             <input
               type="range"
@@ -345,14 +344,14 @@ export function StyleGalleryClient() {
           </label>
 
           <p className="text-[12px] text-[var(--color-fg-subtle)]">
-            Rendered with the exact production HTML5 Canvas engine used inside Studio and 1080p MP4 export.
+            Live preview matching Kaptions Studio and free MP4 video export.
           </p>
 
           <Link
             href="/app"
             className="inline-flex h-[44px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#0568fd] px-4 text-[14px] font-medium text-white hover:opacity-90"
           >
-            Apply in Live App
+            Open in Studio
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

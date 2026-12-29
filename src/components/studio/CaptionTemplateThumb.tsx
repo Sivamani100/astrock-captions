@@ -99,6 +99,18 @@ function HandUnderlineSvg({ color }: { color: string }) {
   );
 }
 
+function formatThumbText(
+  text: string,
+  uppercase?: boolean,
+  capitalize?: boolean
+): string {
+  if (uppercase) return text.toUpperCase();
+  if (capitalize && text.length > 0) {
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+  return text;
+}
+
 /**
  * Shared 1:1 visual specimen renderer for caption templates.
  * Matches `renderCaption.ts` typography, weights (zero faux-bold), spacing,
@@ -112,7 +124,7 @@ export function CaptionTemplateThumb({
   size?: "compact" | "regular";
 }) {
   const words = tpl.previewWords;
-  const s = size === "regular" ? 1.16 : 1;
+  const s = size === "regular" ? 1.42 : 1.12;
   const letterTrack = tpl.letterSpacingEm ? `${tpl.letterSpacingEm}em` : undefined;
   const baseWeight = clampFontWeight(tpl.fontKey, tpl.fontWeight);
   const altKey = tpl.activeFontKey ?? tpl.fontKey;
@@ -125,7 +137,7 @@ export function CaptionTemplateThumb({
     const scriptScale = Math.min(1.38, getFontOpticalScale(scriptKey) * 0.96);
     const scriptText = isScriptBottom ? words[1]!.text : words[0]!.text;
     const anchorText = isScriptBottom ? words[0]!.text : words[1]!.text;
-    const anchorDisplay = tpl.uppercase ? anchorText.toUpperCase() : anchorText;
+    const anchorDisplay = formatThumbText(anchorText, tpl.uppercase, tpl.capitalize);
 
     const anchorEl = (
       <span
@@ -155,7 +167,7 @@ export function CaptionTemplateThumb({
           lineHeight: 0.92,
         }}
         className={`relative z-10 whitespace-nowrap -rotate-3 ${
-          isScriptBottom ? "-mt-1.5" : isTopLeft ? "-mb-2 -ml-2" : "-mb-2"
+          isScriptBottom ? "-mt-0.5" : isTopLeft ? "-mb-0.5 -ml-1.5" : "-mb-0.5"
         }`}
       >
         {scriptText}
@@ -271,7 +283,7 @@ export function CaptionTemplateThumb({
               isScript: !heroIsScript && SCRIPT_FONT_KEYS.has(topKey),
             }),
           }}
-          className={`relative z-10 -mb-1 whitespace-nowrap ${
+          className={`relative z-10 -mb-0.5 whitespace-nowrap ${
             heroIsScript ? "-translate-x-2.5" : "-translate-x-1.5 -rotate-2"
           }`}
         >
@@ -350,9 +362,9 @@ export function CaptionTemplateThumb({
 
   if (tpl.layoutVariant === "scatter" && words.length >= 2) {
     const positions = [
-      "-translate-x-4 -translate-y-2 -rotate-5",
-      "translate-x-3 -translate-y-0.5 rotate-4",
-      "-translate-x-1 translate-y-2 -rotate-2",
+      "-translate-x-10 -translate-y-3.5 -rotate-5",
+      "translate-x-9 -translate-y-1 rotate-4",
+      "-translate-x-2 translate-y-4 -rotate-2",
     ];
     return (
       <div className="relative flex h-full w-full items-center justify-center">
@@ -362,7 +374,7 @@ export function CaptionTemplateThumb({
             style={{
               fontFamily: FONT_CSS_VAR_MAP[tpl.fontKey],
               fontWeight: baseWeight,
-              fontSize: `${(w.active ? 13.5 : 10.5) * s}px`,
+              fontSize: `${(w.active ? 13 : 10) * s}px`,
               color: w.active ? tpl.highlightColor : tpl.textColor,
               textShadow: buildTextShadow(tpl, { isActive: Boolean(w.active) }),
             }}
@@ -376,6 +388,9 @@ export function CaptionTemplateThumb({
   }
 
   if (tpl.layoutVariant === "editorial-split" && words.length >= 2) {
+    const displayTexts = words.map((w) =>
+      formatThumbText(w.text, tpl.uppercase, tpl.capitalize)
+    );
     const splitIdx = Math.max(1, words.length - 1);
     return (
       <div className="flex max-w-full flex-col items-center justify-center gap-0.5 leading-tight">
@@ -383,28 +398,29 @@ export function CaptionTemplateThumb({
           style={{
             fontFamily: FONT_CSS_VAR_MAP[tpl.fontKey],
             fontWeight: baseWeight,
-            fontSize: `${10.5 * s}px`,
+            fontStyle: tpl.italic ? "italic" : "normal",
+            fontSize: `${10.5 * s * (tpl.fontKey === "cormorant" ? 1.14 : 1)}px`,
             letterSpacing: "0.06em",
             color: tpl.textColor,
             textShadow: buildTextShadow(tpl),
           }}
           className="whitespace-nowrap opacity-95"
         >
-          {words.slice(0, splitIdx).map((w) => w.text).join(" ")}
+          {displayTexts.slice(0, splitIdx).join(" ")}
         </span>
         <span
           style={{
             fontFamily: FONT_CSS_VAR_MAP[altKey],
             fontWeight: altWeight,
             fontStyle: tpl.activeItalic ? "italic" : "normal",
-            fontSize: `${10 * s * (tpl.activeFontKey === "instrument-serif" ? 1.2 : 1)}px`,
+            fontSize: `${10 * s * (tpl.activeFontKey === "instrument-serif" || altKey === "cormorant" ? 1.2 : 1)}px`,
             letterSpacing: "0.09em",
             color: tpl.highlightColor,
             textShadow: buildTextShadow(tpl, { isActive: true }),
           }}
           className="whitespace-nowrap uppercase"
         >
-          {words.slice(splitIdx).map((w) => w.text).join(" ")}
+          {displayTexts.slice(splitIdx).join(" ")}
         </span>
       </div>
     );
@@ -416,7 +432,7 @@ export function CaptionTemplateThumb({
 
   return (
     <div
-      className="flex max-w-full flex-wrap items-center justify-center gap-x-1 gap-y-1 leading-tight"
+      className="flex max-w-full flex-wrap items-center justify-center gap-x-1.5 gap-y-1 leading-tight"
       style={
         isCaptionBox
           ? {
@@ -440,9 +456,21 @@ export function CaptionTemplateThumb({
           isAlt ? tpl.activeFontWeight ?? tpl.fontWeight : tpl.fontWeight
         );
         const wordItalic = isAlt ? tpl.activeItalic ?? tpl.italic : tpl.italic;
-        const displayTxt = tpl.uppercase ? w.text.toUpperCase() : w.text;
+        const displayTxt = formatThumbText(w.text, tpl.uppercase, tpl.capitalize);
         const isScriptWord = SCRIPT_FONT_KEYS.has(fk);
-        const optScale = isAlt ? Math.min(1.24, getFontOpticalScale(fk) * 0.96) : fk === "bebas" ? 1.15 : 1;
+        const optScale = isAlt
+          ? Math.min(1.24, getFontOpticalScale(fk) * 0.96)
+          : fk === "bebas"
+            ? 1.15
+            : fk === "barlow-condensed"
+              ? 1.12
+              : fk === "cormorant"
+                ? 1.16
+                : fk === "unbounded"
+                  ? 0.9
+                  : fk === "instrument-serif"
+                    ? 1.1
+                    : 1;
 
         let wordColor = tpl.textColor;
         let pillBg: string | undefined;
@@ -465,10 +493,14 @@ export function CaptionTemplateThumb({
           pillShadow = "0 2px 8px rgba(0,0,0,0.28)";
           wordColor = isActive ? tpl.activeTextColor ?? "#FFFFFF" : tpl.textColor;
         } else if (isActive) {
-          if (tpl.boxMode === "word-pill" || tpl.boxMode === "word-strike") {
+          if (tpl.boxMode === "word-pill") {
             insidePill = true;
             pillBg = tpl.highlightColor;
             pillShadow = tpl.glowColor ? `0 0 10px ${tpl.glowColor}` : "0 2px 6px rgba(0,0,0,0.35)";
+            wordColor = tpl.activeTextColor ?? "#0B0B0B";
+          } else if (tpl.boxMode === "word-strike") {
+            insidePill = true;
+            pillBg = `linear-gradient(to top, ${tpl.highlightColor} 68%, transparent 68%)`;
             wordColor = tpl.activeTextColor ?? "#0B0B0B";
           } else if (tpl.boxMode === "active-box") {
             pillBg = tpl.boxColor ?? "rgba(59, 130, 246, 0.24)";
@@ -545,7 +577,9 @@ export function CaptionTemplateThumb({
                 ? tpl.boxMode === "word-strike"
                   ? `0.5px ${3.5 * s}px`
                   : `${1.5 * s}px ${5 * s}px`
-                : undefined,
+                : isScriptWord
+                  ? `0 ${2.5 * s}px`
+                  : undefined,
               borderBottom:
                 isActive && tpl.boxMode === "word-underline"
                   ? `2px solid ${tpl.highlightColor}`

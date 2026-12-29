@@ -8,18 +8,19 @@ import { SITE_CONFIG } from "@/config/site";
 export const metadata: Metadata = {
   title: `Help Centre | ${SITE_CONFIG.productName}`,
   description:
-    "Search guides for uploading video, editing captions, exporting SRT/VTT, billing status, and browser privacy.",
+    "Guides for adding captions, editing words, exporting MP4/SRT/VTT, and keeping projects in your browser on Kaptions.in.",
+  alternates: { canonical: "/help" },
 };
 
 export default function HelpPage() {
   return (
     <PublicPageShell
       eyebrow="Help Centre"
-      title="Search Guides & Workflow Docs."
-      description="Clear instructions for uploading media, fixing word timing, choosing Roman/Mixed/Native script modes, and exporting subtitles."
+      title="Simple Guides & Help."
+      description="Step-by-step instructions for uploading video, styling captions, editing words, and exporting files."
       heroImage="/asserts/card-indigo.jpg"
       heroSideVisual={<HeroSafeAreaVisual />}
-      primaryCta={{ label: "Open App", href: "/app" }}
+      primaryCta={{ label: "Open Studio", href: "/app" }}
     >
       <HelpSearchClient />
 
@@ -34,7 +35,7 @@ export default function HelpPage() {
           href="/status"
           className="rounded-[14px] border border-[var(--color-line-strong)] bg-[var(--color-card)] px-4 py-2.5 font-medium text-[var(--color-fg)] hover:bg-[var(--color-card-hover)]"
         >
-          Check System Status
+          System Status
         </Link>
         <Link
           href="/contact"

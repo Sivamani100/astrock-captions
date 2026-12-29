@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: `Free SRT to VTT Converter | ${SITE_CONFIG.productName}`,
   description:
     "Convert SubRip .srt subtitles to WebVTT (.vtt) instantly in your browser.",
+  alternates: { canonical: "/tools/srt-to-vtt" },
 };
 
 export default function SrtToVttPage() {

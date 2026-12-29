@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Studio | Video Caption Engine",
+  title: `Studio | ${SITE_CONFIG.productName}`,
   description:
-    "Upload MP4, MOV, or WebM videos, extract audio in browser, generate word-timed captions, edit lines, and export SRT or VTT.",
+    "Add word-timed captions to MP4, MOV, or WebM videos right in your browser, edit lines, and export MP4, SRT, or VTT for free.",
   robots: {
     index: false,
     follow: false,

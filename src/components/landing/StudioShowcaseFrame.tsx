@@ -7,12 +7,12 @@ export function StudioShowcaseFrame() {
       <Link
         href="/app"
         data-testid="hero-studio-demo"
-        aria-label="Open KapnCut Studio workspace preview in the live app"
+        aria-label="Open Kaptions Studio in your browser"
         className="group relative block overflow-hidden rounded-t-[10px] border border-white/15 bg-[#090b10] transition-transform duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:rounded-t-[14px]"
       >
         <img
           src="/asserts/studio-hero-demo.jpg"
-          alt="KapnCut dark Studio workspace showing live Telugu-English word-timed captions on a 9:16 creator video, 80 template presets, scrollable sentence editor, and audio waveform timeline"
+          alt="Kaptions Studio workspace showing word-timed captions on a vertical creator video, caption style templates, inline line editor, and timeline"
           width={1917}
           height={1078}
           loading="eager"

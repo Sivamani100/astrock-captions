@@ -5,29 +5,29 @@ import { HeroPipelineVisual } from "@/components/site/VisualShowcaseBlocks";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: `Public Roadmap | ${SITE_CONFIG.productName}`,
+  title: `Roadmap | ${SITE_CONFIG.productName}`,
   description:
-    "Honest status of what is shipped today versus upcoming features on our roadmap.",
+    "What is available today on Kaptions.in and what we are exploring next.",
+  alternates: { canonical: "/roadmap" },
 };
 
 const ROADMAP = [
   {
-    bucket: "Shipped Today",
+    bucket: "Available Free Today",
     items: [
-      "Local ffmpeg.wasm 16 kHz WAV extraction & WORKERFS handling",
-      "RMS pause-aware chunking under 30 s with exact sample offsets",
-      "Sarvam saaras:v4 transcription in Auto, Telugu, Hindi, Tamil, and English (Roman / Mixed / Native)",
-      "Clean, Highlight, and 120 ms Pop pure canvas rendering via requestVideoFrameCallback",
-      "Inline word editing, caption split/merge, 1080p burned-in MP4 video export, .srt & .vtt downloads, local /app drafts, and free /tools",
+      "Browser-only video captioning with zero sign-up and zero cloud saving",
+      "Auto, Telugu, Hindi, Tamil, and English in Roman, Mixed, and Native scripts",
+      "Over 80 caption templates, custom fonts, colors, shadows, and animations",
+      "Inline word editing, caption splitting and merging, and silence finder",
+      "Free watermark-free MP4 video export, SRT, WebVTT, TXT, and six subtitle utilities",
     ],
   },
   {
-    bucket: "Planned Next (Coming Soon)",
+    bucket: "Planned Next",
     items: [
-      "4K / 60fps MP4 preset, subtitle translation, and Premiere / DaVinci plugins",
-      "Database authentication, cloud project workspaces, and usage minute tracking",
-      "Direct YouPI-PG UPI checkout, HMAC webhooks, admin UTR verification, and GST invoices",
-      "Additional Indic languages after spot-check verification",
+      "More regional Indian and international languages",
+      "Additional expressive caption templates and layout presets",
+      "Optional subtitle translation tracks",
     ],
   },
 ] as const;
@@ -36,11 +36,11 @@ export default function RoadmapPage() {
   return (
     <PublicPageShell
       eyebrow="Roadmap"
-      title="What Works Today vs What Comes Next."
-      description="We never label planned milestones as live. Here is our transparent development board."
+      title="What Works Today & What’s Coming Next."
+      description="Everything in Kaptions Studio is 100% free and browser-based."
       heroImage="/asserts/visual-pipeline.jpg"
       heroSideVisual={<HeroPipelineVisual />}
-      primaryCta={{ label: "Open App", href: "/app" }}
+      primaryCta={{ label: "Open Studio", href: "/app" }}
     >
       <div className="grid gap-6 md:grid-cols-2">
         {ROADMAP.map((group) => (
@@ -61,7 +61,7 @@ export default function RoadmapPage() {
       </div>
 
       <p className="mt-6 text-[14px] text-[var(--color-fg-muted)]">
-        Want to request a feature or language?{" "}
+        Want to suggest a language or feature?{" "}
         <Link href="/feedback" className="text-[var(--color-accent)] underline">
           Share feedback →
         </Link>

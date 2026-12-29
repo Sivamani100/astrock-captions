@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: `Free Browser SRT Editor | ${SITE_CONFIG.productName}`,
   description:
     "Edit SRT cue timestamps and lines right in your browser without desktop subtitle software.",
+  alternates: { canonical: "/tools/srt-editor" },
 };
 
 export default function SrtEditorPage() {

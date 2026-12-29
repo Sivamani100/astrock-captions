@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: `Free SRT Subtitle Merger | ${SITE_CONFIG.productName}`,
   description:
     "Merge two SubRip (.srt) files sequentially with automatic offset adjustment and renumbering.",
+  alternates: { canonical: "/tools/srt-merger" },
 };
 
 export default function SrtMergerPage() {

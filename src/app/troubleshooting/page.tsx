@@ -7,16 +7,17 @@ import { TROUBLESHOOTING_ITEMS } from "@/content/help";
 export const metadata: Metadata = {
   title: `Troubleshooting | ${SITE_CONFIG.productName}`,
   description:
-    "Resolve common upload errors, wrong language script output, audio offset drift, and worker load issues.",
+    "Quick fixes for common video upload, script style, and browser issues on Kaptions.in.",
+  alternates: { canonical: "/troubleshooting" },
 };
 
 export default function TroubleshootingPage() {
   return (
     <PublicPageShell
-      eyebrow="Diagnostics"
-      title="Fix Common Upload & Caption Issues."
-      description="Real causes and verified fixes for container validation, late audio streams, script modes, and chunk retries."
-      primaryCta={{ label: "Open App", href: "/app" }}
+      eyebrow="Help"
+      title="Fix Common Video & Caption Issues."
+      description="Clear solutions for video loading, script styles, and browser support."
+      primaryCta={{ label: "Open Studio", href: "/app" }}
     >
       <div className="space-y-4">
         {TROUBLESHOOTING_ITEMS.map((item) => (
@@ -28,7 +29,7 @@ export default function TroubleshootingPage() {
               {item.issue}
             </h2>
             <p className="mt-2 text-[14px] text-[var(--color-fg-muted)]">
-              <strong className="text-[var(--color-fg)]">Cause: </strong>
+              <strong className="text-[var(--color-fg)]">Why: </strong>
               {item.cause}
             </p>
             <p className="mt-1.5 text-[14px] text-[var(--color-fg-muted)]">
@@ -50,7 +51,7 @@ export default function TroubleshootingPage() {
           href="/contact"
           className="rounded-[14px] border border-[var(--color-line-strong)] bg-[var(--color-card)] px-4 py-2.5 font-medium text-[var(--color-fg)] hover:bg-[var(--color-card-hover)]"
         >
-          Report an Issue
+          Contact Us
         </Link>
       </div>
     </PublicPageShell>

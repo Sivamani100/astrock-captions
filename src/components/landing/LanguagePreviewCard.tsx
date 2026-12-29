@@ -2,36 +2,32 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 
 const SAMPLES = {
   "te-IN": {
     label: "Telugu",
-    code: "te-IN",
     translit: "Ee video lo Telugu mariyu English captions sync lo unnai.",
     codemix: "ఈ video లో Telugu మరియు English captions sync లో ఉన్నాయి.",
     transcribe: "ఈ వీడియోలో తెలుగు మరియు ఇంగ్లీష్ క్యాప్షన్స్ సింక్‌లో ఉన్నాయి.",
   },
   "hi-IN": {
     label: "Hindi",
-    code: "hi-IN",
     translit: "Is video mein har shabd bilkul sahi samay par aata hai.",
     codemix: "इस video में हर word बिल्कुल perfect timing पर आता है।",
     transcribe: "इस वीडियो में हर शब्द बिल्कुल सही समय पर आता है।",
   },
   "ta-IN": {
     label: "Tamil",
-    code: "ta-IN",
     translit: "Indha video la Tamil captions sariyaana nerathula varum.",
     codemix: "இந்த video வில் Tamil மற்றும் English captions sync ஆகும்.",
     transcribe: "இந்த வீடியோவில் தமிழ் வசனங்கள் சரியான நேரத்தில் வரும்.",
   },
   "en-IN": {
     label: "English",
-    code: "en-IN",
-    translit: "Every spoken word highlights cleanly within milliseconds.",
-    codemix: "Every spoken word highlights cleanly within milliseconds.",
-    transcribe: "Every spoken word highlights cleanly within milliseconds.",
+    translit: "Every spoken word highlights cleanly as you speak.",
+    codemix: "Every spoken word highlights cleanly as you speak.",
+    transcribe: "Every spoken word highlights cleanly as you speak.",
   },
 } as const;
 
@@ -39,21 +35,18 @@ type SampleLang = keyof typeof SAMPLES;
 type SampleMode = "translit" | "codemix" | "transcribe";
 
 const MODE_LABELS: ReadonlyArray<{ id: SampleMode; label: string }> = [
-  { id: "translit", label: "Roman (translit)" },
-  { id: "codemix", label: "Mixed (codemix)" },
-  { id: "transcribe", label: "Native (transcribe)" },
+  { id: "translit", label: "Roman" },
+  { id: "codemix", label: "Mixed" },
+  { id: "transcribe", label: "Native" },
 ];
 
-const SPECS = [
-  { label: "Video Containers", value: "MP4 · MOV · WebM" },
-  { label: "Max Upload Size", value: "500 MB (local only)" },
-  { label: "Max Video Length", value: "10 minutes (600 s)" },
-  { label: "Audio Extraction", value: "16 kHz · Mono · 16-bit PCM WAV" },
-  { label: "Chunk Window", value: "20–28 s at quietest RMS pause (<30 s)" },
-  { label: "Speech Model", value: "Sarvam saaras:v4 (word timestamps)" },
-  { label: "Keyterms Limit", value: "Up to 50 terms · 64 chars each" },
-  { label: "Caption Grouping", value: "1–8 words · 24 chars · 0.5 s pause · 3 s" },
-  { label: "Subtitle Export", value: "UTF-8 SubRip (.srt)" },
+const SIMPLE_HIGHLIGHTS = [
+  "Completely free — no plans, no paywalls, and no account needed",
+  "Runs inside your browser — videos never leave your device",
+  "No file size, video length, or project count limits",
+  "No watermarks on exported videos or subtitle files",
+  "Supports MP4, MOV, and WebM across portrait, wide, and square clips",
+  "Download captioned MP4 videos, SRT, WebVTT, or plain text",
 ] as const;
 
 export function LanguageSpecsSection() {
@@ -82,7 +75,7 @@ export function LanguageSpecsSection() {
           href="/app"
           className="inline-flex h-[50px] items-center justify-center gap-2 whitespace-nowrap rounded-[17px] border border-[var(--color-line-strong)] bg-[var(--color-bg-subtle)] px-5 text-[17px] font-medium tracking-[-0.02em] text-[var(--color-fg)] select-none transition-[background-color,color,border-color,transform] duration-150 hover:bg-[var(--color-bg-overlay)] active:translate-y-px"
         >
-          Try in App
+          Try in Studio
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
@@ -93,10 +86,10 @@ export function LanguageSpecsSection() {
           <div className="grid gap-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-[var(--color-fg-subtle)]">
-                Interactive Output Preview
+                Script Preview
               </span>
               <span className="rounded-full bg-[var(--color-bg-overlay)] px-2.5 py-1 text-[12px] font-medium text-[var(--color-fg-muted)]">
-                Auto-detect + 4 presets
+                Auto-detect + 23 languages
               </span>
             </div>
 
@@ -115,7 +108,7 @@ export function LanguageSpecsSection() {
                         : "border border-[var(--color-line-strong)] bg-[var(--color-bg)] text-[var(--color-fg-muted)] hover:text-[var(--color-fg)]"
                     }`}
                   >
-                    {SAMPLES[key].label} ({key})
+                    {SAMPLES[key].label}
                   </button>
                 );
               })}
@@ -150,8 +143,8 @@ export function LanguageSpecsSection() {
               className="absolute inset-0 -z-10 h-full w-full object-cover opacity-35"
             />
             <div className="flex items-center justify-between text-[12px] text-white/70">
-              <span>Canvas Preview · {activeSample.label}</span>
-              <span className="font-mono">{mode}</span>
+              <span>Live Preview · {activeSample.label}</span>
+              <span>{MODE_LABELS.find((m) => m.id === mode)?.label}</span>
             </div>
             <p
               data-testid="landing-sample-output"
@@ -167,34 +160,50 @@ export function LanguageSpecsSection() {
               ))}
             </p>
             <p className="mt-4 text-[13px] text-white/70">
-              Keyterms supported: bias names, brands, and technical phrases up to 50 terms.
+              Add custom names, brands, or regional words anytime before generating captions.
             </p>
           </div>
         </div>
 
-        {/* Right: Technical Engine Specification Table */}
+        {/* Right: Clean, Simple Promise Card */}
         <div className="flex flex-col justify-between rounded-[28px] border border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:rounded-[34px] sm:p-8">
           <div>
             <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-[var(--color-fg-subtle)]">
-              Engine Limits &amp; Specs
+              Clean &amp; Unrestricted
             </span>
             <h3 className="mt-2 text-[24px] font-semibold tracking-[-0.03em] text-[var(--color-fg)]">
-              Built for accuracy from first frame to last minute.
+              Simple, fast, and free for every creator.
             </h3>
 
-            <dl className="mt-5 divide-y divide-[var(--color-line)] text-[14px]">
-              {SPECS.map((row) => (
-                <div
-                  key={row.label}
-                  className="flex flex-wrap items-center justify-between gap-2 py-2.5"
+            <ul className="mt-6 space-y-3.5 text-[15px]">
+              {SIMPLE_HIGHLIGHTS.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-start gap-3 text-[var(--color-fg-muted)]"
                 >
-                  <dt className="text-[var(--color-fg-muted)]">{row.label}</dt>
-                  <dd className="font-medium tracking-[-0.01em] text-[var(--color-fg)]">
-                    {row.value}
-                  </dd>
-                </div>
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0568fd]/12 text-[#0568fd]">
+                    <Check className="h-3.5 w-3.5" strokeWidth={2.25} />
+                  </span>
+                  <span className="leading-snug text-[var(--color-fg)]">{item}</span>
+                </li>
               ))}
-            </dl>
+            </ul>
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-line)] pt-4">
+            <Link
+              href="/app"
+              className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#0568fd] hover:underline"
+            >
+              Start captioning in your browser now
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/languages"
+              className="text-[13px] font-medium text-[var(--color-fg-muted)] hover:text-[#0568fd] hover:underline"
+            >
+              Browse all 23 languages →
+            </Link>
           </div>
         </div>
       </div>

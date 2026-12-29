@@ -107,7 +107,7 @@ export async function runCaptionPipeline(
       onProgress?.({
         stage: "extracting",
         progress: 2,
-        message: "Loading ffmpeg.wasm audio extractor…",
+        message: "Preparing audio extractor…",
       });
       const extracted = await extractAudioFromVideo(file, {
         expectedDurationSeconds: videoDuration,
@@ -137,7 +137,7 @@ export async function runCaptionPipeline(
       onProgress?.({
         stage: "chunking",
         progress: 30,
-        message: "Scanning pauses and splitting audio into chunks…",
+        message: "Preparing audio segments…",
       });
       const chunked = chunkWavBuffer(wavBuffer);
       chunks = chunked.chunks;
@@ -145,7 +145,7 @@ export async function runCaptionPipeline(
       onProgress?.({
         stage: "chunking",
         progress: 100,
-        message: `Prepared ${chunks.length} audio chunk${chunks.length === 1 ? "" : "s"}.`,
+        message: `Prepared ${chunks.length} audio part${chunks.length === 1 ? "" : "s"}.`,
       });
       currentStage = "transcribing";
     }
@@ -162,7 +162,7 @@ export async function runCaptionPipeline(
       onProgress?.({
         stage: "transcribing",
         progress: 0,
-        message: `Transcribing 0/${chunks.length} chunks…`,
+        message: "Transcribing speech…",
       });
       const res = await transcribeChunks(chunks, {
         mode,
@@ -174,7 +174,7 @@ export async function runCaptionPipeline(
           onProgress?.({
             stage: "transcribing",
             progress: total > 0 ? Math.round((completed / total) * 100) : 100,
-            message: `Transcribed ${completed}/${total} chunks…`,
+            message: `Transcribing speech (${completed} of ${total})…`,
             isMock: mockFlag,
           });
         },

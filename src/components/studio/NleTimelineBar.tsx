@@ -13,13 +13,6 @@ function formatRulerClock(seconds: number): string {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
-function formatPreciseClock(seconds: number): string {
-  const safe = Math.max(0, seconds);
-  const mins = Math.floor(safe / 60);
-  const secs = (safe % 60).toFixed(1).padStart(4, "0");
-  return `${String(mins).padStart(2, "0")}:${secs}`;
-}
-
 export function NleTimelineBar({
   currentTime,
   onPosterCaptured,
@@ -243,29 +236,36 @@ export function NleTimelineBar({
       data-testid="nle-timeline"
       className={`flex flex-col overflow-hidden rounded-2xl border ${
         isDark
-          ? "border-white/10 bg-[#0d0f11] text-zinc-200"
-          : "border-black/10 bg-[#f3f2ed] text-[#0b0b0b]"
+          ? "border-white/[0.08] bg-[#11141a] text-zinc-200"
+          : "border-black/[0.07] bg-white text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
       }`}
     >
-      {/* Pro Minimal Timeline Toolbar */}
+      {/* Clean Timeline Utility Bar */}
       <div
         className={`flex items-center justify-between gap-3 border-b px-3.5 py-1.5 text-[11px] ${
-          isDark ? "border-white/10" : "border-black/10"
+          isDark ? "border-white/[0.07]" : "border-slate-100"
         }`}
       >
-        <div className="flex items-center gap-2.5 font-mono">
-          <span className="font-semibold text-[#0568fd]">
-            {formatPreciseClock(currentTime)}
-          </span>
-          <span className="opacity-45">/</span>
-          <span className="opacity-65">{formatPreciseClock(duration)}</span>
+        <div className="flex min-w-0 items-center gap-2">
           <span
-            className={`hidden rounded px-1.5 py-0.5 text-[10px] sm:inline ${
-              isDark ? "bg-white/[0.06] text-zinc-400" : "bg-black/[0.05] text-black/60"
+            className={`shrink-0 font-medium ${isDark ? "text-zinc-300" : "text-slate-600"}`}
+          >
+            Timeline
+          </span>
+          <span
+            className={`shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
+              isDark
+                ? "bg-white/[0.06] text-zinc-400"
+                : "bg-slate-100 text-slate-500"
             }`}
           >
-            {captions.length} cues
+            {captions.length} {captions.length === 1 ? "cue" : "cues"}
           </span>
+          {activeCaption && (
+            <span className="hidden truncate rounded-md bg-[#0568fd]/10 px-2 py-0.5 text-[10.5px] font-medium text-[#0568fd] md:inline-block max-w-[360px]">
+              {activeCaption.words.map((w) => w.text).join(" ")}
+            </span>
+          )}
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -273,12 +273,12 @@ export function NleTimelineBar({
             type="button"
             onClick={() => setZoom(1)}
             title="Fit entire video to screen"
-            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10.5px] font-medium transition-colors ${
+            className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[10.5px] font-medium transition-colors ${
               zoom === 1
-                ? "border-[#0568fd]/40 bg-[#dfeaff] text-[#0568fd]"
+                ? "border-[#0568fd]/30 bg-[#0568fd]/10 text-[#0568fd]"
                 : isDark
-                  ? "border-white/10 opacity-75 hover:opacity-100"
-                  : "border-black/10 bg-white opacity-75 hover:opacity-100"
+                  ? "border-white/10 text-zinc-300 hover:bg-white/[0.06]"
+                  : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
             }`}
           >
             <Maximize2 className="h-2.5 w-2.5" />
@@ -289,7 +289,11 @@ export function NleTimelineBar({
             type="button"
             onClick={() => setZoom((z) => Math.max(1, Number((z - 0.5).toFixed(2))))}
             aria-label="Zoom out timeline"
-            className="rounded p-1 opacity-65 hover:bg-black/5 hover:opacity-100"
+            className={`rounded-md p-1 transition-colors ${
+              isDark
+                ? "text-zinc-400 hover:bg-white/10 hover:text-white"
+                : "text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            }`}
           >
             <Minus className="h-3 w-3" />
           </button>
@@ -309,13 +313,14 @@ export function NleTimelineBar({
             type="button"
             onClick={() => setZoom((z) => Math.min(4, Number((z + 0.5).toFixed(2))))}
             aria-label="Zoom in timeline"
-            className="rounded p-1 opacity-65 hover:bg-black/5 hover:opacity-100"
+            className={`rounded-md p-1 transition-colors ${
+              isDark
+                ? "text-zinc-400 hover:bg-white/10 hover:text-white"
+                : "text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            }`}
           >
             <Plus className="h-3 w-3" />
           </button>
-          <span className="w-7 text-right font-mono text-[10px] opacity-65">
-            {zoom}×
-          </span>
         </div>
       </div>
 
@@ -328,38 +333,38 @@ export function NleTimelineBar({
         <div
           className={`sticky left-0 z-30 flex w-9 shrink-0 flex-col gap-1 border-r px-1.5 pb-2 pt-[22px] ${
             isDark
-              ? "border-white/10 bg-[#0d0f11]"
-              : "border-black/8 bg-[#f3f2ed]"
+              ? "border-white/[0.07] bg-[#11141a]"
+              : "border-slate-100 bg-white"
           }`}
         >
           <div
-            className={`flex h-8 items-center justify-center rounded ${
-              isDark ? "bg-white/[0.04] text-zinc-400" : "bg-white/80 text-black/55"
+            className={`flex h-8 items-center justify-center rounded-md ${
+              isDark ? "bg-white/[0.04] text-zinc-400" : "bg-slate-100/80 text-slate-500"
             }`}
-            title="Video Track (V1)"
+            title="Video Track"
           >
             <Film className="h-3.5 w-3.5" strokeWidth={1.75} />
           </div>
           <div
-            className={`flex h-6 items-center justify-center rounded ${
-              isDark ? "bg-white/[0.04] text-sky-400" : "bg-white/80 text-[#0568fd]"
+            className={`flex h-6 items-center justify-center rounded-md ${
+              isDark ? "bg-white/[0.04] text-sky-400" : "bg-slate-100/80 text-[#0568fd]"
             }`}
-            title="Captions Track (T)"
+            title="Captions Track"
           >
             <Captions className="h-3.5 w-3.5" strokeWidth={1.75} />
           </div>
           <div
-            className={`flex h-7 items-center justify-center rounded ${
-              isDark ? "bg-white/[0.04] text-sky-400" : "bg-white/80 text-[#0568fd]"
+            className={`flex h-7 items-center justify-center rounded-md ${
+              isDark ? "bg-white/[0.04] text-sky-400" : "bg-slate-100/80 text-[#0568fd]"
             }`}
-            title="Audio Waveform (A1)"
+            title="Audio Waveform"
           >
             <Volume2 className="h-3.5 w-3.5" strokeWidth={1.75} />
           </div>
         </div>
 
         {/* Interactive Scrubbing Tracks Canvas */}
-        <div className="min-w-0 flex-1 px-2.5 pb-2 pt-1">
+        <div className="min-w-0 flex-1 px-3 pb-2 pt-1">
           <div
             ref={tracksRef}
             onPointerDown={handlePointerDown}
@@ -369,7 +374,7 @@ export function NleTimelineBar({
             className="relative touch-none cursor-ew-resize select-none"
             style={{ width: `${Math.round(zoom * 100)}%`, minWidth: "100%" }}
           >
-            {/* Pro Playhead Cursor */}
+            {/* Playhead Cursor */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute top-0 bottom-0 z-20 -ml-[0.75px] w-[1.5px] bg-[#0568fd] shadow-[0_0_8px_rgba(5,104,253,0.45)]"
@@ -384,10 +389,10 @@ export function NleTimelineBar({
               </svg>
             </div>
 
-            {/* Precision Tick-Mark Time Ruler */}
+            {/* Tick-Mark Time Ruler */}
             <div
-              className={`relative mb-1 h-4 border-b font-mono text-[9.5px] ${
-                isDark ? "border-white/10 text-zinc-400" : "border-black/10 text-black/50"
+              className={`relative mb-1 h-4 border-b font-mono text-[9.5px] tabular-nums ${
+                isDark ? "border-white/[0.08] text-zinc-500" : "border-slate-200 text-slate-400"
               }`}
             >
               {majorTicks.map((t, idx) => {
@@ -403,8 +408,8 @@ export function NleTimelineBar({
                   >
                     <span className="mb-0.5 leading-none">{formatRulerClock(t)}</span>
                     <span
-                      className={`h-1.5 w-px ${
-                        isDark ? "bg-white/25" : "bg-black/25"
+                      className={`h-1 w-px ${
+                        isDark ? "bg-white/20" : "bg-slate-300"
                       }`}
                     />
                   </div>
@@ -413,8 +418,8 @@ export function NleTimelineBar({
             </div>
 
             <div className="flex flex-col gap-1">
-              {/* V1 Seamless Video Filmstrip Clip */}
-              <div className="grid h-8 grid-cols-12 overflow-hidden rounded-[6px] bg-zinc-950 ring-1 ring-inset ring-black/15">
+              {/* V1 Filmstrip Clip */}
+              <div className="grid h-8 grid-cols-12 overflow-hidden rounded-md bg-zinc-950 ring-1 ring-inset ring-black/10">
                 {frames.length > 0
                   ? frames.map((src, idx) => (
                       <img
@@ -433,20 +438,21 @@ export function NleTimelineBar({
                     ))}
               </div>
 
-              {/* T Captions Track (Sleek Structured Blocks) */}
+              {/* Captions Track — adapts smoothly from zoomed-out pill markers to detailed blocks */}
               <div
-                className={`relative h-6 overflow-hidden rounded-[6px] ${
-                  isDark ? "bg-white/[0.03]" : "bg-black/[0.04]"
+                className={`relative h-6 overflow-hidden rounded-md ${
+                  isDark ? "bg-white/[0.04]" : "bg-slate-100/90"
                 }`}
               >
                 {captions.map((cap) => {
                   const leftPct = Math.max(0, (cap.start / duration) * 100);
                   const rawWidthPct = Math.max(
-                    0.8,
+                    0.5,
                     ((cap.end - cap.start) / duration) * 100
                   );
                   const estPx = (rawWidthPct / 100) * tracksPixelWidth;
-                  const showText = estPx >= 30;
+                  const showText = estPx >= 28;
+                  const isDense = estPx < 12;
                   const isActive = activeCaption?.id === cap.id;
                   const label = cap.words.map((w) => w.text).join(" ");
 
@@ -460,14 +466,22 @@ export function NleTimelineBar({
                       }}
                       style={{ left: `${leftPct}%`, width: `${rawWidthPct}%` }}
                       title={label}
-                      className={`absolute top-0.5 bottom-0.5 overflow-hidden rounded-[4px] border-t-2 text-left text-[10px] font-medium transition-colors ${
-                        showText ? "px-1.5" : "px-0"
+                      className={`absolute overflow-hidden text-left text-[10px] font-medium transition-colors ${
+                        isDense
+                          ? "top-1 bottom-1 rounded-[2px]"
+                          : `top-0.5 bottom-0.5 rounded-[4px] border-t-2 ${
+                              showText ? "px-1.5" : "px-0"
+                            }`
                       } ${
                         isActive
-                          ? "border-t-[#ffffff] bg-[#0568fd] text-white shadow-sm"
-                          : isDark
-                            ? "border-t-sky-400/70 bg-[#1a2232] text-zinc-200 ring-1 ring-inset ring-white/10 hover:bg-[#232f45]"
-                            : "border-t-[#0568fd] bg-white text-[#0b0b0b] ring-1 ring-inset ring-black/10 hover:bg-[#dfeaff]"
+                          ? "z-10 border-t-white bg-[#0568fd] text-white shadow-xs"
+                          : isDense
+                            ? isDark
+                              ? "bg-sky-400/35 hover:bg-sky-400/75"
+                              : "bg-[#0568fd]/25 hover:bg-[#0568fd]/60"
+                            : isDark
+                              ? "border-t-sky-400/70 bg-[#1a2232] text-zinc-200 ring-1 ring-inset ring-white/10 hover:bg-[#232f45]"
+                              : "border-t-[#0568fd] bg-white text-slate-800 ring-1 ring-inset ring-slate-200 hover:bg-[#edf4ff]"
                       }`}
                     >
                       {showText ? <span className="block truncate">{label}</span> : null}
@@ -478,10 +492,10 @@ export function NleTimelineBar({
 
               {/* A1 High-DPI Canvas Audio Waveform */}
               <div
-                className={`relative flex h-7 items-center overflow-hidden rounded-[6px] px-0.5 ${
+                className={`relative flex h-7 items-center overflow-hidden rounded-md px-0.5 ${
                   isDark
-                    ? "bg-[#11151c] ring-1 ring-inset ring-white/[0.06]"
-                    : "bg-white ring-1 ring-inset ring-black/[0.08]"
+                    ? "bg-[#0d1016] ring-1 ring-inset ring-white/[0.06]"
+                    : "bg-slate-50 ring-1 ring-inset ring-slate-200/80"
                 }`}
               >
                 <canvas

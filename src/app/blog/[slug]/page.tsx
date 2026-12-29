@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buildBreadcrumbJsonLd, JsonLd } from "@/components/seo/JsonLd";
 import { PublicPageShell } from "@/components/site/PublicPageShell";
-import { SITE_CONFIG } from "@/config/site";
+import { buildPageMetadata, SITE_CONFIG } from "@/config/site";
 import { BLOG_POSTS, findBlogPostBySlug, slugifyCategory } from "@/content/blog";
 
 export function generateStaticParams() {
@@ -20,10 +20,12 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = findBlogPostBySlug(slug);
   if (!post) return { title: `Blog | ${SITE_CONFIG.productName}` };
-  return {
+  return buildPageMetadata({
     title: `${post.title} | ${SITE_CONFIG.productName}`,
     description: post.excerpt,
-  };
+    path: `/blog/${post.slug}`,
+    type: "article",
+  });
 }
 
 export default async function BlogPostPage({
@@ -82,13 +84,13 @@ export default async function BlogPostPage({
         </Link>
       </div>
 
-      {post.status === "planned" || !post.sections ? (
+      {!post.sections ? (
         <div className="rounded-[24px] border border-[var(--color-line)] bg-[var(--color-card)] p-8">
           <p className="text-[16px] text-[var(--color-fg-muted)]">
-            This topic is in our scheduled cluster queue.
+            No article content found.
           </p>
           <Link href="/blog" className="mt-4 inline-block text-[14px] text-[var(--color-accent)] underline">
-            ← Back to published articles
+            ← Back to guides
           </Link>
         </div>
       ) : (
@@ -118,13 +120,13 @@ export default async function BlogPostPage({
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--color-line)] pt-6 text-[14px]">
             <Link href="/blog" className="text-[var(--color-accent)] underline">
-              ← Back to Blog
+              ← Back to Guides
             </Link>
             <Link
               href="/app"
               className="rounded-[12px] bg-[#0568fd] px-4 py-2 font-medium text-white hover:opacity-90"
             >
-              Try in App →
+              Open Studio →
             </Link>
           </div>
         </article>

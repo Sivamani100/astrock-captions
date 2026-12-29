@@ -1,6 +1,4 @@
 import {
-  MAX_FILE_SIZE_BYTES,
-  MAX_VIDEO_DURATION_SECONDS,
   SUPPORTED_VIDEO_EXTENSIONS,
   SUPPORTED_VIDEO_MIME_TYPES,
 } from "@/config/limits";
@@ -80,13 +78,6 @@ export function validateFileBasic(file: Pick<File, "name" | "type" | "size">): v
     throw new VideoValidationError(
       "unreadable_file",
       "This file is empty or unreadable."
-    );
-  }
-
-  if (file.size > MAX_FILE_SIZE_BYTES) {
-    throw new VideoValidationError(
-      "too_large",
-      `File is too large (${formatBytes(file.size)}). Maximum allowed size is ${formatBytes(MAX_FILE_SIZE_BYTES)}.`
     );
   }
 }
@@ -513,13 +504,6 @@ async function probeVideoInBrowser(
       throw new VideoValidationError(
         "unreadable_file",
         "Could not determine a valid video duration from this file."
-      );
-    }
-
-    if (duration > MAX_VIDEO_DURATION_SECONDS) {
-      throw new VideoValidationError(
-        "too_long",
-        `Video is too long (${formatDuration(duration)}). Maximum duration is ${formatDuration(MAX_VIDEO_DURATION_SECONDS)}.`
       );
     }
 

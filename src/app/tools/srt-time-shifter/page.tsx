@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: `Free SRT Timestamp Shifter | ${SITE_CONFIG.productName}`,
   description:
     "Shift SubRip .srt subtitle cue start and end timings earlier or later by exact seconds.",
+  alternates: { canonical: "/tools/srt-time-shifter" },
 };
 
 export default function SrtTimeShifterPage() {

@@ -18,6 +18,15 @@
     var(--font-noto-telugu),
     var(--font-noto-devanagari),
     var(--font-noto-tamil),
+    var(--font-noto-kannada),
+    var(--font-noto-malayalam),
+    var(--font-noto-bengali),
+    var(--font-noto-gujarati),
+    var(--font-noto-gurmukhi),
+    var(--font-noto-oriya),
+    var(--font-noto-arabic),
+    var(--font-noto-ol-chiki),
+    var(--font-noto-meetei-mayek),
     system-ui,
     sans-serif;
 
@@ -144,13 +153,6 @@ body {
 
 .studio-scroll-dark::-webkit-scrollbar-thumb:hover {
   background-color: rgba(56, 189, 248, 0.55);
-}
-
-.font-editorial {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.015em;
 }
 
 .heading {
@@ -305,34 +307,51 @@ body {
 
 .wordmark-box {
   container-type: inline-size;
+  display: flex;
+  justify-content: center;
+  width: 100%;
   overflow: hidden;
 }
 
 .wordmark {
-  font-size: 23.5cqw;
-  font-weight: 500;
-  line-height: 0.84;
-  letter-spacing: -0.06em;
+  display: inline-block;
+  font-size: 21.5cqw;
+  font-weight: 600;
+  line-height: 0.94;
+  letter-spacing: -0.055em;
+  text-align: center;
   white-space: nowrap;
   user-select: none;
   pointer-events: none;
-  color: rgba(255, 255, 255, 0.22);
-  margin-left: -0.02em;
-  padding-bottom: 0.06em;
+  padding-inline: 0.04em;
+  padding-bottom: 0.08em;
+  background-image: linear-gradient(
+    102deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(125, 211, 252, 0.92) 28%,
+    rgba(165, 243, 252, 0.9) 48%,
+    rgba(196, 181, 253, 0.92) 72%,
+    rgba(253, 224, 71, 0.95) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
 
-@keyframes captionPulse {
-  0%,
+@keyframes heroWordEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10%);
+  }
   100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.06);
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-.animate-caption-pop {
-  animation: captionPulse 2.4s var(--ease-out-expo) infinite;
+.hero-seconds-word {
+  animation: heroWordEnter 320ms var(--ease-out-expo) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -341,7 +360,7 @@ body {
   .site-header-nav {
     transition: none;
   }
-  .animate-caption-pop {
+  .hero-seconds-word {
     animation: none;
   }
 }

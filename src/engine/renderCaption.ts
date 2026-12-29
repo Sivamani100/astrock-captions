@@ -802,7 +802,7 @@ function drawSpecularShine(
   sctx.fillStyle = "#FFFFFF";
   sctx.fillText(text, cw / 2, ch / 2);
 
-  sctx.globalCompositeOperation = "source-atop";
+  sctx.globalCompositeOperation = "source-in";
   const grad = sctx.createLinearGradient(
     sweepCenter - bandWidth,
     0,
@@ -810,14 +810,14 @@ function drawSpecularShine(
     ch * 0.65
   );
   grad.addColorStop(0, "rgba(255, 255, 255, 0)");
-  grad.addColorStop(0.5, "rgba(255, 255, 255, 0.72)");
+  grad.addColorStop(0.5, "rgba(255, 255, 255, 0.85)");
   grad.addColorStop(1, "rgba(255, 255, 255, 0)");
   sctx.fillStyle = grad;
   sctx.fillRect(0, 0, cw, ch);
   sctx.restore();
 
   ctx.save();
-  ctx.globalAlpha = 0.75;
+  ctx.globalAlpha = 0.78;
   if (typeof ctx.drawImage === "function") {
     ctx.drawImage(sc, 0, 0, cw, ch, -cw / 2, -ch / 2, cw, ch);
   }
@@ -1459,8 +1459,8 @@ function renderTrioLockupLayout(
   const heroSize = baseSize * heroMul;
   const subSize = Math.max(10, baseSize * 0.56);
   const topSize = subSize * (heroIsScript ? 1.05 : 1.32);
-  const topOffset = heroSize * (heroIsScript ? 0.44 : 0.48) + topSize * 0.34;
-  const botOffset = heroSize * (heroIsScript ? 0.46 : 0.5) + subSize * 0.4;
+  const topOffset = heroSize * (heroIsScript ? 0.54 : 0.52) + topSize * 0.36;
+  const botOffset = heroSize * (heroIsScript ? 0.54 : 0.52) + subSize * 0.44;
 
   const centerY = Math.max(
     cfg.marginY + topOffset + topSize * 0.5,
@@ -1660,11 +1660,12 @@ function renderScatterLayout(
     cfg.marginY + baseSize * 1.45,
     Math.min(height - cfg.marginY - baseSize * 1.45, cfg.desiredCenterY)
   );
+  const spreadX = Math.min(cfg.maxLineWidth * 0.25, baseSize * 2.55);
   const slots = [
-    { xFrac: -0.24, yMul: -0.62, rot: -4.5 },
-    { xFrac: 0.24, yMul: -0.44, rot: 3.5 },
-    { xFrac: -0.18, yMul: 0.64, rot: 2.8 },
-    { xFrac: 0.2, yMul: 0.68, rot: -3.5 },
+    { dx: -spreadX, yMul: -0.62, rot: -4.5 },
+    { dx: spreadX * 0.92, yMul: -0.44, rot: 3.5 },
+    { dx: -spreadX * 0.72, yMul: 0.64, rot: 2.8 },
+    { dx: spreadX * 0.84, yMul: 0.68, rot: -3.5 },
   ];
 
   for (let i = 0; i < count; i++) {
@@ -1685,7 +1686,7 @@ function renderScatterLayout(
     );
     const wWidth = ctx.measureText(txt).width;
     const halfW = (wWidth * 1.12) / 2;
-    const rawX = cfg.centerX + slot.xFrac * cfg.maxLineWidth;
+    const rawX = cfg.centerX + slot.dx;
     const safeX = Math.max(
       cfg.centerX - cfg.maxLineWidth / 2 + halfW,
       Math.min(cfg.centerX + cfg.maxLineWidth / 2 - halfW, rawX)
@@ -1776,18 +1777,20 @@ function renderStackedOverlap(
   }
 
   const scriptSize = stackSize * scriptScaleBoost;
-  const overlapGap = stackSize * 0.62;
+  const overlapGap = isScriptBottom
+    ? stackSize * 0.88 + scriptSize * 0.08
+    : stackSize * 0.9 + scriptSize * 0.12;
   const anchorY = isScriptBottom
     ? Math.max(
         cfg.marginY + stackSize * 0.6,
         Math.min(
           height - cfg.marginY - stackSize * 0.55 - overlapGap,
-          cfg.desiredCenterY - overlapGap * 0.35
+          cfg.desiredCenterY - overlapGap * 0.42
         )
       )
     : Math.max(
         cfg.marginY + stackSize * 0.6 + overlapGap,
-        Math.min(height - cfg.marginY - stackSize * 0.55, cfg.desiredCenterY + stackSize * 0.24)
+        Math.min(height - cfg.marginY - stackSize * 0.55, cfg.desiredCenterY + stackSize * 0.34)
       );
   const scriptY = isScriptBottom ? anchorY + overlapGap : anchorY - overlapGap;
 
@@ -1848,7 +1851,7 @@ function renderStackedOverlap(
     false,
     scriptFontKey
   );
-  const sSpace = ctx.measureText(" ").width;
+  const sSpace = Math.max(ctx.measureText(" ").width * 1.4, scriptSize * 0.22);
   const sWidths = scriptWords.map((w) => ctx.measureText(w.text).width);
   const sTotalW =
     sWidths.reduce((s, w) => s + w, 0) + Math.max(0, scriptWords.length - 1) * sSpace;
@@ -1897,7 +1900,7 @@ function renderStackedOverlap(
 }
 
 /**
- * Pure deterministic canvas renderer supporting all 84 curated creator presets
+ * Pure deterministic canvas renderer supporting all 120 curated creator presets
  * plus full custom typography, optical alignment, multi-pass neon glow, and specular shine.
  */
 export function renderCaption(
@@ -1999,7 +2002,14 @@ export function renderCaption(
   const clampedPosPct = Math.max(5, Math.min(95, style.verticalPositionPercent));
   const desiredCenterY = height * (clampedPosPct / 100);
 
-  const lineSpacing = style.lineSpacing ?? template?.lineSpacing ?? 1.28;
+  const lineSpacing =
+    style.lineSpacing ??
+    template?.lineSpacing ??
+    (boxMode === "paper-tags" ||
+    boxMode === "per-word-glass" ||
+    (boxMode === "word-pill" && template?.secondaryBoxColor)
+      ? 1.42
+      : 1.28);
   const wordSpacingPx = style.wordSpacingPx ?? 0;
   const letterSpacingEm = style.letterSpacingEm ?? template?.letterSpacingEm ?? 0;
 
@@ -2151,11 +2161,23 @@ export function renderCaption(
       ? getFontOpticalScale(fk)
       : fk === "bebas"
         ? 1.12
-        : 1;
+        : fk === "barlow-condensed"
+          ? 1.1
+          : fk === "cormorant"
+            ? 1.14
+            : fk === "unbounded"
+              ? 0.92
+              : fk === "instrument-serif"
+                ? 1.08
+                : 1;
     const extraWidthPx =
       boxMode === "word-pill" && isActive && !template?.secondaryBoxColor
         ? currentFontSize * (template?.pillPaddingXRatio ?? 0.26) * 1.4
-        : 0;
+        : boxMode === "word-strike" && isActive
+          ? currentFontSize * 0.36
+          : fk && SCRIPT_FONT_KEYS.has(fk)
+            ? currentFontSize * 0.22
+            : 0;
     return {
       fontKey: fk,
       fontFamily: ff,
@@ -2169,10 +2191,11 @@ export function renderCaption(
 
   const extraSpaceBase =
     (strokeWidthRatio > 0 ? baseFontSize * strokeWidthRatio * 0.55 : 0) +
-    (hasPerWordPill && perWordPadRatio === 0 ? baseFontSize * 0.08 : 0) +
+    (hasScaleAnim ? baseFontSize * 0.08 : 0) +
+    (hasPerWordPill && perWordPadRatio === 0 ? baseFontSize * 0.1 : 0) +
     wordSpacingPx;
 
-  const layout = layoutCaptionLines(
+  const rawLayout = layoutCaptionLines(
     ctx,
     caption.words,
     maxLineWidth,
@@ -2193,6 +2216,29 @@ export function renderCaption(
     }
   );
 
+  // Ensure editorial-split preserves its signature 2-tier typographic lockup even on short phrases
+  const layout: CaptionLayout =
+    template?.layoutVariant === "editorial-split" &&
+    rawLayout.lines.length === 1 &&
+    rawLayout.lines[0]!.length >= 2
+      ? {
+          ...rawLayout,
+          lines: [
+            rawLayout.lines[0]!.slice(
+              0,
+              rawLayout.lines[0]!.length <= 3
+                ? rawLayout.lines[0]!.length - 1
+                : Math.ceil(rawLayout.lines[0]!.length / 2)
+            ),
+            rawLayout.lines[0]!.slice(
+              rawLayout.lines[0]!.length <= 3
+                ? rawLayout.lines[0]!.length - 1
+                : Math.ceil(rawLayout.lines[0]!.length / 2)
+            ),
+          ],
+        }
+      : rawLayout;
+
   const { fontSize, lineHeight, lines } = layout;
   const letterSpacingPx = letterSpacingEm * fontSize;
   if (letterSpacingPx !== 0) setLetterSpacingSafe(ctx, letterSpacingPx);
@@ -2207,7 +2253,8 @@ export function renderCaption(
   const spaceWidth =
     baseSpace +
     strokeGapBoost +
-    (hasPerWordPill && perWordPadRatio === 0 ? fontSize * 0.08 : 0) +
+    (hasScaleAnim ? fontSize * 0.08 : 0) +
+    (hasPerWordPill && perWordPadRatio === 0 ? fontSize * 0.1 : 0) +
     wordSpacingPx;
 
   const totalBlockHeight = lines.length * lineHeight;

@@ -1,25 +1,13 @@
 import type { MetadataRoute } from "next";
 import { SITE_CONFIG } from "@/config/site";
 
-const PRIVATE_PATHS = [
-  "/studio",
-  "/app",
-  "/admin",
-  "/login",
-  "/signup",
-  "/verify-email",
-  "/forgot-password",
-  "/reset-password",
-  "/logout",
-  "/onboarding",
-  "/auth/",
-  "/api/",
-  "/session-expired",
-  "/too-many-requests",
-  "/offline",
-  "/maintenance",
-  "/403",
-];
+/**
+ * Only API routes are disallowed here.
+ * Routes that carry `<meta name="robots" content="noindex">` (/app, /studio, /search,
+ * /feedback, /offline, /maintenance, /403, /too-many-requests) must stay crawlable
+ * in robots.txt so Googlebot and Bingbot can read the noindex tag cleanly.
+ */
+const DISALLOWED_PATHS = ["/api/"];
 
 export default function robots(): MetadataRoute.Robots {
   const base = SITE_CONFIG.siteUrl.replace(/\/+$/, "");
@@ -35,13 +23,13 @@ export default function robots(): MetadataRoute.Robots {
           "*",
         ],
         allow: "/",
-        disallow: PRIVATE_PATHS,
+        disallow: DISALLOWED_PATHS,
       },
-      // Training crawlers kept separate per decision [NEEDS INPUT: GPTBot / ClaudeBot / Google-Extended policy]
       {
+        // Owner policy note in OWNER-TODO.md: allowed by default unless restricted
         userAgent: ["GPTBot", "ClaudeBot", "Google-Extended"],
         allow: "/",
-        disallow: PRIVATE_PATHS,
+        disallow: DISALLOWED_PATHS,
       },
     ],
     sitemap: `${base}/sitemap.xml`,

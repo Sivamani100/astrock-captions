@@ -4,26 +4,26 @@ import { PublicPageShell } from "@/components/site/PublicPageShell";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: `Rate Limited (429) | ${SITE_CONFIG.productName}`,
+  title: `Please Wait | ${SITE_CONFIG.productName}`,
   robots: { index: false, follow: false },
 };
 
 export default function TooManyRequestsPage() {
   return (
     <PublicPageShell
-      eyebrow="HTTP 429 · Slow Down"
+      eyebrow="Slow Down"
       title="Too Many Requests Right Now."
-      description="Already completed chunks remain cached inside Studio—wait a moment and click Retry rather than re-uploading your video."
+      description="Your finished caption parts stay saved in your browser tab — wait a moment and click Retry."
     >
       <div className="flex flex-wrap gap-3">
         <Link href="/app" className="rounded-[14px] bg-[#0568fd] px-5 py-3 text-[14px] font-medium text-white">
-          Return to App
+          Return to Studio
         </Link>
         <Link
           href="/status"
           className="rounded-[14px] border border-[var(--color-line-strong)] bg-[var(--color-card)] px-5 py-3 text-[14px] font-medium text-[var(--color-fg)]"
         >
-          Check API Status
+          Check Status
         </Link>
       </div>
     </PublicPageShell>

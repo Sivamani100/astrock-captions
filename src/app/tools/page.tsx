@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: `Free Subtitle Tools | ${SITE_CONFIG.productName}`,
   description:
     "Working browser utilities: SRT to VTT, VTT to SRT, SRT to TXT transcript, SRT Editor, Time Shifter, and SRT Merger.",
+  alternates: { canonical: "/tools" },
 };
 
 const TOOLS = [

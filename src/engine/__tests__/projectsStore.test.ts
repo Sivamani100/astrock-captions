@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { HERO_SECONDS_SEQUENCE, LANGUAGE_GUIDES } from "@/content/languages";
 import { PROJECTS_STORAGE_KEY, useProjectsStore } from "@/store/projectsStore";
 
 function createMemoryStorage(): Storage {
@@ -71,5 +72,43 @@ describe("useProjectsStore", () => {
     });
     useProjectsStore.getState().clearAll();
     expect(useProjectsStore.getState().drafts).toHaveLength(0);
+  });
+
+  it("updates existing auto-saved project drafts in place without duplicates and validates 23 languages", () => {
+    const first = useProjectsStore.getState().saveDraft({
+      name: "clip.mp4",
+      duration: 18,
+      languageCode: "hi-IN",
+      mode: "translit",
+      words: [],
+      captions: [],
+    });
+
+    const updated = useProjectsStore.getState().saveDraft({
+      id: first.id,
+      name: "clip.mp4",
+      duration: 18,
+      languageCode: "hi-IN",
+      mode: "translit",
+      words: [{ id: "w1", text: "Namaste", start: 0.1, end: 0.5 }],
+      captions: [
+        {
+          id: "c1",
+          start: 0.1,
+          end: 0.5,
+          words: [{ id: "w1", text: "Namaste", start: 0.1, end: 0.5 }],
+        },
+      ],
+    });
+
+    expect(updated.id).toBe(first.id);
+    expect(useProjectsStore.getState().drafts).toHaveLength(1);
+    expect(useProjectsStore.getState().drafts[0]?.captions).toHaveLength(1);
+
+    expect(LANGUAGE_GUIDES).toHaveLength(23);
+    expect(HERO_SECONDS_SEQUENCE[0]?.slug).toBe("english");
+    expect(HERO_SECONDS_SEQUENCE[1]?.slug).toBe("telugu");
+    expect(HERO_SECONDS_SEQUENCE[2]?.slug).toBe("english");
+    expect(HERO_SECONDS_SEQUENCE[3]?.slug).toBe("hindi");
   });
 });

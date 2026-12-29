@@ -6,12 +6,12 @@ import { useCaptionStore } from "@/store/captionStore";
 import type { Stage } from "@/types/caption";
 
 const STAGE_LABELS: Record<Stage, string> = {
-  idle: "Ready to Process",
-  validating: "Validating Video",
-  extracting: "Extracting Audio (16 kHz WAV)",
-  chunking: "Splitting Audio at Pauses",
-  transcribing: "Transcribing Speech",
-  grouping: "Merging & Grouping Captions",
+  idle: "Ready",
+  validating: "Checking Video",
+  extracting: "Extracting Audio",
+  chunking: "Preparing Audio",
+  transcribing: "Creating Captions",
+  grouping: "Formatting Captions",
   ready: "Captions Ready",
   error: "Processing Error",
 };

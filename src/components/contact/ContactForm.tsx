@@ -5,8 +5,6 @@ import { CheckCircle2, Loader2, Send } from "lucide-react";
 
 type ContactTopic =
   | "support"
-  | "billing"
-  | "sales"
   | "bug"
   | "feature"
   | "grievance"
@@ -20,7 +18,6 @@ export function ContactForm({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [topic, setTopic] = useState<ContactTopic>(defaultTopic);
-  const [orderRef, setOrderRef] = useState("");
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,7 +40,6 @@ export function ContactForm({
           email,
           topic,
           message,
-          orderRef: orderRef.trim() || undefined,
         }),
       });
       const data = (await response.json()) as {
@@ -78,7 +74,7 @@ export function ContactForm({
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" />
           <div>
             <h3 className="heading text-[20px] text-[var(--color-fg)]">
-              Request Validated ({result.referenceId})
+              Message Sent ({result.referenceId})
             </h3>
             <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-fg-muted)]">
               {result.notice}
@@ -111,7 +107,7 @@ export function ContactForm({
             minLength={2}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Siva Kumar"
+            placeholder="Your name"
             className="rounded-[12px] border border-[var(--color-line-strong)] bg-[var(--color-bg)] px-3.5 py-2.5 text-[14px] text-[var(--color-fg)] focus:border-[var(--color-accent)] focus:outline-none"
           />
         </label>
@@ -129,37 +125,20 @@ export function ContactForm({
         </label>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="flex flex-col gap-1.5 text-[13px]">
-          <span className="font-medium text-[var(--color-fg)]">Topic</span>
-          <select
-            value={topic}
-            onChange={(e) => setTopic(e.target.value as ContactTopic)}
-            className="rounded-[12px] border border-[var(--color-line-strong)] bg-[var(--color-bg)] px-3.5 py-2.5 text-[14px] text-[var(--color-fg)] focus:border-[var(--color-accent)] focus:outline-none"
-          >
-            <option value="support">Technical Support</option>
-            <option value="billing">Billing / Refunds</option>
-            <option value="feature">Feature Request</option>
-            <option value="bug">Bug Report</option>
-            <option value="privacy">Privacy / DPDP Deletion Request</option>
-            <option value="grievance">Grievance Redressal</option>
-            <option value="sales">Team / Agency Inquiry</option>
-          </select>
-        </label>
-
-        <label className="flex flex-col gap-1.5 text-[13px]">
-          <span className="font-medium text-[var(--color-fg)]">
-            Order / Draft Reference (optional)
-          </span>
-          <input
-            type="text"
-            value={orderRef}
-            onChange={(e) => setOrderRef(e.target.value)}
-            placeholder="e.g. pay_xxx or draft ID"
-            className="rounded-[12px] border border-[var(--color-line-strong)] bg-[var(--color-bg)] px-3.5 py-2.5 text-[14px] text-[var(--color-fg)] focus:border-[var(--color-accent)] focus:outline-none"
-          />
-        </label>
-      </div>
+      <label className="flex flex-col gap-1.5 text-[13px]">
+        <span className="font-medium text-[var(--color-fg)]">Topic</span>
+        <select
+          value={topic}
+          onChange={(e) => setTopic(e.target.value as ContactTopic)}
+          className="rounded-[12px] border border-[var(--color-line-strong)] bg-[var(--color-bg)] px-3.5 py-2.5 text-[14px] text-[var(--color-fg)] focus:border-[var(--color-accent)] focus:outline-none"
+        >
+          <option value="support">General Help</option>
+          <option value="feature">Feature Request</option>
+          <option value="bug">Bug Report</option>
+          <option value="privacy">Privacy Request</option>
+          <option value="grievance">Grievance Contact</option>
+        </select>
+      </label>
 
       <label className="flex flex-col gap-1.5 text-[13px]">
         <span className="font-medium text-[var(--color-fg)]">Message</span>
@@ -169,7 +148,7 @@ export function ContactForm({
           rows={5}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Tell us what video format, language, or issue you are running into..."
+          placeholder="Tell us how we can help..."
           className="rounded-[12px] border border-[var(--color-line-strong)] bg-[var(--color-bg)] px-3.5 py-2.5 text-[14px] text-[var(--color-fg)] focus:border-[var(--color-accent)] focus:outline-none"
         />
       </label>
